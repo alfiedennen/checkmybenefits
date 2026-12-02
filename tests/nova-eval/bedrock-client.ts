@@ -5,7 +5,9 @@ import {
   type ContentBlock,
 } from '@aws-sdk/client-bedrock-runtime'
 
-const MODEL_ID = 'amazon.nova-micro-v1:0'
+// Must match production (lambda/chat/index.mjs). The evals previously ran against
+// Nova Micro, a model production does not use.
+export const MODEL_ID = 'amazon.nova-lite-v1:0'
 
 interface BedrockClientOptions {
   maxTokens?: number

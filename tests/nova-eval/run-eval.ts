@@ -21,7 +21,7 @@ function delay(ms: number): Promise<void> {
 }
 
 async function main() {
-  console.log('Nova Micro Evaluation — Starting...')
+  console.log('Nova Lite Evaluation — Starting...')
   console.log(`Running ${ALL_SCENARIOS.length} scenarios\n`)
 
   const callNovaMicro = createBedrockClient({

@@ -70,31 +70,89 @@ async function callMCP(apiKey, answers) {
 
   const sessionHeaders = { ...headers, 'Mcp-Session-Id': sessionId }
 
-  // Step 2: Send initialized notification
-  await mcpRequest(sessionHeaders, sessionId, {
-    jsonrpc: '2.0',
-    method: 'notifications/initialized',
-    params: {},
-  })
-
-  // Step 3: Call calculate-benefits
-  const calcRes = await mcpRequest(sessionHeaders, sessionId, {
-    jsonrpc: '2.0',
-    method: 'tools/call',
-    params: {
-      name: 'calculate-benefits',
-      arguments: { answers, skipDataCheck: true },
-    },
-    id: 2,
-  })
-
-  if (!calcRes?.data?.result?.content?.[0]?.text) return null
-
   try {
-    return JSON.parse(calcRes.data.result.content[0].text)
-  } catch {
-    console.error('Failed to parse MCP response text')
+    // Step 2: Send initialized notification
+    await mcpRequest(sessionHeaders, sessionId, {
+      jsonrpc: '2.0',
+      method: 'notifications/initialized',
+      params: {},
+    })
+
+    // Step 3: Call calculate-benefits
+    const calcRes = await mcpRequest(sessionHeaders, sessionId, {
+      jsonrpc: '2.0',
+      method: 'tools/call',
+      params: {
+        name: 'calculate-benefits',
+        arguments: { answers, skipDataCheck: true },
+      },
+      id: 2,
+    })
+
+    return extractCalculation(calcRes?.data)
+  } finally {
+    // Step 4: Close the session. MissingBenefit limits the number of active
+    // sessions per key; leaving them open exhausts the quota and every later
+    // call is refused with HTTP 429.
+    await closeSession(sessionHeaders)
+  }
+}
+
+/**
+ * Pull the calculation out of a tools/call response. The server has returned
+ * it as JSON text, as structured content, and (when it wants more answers)
+ * as plain-text guidance with no calculation at all.
+ */
+export function extractCalculation(data) {
+  if (data?.error) {
+    console.error('MCP error:', data.error.code, String(data.error.message ?? '').slice(0, 160))
     return null
+  }
+  const result = data?.result
+  if (!result) return null
+
+  if (looksLikeCalculation(result.structuredContent)) return result.structuredContent
+
+  const texts = (result.content ?? []).filter((c) => c?.type === 'text' && typeof c.text === 'string').map((c) => c.text)
+  for (const text of texts) {
+    const parsed = parseJsonLoosely(text)
+    if (looksLikeCalculation(parsed)) return parsed
+  }
+
+  // Log only a short prefix: enough to see what the server said, not the person's answers
+  console.error('No calculation in MCP response. First text block starts:', JSON.stringify((texts[0] ?? '').slice(0, 120)))
+  return null
+}
+
+function looksLikeCalculation(value) {
+  return Boolean(value) && typeof value === 'object' && Array.isArray(value.benefits)
+}
+
+/** Parse text that is JSON, or that contains one JSON object among other text. */
+function parseJsonLoosely(text) {
+  try {
+    return JSON.parse(text)
+  } catch {
+    const start = text.indexOf('{')
+    const end = text.lastIndexOf('}')
+    if (start === -1 || end <= start) return null
+    try {
+      return JSON.parse(text.slice(start, end + 1))
+    } catch {
+      return null
+    }
+  }
+}
+
+async function closeSession(sessionHeaders) {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), 5000)
+  try {
+    await fetch(MCP_URL, { method: 'DELETE', headers: sessionHeaders, signal: controller.signal })
+  } catch (err) {
+    console.error('Failed to close MCP session:', err.message)
+  } finally {
+    clearTimeout(timeoutId)
   }
 }
 

@@ -19,6 +19,8 @@ import type { MBBenefitResult, MBCalculateResponse } from '../../src/types/missi
 import { writeFileSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
+// @ts-expect-error plain JS module shared with the production Lambda
+import { extractCalculation } from '../../lambda/missing-benefit/index.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
@@ -114,23 +116,32 @@ async function callMB(answers: Record<string, unknown>): Promise<MBCalculateResp
 
   const sh = { ...headers, 'Mcp-Session-Id': init.sessionId }
 
-  // Notify
-  await mcpRequest(sh, { jsonrpc: '2.0', method: 'notifications/initialized', params: {} })
+  try {
+    // Notify
+    await mcpRequest(sh, { jsonrpc: '2.0', method: 'notifications/initialized', params: {} })
 
-  // Calculate
-  const calc = await mcpRequest(sh, {
-    jsonrpc: '2.0',
-    method: 'tools/call',
-    params: {
-      name: 'calculate-benefits',
-      arguments: { answers, skipDataCheck: true },
-    },
-    id: 2,
-  })
+    // Calculate
+    const calc = await mcpRequest(sh, {
+      jsonrpc: '2.0',
+      method: 'tools/call',
+      params: {
+        name: 'calculate-benefits',
+        arguments: { answers, skipDataCheck: true },
+      },
+      id: 2,
+    })
 
-  const text = (calc?.data as any)?.result?.content?.[0]?.text
-  if (!text) return null
-  return JSON.parse(text) as MBCalculateResponse
+    // Same extraction as the production proxy, so the eval fails when production would
+    const calculation = extractCalculation(calc?.data) as MBCalculateResponse | null
+    if (!calculation) {
+      const first = (calc?.data as any)?.result?.content?.[0]?.text
+      throw new Error(`MissingBenefit returned no calculation${typeof first === 'string' ? `: "${first.slice(0, 80)}…"` : ''}`)
+    }
+    return calculation
+  } finally {
+    // Close the session: MissingBenefit limits active sessions per key
+    await fetch(MCP_URL, { method: 'DELETE', headers: sh }).catch(() => {})
+  }
 }
 
 // ── Bundle ID extraction ────────────────────────────────
@@ -322,6 +333,14 @@ async function run() {
   const outPath = join(__dirname, 'mb-comparison-results.json')
   writeFileSync(outPath, JSON.stringify(results, null, 2))
   console.log(`Results saved to: ${outPath}`)
+
+  // Fail the run when MissingBenefit is not answering. Otherwise a broken
+  // integration reports "0% agreement" and still shows as a green run.
+  const errored = results.filter((r) => r.mbError).length
+  if (errored > results.length / 2) {
+    console.error(`\nMissingBenefit failed for ${errored} of ${results.length} scenarios — the integration is not working.`)
+    process.exit(1)
+  }
 }
 
 run().catch((err) => {
