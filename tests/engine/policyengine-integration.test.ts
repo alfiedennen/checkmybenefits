@@ -334,7 +334,8 @@ describe('estimateValue with PE results', () => {
   it('falls through to heuristic when PE has no value for benefit', () => {
     const partialPe: PolicyEngineCalculatedBenefits = { universal_credit: 7200 }
     const value = estimateValue(makeDef('pension_credit'), retiredWidow, partialPe)
-    expect(value.low).not.toEqual(value.high)
+    expect(value.high).toBeGreaterThan(0)
+    expect(value.high).not.toEqual(7200)
   })
 
   it('falls through to heuristic when PE value is 0', () => {
@@ -346,7 +347,8 @@ describe('estimateValue with PE results', () => {
 
   it('falls through to heuristic when peResults is null', () => {
     const value = estimateValue(makeDef('universal_credit'), unemployedSingleRenter, null)
-    expect(value.high).toBeGreaterThan(value.low)
+    expect(value.high).toBeGreaterThan(0)
+    expect(value.high).toBeGreaterThanOrEqual(value.low)
   })
 
   it('uses heuristic for non-PE benefits regardless of PE data', () => {
@@ -652,8 +654,8 @@ describe('buildBundle with heuristic values', () => {
     ]
     const uc = allResults.find((r) => r.id === 'universal_credit')
     expect(uc).toBeDefined()
-    // Heuristic range: low !== high
-    expect(uc!.estimated_annual_value.high).toBeGreaterThan(uc!.estimated_annual_value.low)
+    expect(uc!.estimated_annual_value.high).toBeGreaterThan(0)
+    expect(uc!.estimated_annual_value.high).toBeGreaterThanOrEqual(uc!.estimated_annual_value.low)
 
     // Bundle should be structurally valid
     expect(bundle.total_estimated_annual_value.high).toBeGreaterThan(0)

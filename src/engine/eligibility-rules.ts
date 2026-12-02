@@ -3,11 +3,19 @@ import type { EntitlementDefinition, ConfidenceTier } from '../types/entitlement
 import type { SituationId } from '../types/conversation.ts'
 import benefitRates from '../data/benefit-rates.json'
 import { isDeprivedArea } from '../services/deprivation.ts'
+import { estimateUniversalCredit, incomeLimits, takeHomeWithin, hasIncomeFigure, monthlyTakeHome } from './universal-credit.ts'
+import { childrenWithFreeMeals, meansTestedMealsWales, universalMealsAge } from './school-meals.ts'
+import { isRenting } from './follow-ups.ts'
 import { isPensionAge, isWorkingAge, pensionAgeStatus } from './state-pension-age.ts'
 
 
 /** Winter Fuel Payment is taken back through tax from anyone with total income above this. */
 const WINTER_FUEL_INCOME_LIMIT = 35000
+
+/** No Council Tax Reduction scheme reaches households this far up the income scale */
+const ABOVE_MEANS_TESTS = new Set(['under_60000', 'under_100000', 'under_125140', 'over_125140'])
+/** Two people cannot be a non-taxpayer plus a basic-rate taxpayer above this between them */
+const MARRIAGE_ALLOWANCE_HOUSEHOLD_LIMIT = 12570 + 50270
 
 export interface EligibilityResult {
   id: string
@@ -108,14 +116,18 @@ const RULE_MAP: Record<string, RuleChecker> = {
     }
     // Check if user themselves qualifies
     if (isPensionAge(userAge)) {
-      const weeklyIncome = (person.gross_annual_income ?? 0) / 52
       const threshold = isCoupleish(person)
         ? benefitRates.rates.pension_credit.couple_weekly
         : benefitRates.rates.pension_credit.single_weekly
+      if (!hasIncomeFigure(person))
+        return { id: 'pension_credit', eligible: true, confidence: 'worth_checking' }
+      const [lowest, highest] = incomeLimits(person)
+      const weeklyIncome = lowest / 52
       if (weeklyIncome < threshold)
-        return { id: 'pension_credit', eligible: true, confidence: 'likely' }
+        return { id: 'pension_credit', eligible: true, confidence: highest / 52 < threshold ? 'likely' : 'possible' }
+      // Just over the line: extra amounts for disability, caring or housing can still make an award
       if (weeklyIncome < threshold * 1.2)
-        return { id: 'pension_credit', eligible: true, confidence: 'possible' }
+        return { id: 'pension_credit', eligible: true, confidence: 'worth_checking' }
     }
     return { id: 'pension_credit', eligible: false, confidence: 'likely' }
   },
@@ -126,22 +138,24 @@ const RULE_MAP: Record<string, RuleChecker> = {
       return { id: 'universal_credit', eligible: false, confidence: 'likely' }
     if ((person.household_capital ?? 0) >= 16000)
       return { id: 'universal_credit', eligible: false, confidence: 'likely' }
-    // Check income band
-    if (
-      person.income_band === 'under_7400' ||
-      person.income_band === 'under_12570' ||
-      person.income_band === 'under_16000' ||
-      person.income_band === 'under_25000'
-    ) {
-      return { id: 'universal_credit', eligible: true, confidence: 'likely' }
+    if (!hasIncomeFigure(person))
+      return { id: 'universal_credit', eligible: false, confidence: 'likely' }
+    const estimate = estimateUniversalCredit(person)
+    if (estimate.high <= 0) {
+      // Rent or childcare help is not in the estimate and can still leave an award
+      const mayHaveMore = (isRenting(person) || person.children.length > 0) && incomeLimits(person)[0] < 50270
+      return { id: 'universal_credit', eligible: mayHaveMore, confidence: 'worth_checking' }
     }
-    if (person.income_band === 'under_50270')
-      return { id: 'universal_credit', eligible: true, confidence: 'possible' }
-    return { id: 'universal_credit', eligible: false, confidence: 'likely' }
+    return { id: 'universal_credit', eligible: true, confidence: estimate.low > 0 ? 'likely' : 'possible' }
   },
 
   carers_allowance: (person) => {
     if (!person.is_carer) return { id: 'carers_allowance', eligible: false, confidence: 'likely' }
+    // A carer who works must earn under the limit (a couple's figure may be mostly the partner's)
+    const weeklyLimit = benefitRates.rates.carers_allowance.earnings_limit_weekly
+    if ((person.employment_status === 'employed' || person.employment_status === 'self_employed') &&
+        !isCoupleish(person) && monthlyTakeHome(incomeLimits(person)[0]) * 12 / 52 > weeklyLimit)
+      return { id: 'carers_allowance', eligible: false, confidence: 'likely' }
     const hours = person.carer_hours_per_week ?? 0
     if (hours >= 35) {
       // Check cared-for person has qualifying benefit
@@ -190,26 +204,34 @@ const RULE_MAP: Record<string, RuleChecker> = {
 
   council_tax_reduction_full: (person) => {
     const age = person.age ?? 0
-    if (!isPensionAge(age))
+    if (!isPensionAge(age) || !paysHouseholdBills(person))
       return { id: 'council_tax_reduction_full', eligible: false, confidence: 'likely' }
     return { id: 'council_tax_reduction_full', eligible: true, confidence: 'possible' }
   },
 
   council_tax_support_working_age: (person) => {
     const age = person.age ?? 30
+    if (!paysHouseholdBills(person))
+      return { id: 'council_tax_support_working_age', eligible: false, confidence: 'likely' }
     if (!isWorkingAge(age))
+      return { id: 'council_tax_support_working_age', eligible: false, confidence: 'likely' }
+    if (person.income_band && ABOVE_MEANS_TESTS.has(person.income_band))
       return { id: 'council_tax_support_working_age', eligible: false, confidence: 'likely' }
     // 300+ schemes, can only say possible
     return { id: 'council_tax_support_working_age', eligible: true, confidence: 'possible' }
   },
 
   council_tax_single_person_discount: (person) => {
+    if (!paysHouseholdBills(person))
+      return { id: 'council_tax_single_person_discount', eligible: false, confidence: 'likely' }
     if (person.relationship_status === 'single' || person.relationship_status === 'widowed')
       return { id: 'council_tax_single_person_discount', eligible: true, confidence: 'likely' }
     return { id: 'council_tax_single_person_discount', eligible: false, confidence: 'likely' }
   },
 
   warm_home_discount: (person) => {
+    if (!paysHouseholdBills(person))
+      return { id: 'warm_home_discount', eligible: false, confidence: 'likely' }
     // Automatic if on PC Guarantee, also available for low-income households on UC/other means-tested benefits
     // WHD Core Group 2 uses a deprivation-weighted algorithm — deprived areas boost confidence
     const deprived = isDeprivedArea(person.deprivation_decile ?? null)
@@ -222,30 +244,19 @@ const RULE_MAP: Record<string, RuleChecker> = {
       person.income_band === 'under_16000'
     if (lowIncome)
       return { id: 'warm_home_discount', eligible: true, confidence: deprived ? 'likely' : 'possible' }
-    // Unemployed people will be on UC, which qualifies
-    if (person.employment_status === 'unemployed')
+    // Universal Credit qualifies, whether claimed or likely; so does being out of work
+    if (getsMeansTestedBenefit(person) || person.employment_status === 'unemployed')
       return { id: 'warm_home_discount', eligible: true, confidence: deprived ? 'likely' : 'possible' }
     return { id: 'warm_home_discount', eligible: false, confidence: 'worth_checking' }
   },
 
   free_school_meals: (person) => {
-    const hasSchoolAgeChild = person.children.some((c) => c.age >= 4 && c.age <= 16)
-    if (!hasSchoolAgeChild) return { id: 'free_school_meals', eligible: false, confidence: 'likely' }
-    // England, from the 2026 to 2027 academic year: every child in a household that gets
-    // Universal Credit qualifies, whatever the household earns. (The £7,400 earnings
-    // limit now only decides whether the school gets pupil premium for the child.)
+    const fed = childrenWithFreeMeals(person)
+    if (fed.length === 0) return { id: 'free_school_meals', eligible: false, confidence: 'likely' }
     const inEngland = person.nation === undefined || person.nation === 'england'
-    if (inEngland) {
-      const uc = RULE_MAP.universal_credit(person, [])
-      if (uc.eligible) return { id: 'free_school_meals', eligible: true, confidence: uc.confidence }
-    }
-    if (
-      person.income_band === 'under_7400' ||
-      person.income_band === 'under_12570'
-    ) {
-      return { id: 'free_school_meals', eligible: true, confidence: 'likely' }
-    }
-    return { id: 'free_school_meals', eligible: true, confidence: 'possible' }
+    const universal = fed.every((c) => c.age <= universalMealsAge(person))
+    const sure = universal || (inEngland ? estimateUniversalCredit(person).low > 0 : incomeLimits(person)[1] <= 16000)
+    return { id: 'free_school_meals', eligible: true, confidence: sure ? 'likely' : 'possible' }
   },
 
   tax_free_childcare: (person) => {
@@ -257,7 +268,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
       person.employment_status === 'employed' ||
       person.employment_status === 'self_employed'
     ) {
-      return { id: 'tax_free_childcare', eligible: true, confidence: 'possible' }
+      return { id: 'tax_free_childcare', eligible: true, confidence: earnsEnoughForChildcare(person) }
     }
     return { id: 'tax_free_childcare', eligible: false, confidence: 'likely' }
   },
@@ -289,21 +300,21 @@ const RULE_MAP: Record<string, RuleChecker> = {
     ) {
       return { id: 'marriage_allowance', eligible: false, confidence: 'likely' }
     }
+    // Needs one basic-rate taxpayer and one person under the Personal Allowance
+    const [lowest, highest] = incomeLimits(person)
+    const noTaxpayer = person.income_band !== undefined && highest <= 12570
+    if (noTaxpayer || lowest > MARRIAGE_ALLOWANCE_HOUSEHOLD_LIMIT) return { id: 'marriage_allowance', eligible: false, confidence: 'likely' }
     return { id: 'marriage_allowance', eligible: true, confidence: 'possible' }
   },
 
   healthy_start: (person) => {
-    if (person.is_pregnant || person.children.some((c) => c.age < 4)) {
-      if (
-        person.income_band === 'under_7400' ||
-        person.income_band === 'under_12570' ||
-        person.income_band === 'under_16000'
-      ) {
-        return { id: 'healthy_start', eligible: true, confidence: 'likely' }
-      }
-      return { id: 'healthy_start', eligible: true, confidence: 'possible' }
-    }
-    return { id: 'healthy_start', eligible: false, confidence: 'likely' }
+    const no = { id: 'healthy_start', eligible: false, confidence: 'likely' as const }
+    if (!person.is_pregnant && !person.children.some((c) => c.age < 4)) return no
+    if (person.is_pregnant && (person.age ?? 30) < 18)
+      return { id: 'healthy_start', eligible: true, confidence: 'likely' }
+    // Needs Universal Credit with little or no take-home pay (or Pension Credit with a child)
+    if (!takeHomeWithin(person, benefitRates.rates.healthy_start.uc_take_home_limit_monthly)) return no
+    return { id: 'healthy_start', eligible: true, confidence: incomeLimits(person)[1] === 0 ? 'likely' : 'possible' }
   },
 
   maternity_allowance: (person) => {
@@ -317,19 +328,14 @@ const RULE_MAP: Record<string, RuleChecker> = {
 
   social_tariff_broadband: (person) => {
     // Eligible if on UC, PC, ESA, JSA
-    const lowIncome =
-      person.income_band === 'under_7400' ||
-      person.income_band === 'under_12570' ||
-      person.income_band === 'under_16000' ||
-      person.income_band === 'under_25000'
-    if (lowIncome)
+    if (getsMeansTestedBenefit(person))
       return { id: 'social_tariff_broadband', eligible: true, confidence: 'possible' }
     return { id: 'social_tariff_broadband', eligible: false, confidence: 'worth_checking' }
   },
 
   council_tax_disability_reduction: (person) => {
     if (person.has_disability_or_health_condition || person.children.some((c) => c.has_additional_needs))
-      return { id: 'council_tax_disability_reduction', eligible: true, confidence: 'possible' }
+      return { id: 'council_tax_disability_reduction', eligible: true, confidence: 'worth_checking' }
     return { id: 'council_tax_disability_reduction', eligible: false, confidence: 'likely' }
   },
 
@@ -360,12 +366,8 @@ const RULE_MAP: Record<string, RuleChecker> = {
     // Medical exemption certificate (diabetes, thyroid, epilepsy, etc.)
     if (person.has_medical_exemption)
       return { id: 'free_nhs_prescriptions', eligible: true, confidence: 'likely' }
-    // On qualifying benefit (UC, PC, IS, JSA-IR) — low income bands proxy this
-    if (
-      person.income_band === 'under_7400' ||
-      person.income_band === 'under_12570' ||
-      person.income_band === 'under_16000'
-    )
+    // On a qualifying benefit
+    if (nhsHelpThroughBenefits(person))
       return { id: 'free_nhs_prescriptions', eligible: true, confidence: 'possible' }
     return { id: 'free_nhs_prescriptions', eligible: false, confidence: 'likely' }
   },
@@ -375,12 +377,8 @@ const RULE_MAP: Record<string, RuleChecker> = {
     // Under 18 or pregnant = exempt
     if (age < 18 || person.is_pregnant)
       return { id: 'free_nhs_dental', eligible: true, confidence: 'likely' }
-    // On qualifying benefit — low income proxy
-    if (
-      person.income_band === 'under_7400' ||
-      person.income_band === 'under_12570' ||
-      person.income_band === 'under_16000'
-    )
+    // On a qualifying benefit
+    if (nhsHelpThroughBenefits(person))
       return { id: 'free_nhs_dental', eligible: true, confidence: 'possible' }
     // Age 60+ on low income likely on PC
     if (age >= 60)
@@ -399,12 +397,8 @@ const RULE_MAP: Record<string, RuleChecker> = {
     // Diabetes or glaucoma (proxied by has_disability_or_health_condition)
     if (person.has_disability_or_health_condition && person.has_medical_exemption)
       return { id: 'free_nhs_sight_tests', eligible: true, confidence: 'likely' }
-    // On qualifying benefit
-    if (
-      person.income_band === 'under_7400' ||
-      person.income_band === 'under_12570' ||
-      person.income_band === 'under_16000'
-    )
+    // On a qualifying benefit
+    if (nhsHelpThroughBenefits(person))
       return { id: 'free_nhs_sight_tests', eligible: true, confidence: 'possible' }
     return { id: 'free_nhs_sight_tests', eligible: false, confidence: 'likely' }
   },
@@ -465,8 +459,10 @@ const RULE_MAP: Record<string, RuleChecker> = {
   free_childcare_15hrs_universal: (person) => {
     // Universal for all 3-4 year olds
     const hasChild3to4 = person.children.some((c) => c.age >= 3 && c.age <= 4)
-    if (hasChild3to4)
-      return { id: 'free_childcare_15hrs_universal', eligible: true, confidence: 'likely' }
+    if (hasChild3to4) {
+      const certain = person.children.some((c) => c.age === 3)
+      return { id: 'free_childcare_15hrs_universal', eligible: true, confidence: certain ? 'likely' : 'worth_checking' }
+    }
     return { id: 'free_childcare_15hrs_universal', eligible: false, confidence: 'likely' }
   },
 
@@ -513,7 +509,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
         person.income_band === 'under_12570' ||
         person.income_band === 'under_7400'
       )
-        return { id: 'free_childcare_30hrs', eligible: true, confidence: 'possible' }
+        return { id: 'free_childcare_30hrs', eligible: true, confidence: onlyFourYearOlds(person) ? 'worth_checking' : earnsEnoughForChildcare(person) }
     }
     return { id: 'free_childcare_30hrs', eligible: false, confidence: 'likely' }
   },
@@ -783,7 +779,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
   // ── Wales-specific entitlements ──────────────────
 
   council_tax_reduction_wales: (person) => {
-    if (person.nation !== 'wales')
+    if (person.nation !== 'wales' || !paysHouseholdBills(person))
       return { id: 'council_tax_reduction_wales', eligible: false, confidence: 'likely' }
     // Low income on qualifying benefit
     if (
@@ -807,7 +803,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
       person.employment_status === 'employed' ||
       person.employment_status === 'self_employed'
     )
-      return { id: 'childcare_offer_wales', eligible: true, confidence: 'possible' }
+      return { id: 'childcare_offer_wales', eligible: true, confidence: onlyFourYearOlds(person) ? 'worth_checking' : earnsEnoughForChildcare(person) }
     return { id: 'childcare_offer_wales', eligible: false, confidence: 'likely' }
   },
 
@@ -828,28 +824,17 @@ const RULE_MAP: Record<string, RuleChecker> = {
     const hasSchoolAgeChild = person.children.some((c) => c.age >= 4 && c.age <= 16)
     if (!hasSchoolAgeChild)
       return { id: 'pupil_development_grant_wales', eligible: false, confidence: 'likely' }
-    // Linked to FSM eligibility
-    if (
-      person.income_band === 'under_7400' ||
-      person.income_band === 'under_12570'
-    )
-      return { id: 'pupil_development_grant_wales', eligible: true, confidence: 'likely' }
+    // Linked to means-tested free school meals
+    if (meansTestedMealsWales(person))
+      return { id: 'pupil_development_grant_wales', eligible: true, confidence: 'possible' }
     return { id: 'pupil_development_grant_wales', eligible: false, confidence: 'likely' }
   },
 
   school_essentials_grant_wales: (person) => {
-    if (person.nation !== 'wales')
-      return { id: 'school_essentials_grant_wales', eligible: false, confidence: 'likely' }
     const hasSchoolAgeChild = person.children.some((c) => c.age >= 4 && c.age <= 16)
-    if (!hasSchoolAgeChild)
+    if (person.nation !== 'wales' || !hasSchoolAgeChild || !meansTestedMealsWales(person))
       return { id: 'school_essentials_grant_wales', eligible: false, confidence: 'likely' }
-    if (
-      person.income_band === 'under_7400' ||
-      person.income_band === 'under_12570' ||
-      person.income_band === 'under_16000'
-    )
-      return { id: 'school_essentials_grant_wales', eligible: true, confidence: 'possible' }
-    return { id: 'school_essentials_grant_wales', eligible: false, confidence: 'likely' }
+    return { id: 'school_essentials_grant_wales', eligible: true, confidence: 'possible' }
   },
 
   discretionary_assistance_fund_wales: (person) => {
@@ -1090,7 +1075,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
   },
 
   council_tax_reduction_scotland: (person) => {
-    if (person.nation !== 'scotland')
+    if (person.nation !== 'scotland' || !paysHouseholdBills(person))
       return { id: 'council_tax_reduction_scotland', eligible: false, confidence: 'likely' }
     if (
       person.income_band === 'under_7400' ||
@@ -1113,6 +1098,39 @@ const RULE_MAP: Record<string, RuleChecker> = {
       return { id: 'free_bus_travel_scotland', eligible: true, confidence: 'possible' }
     return { id: 'free_bus_travel_scotland', eligible: false, confidence: 'likely' }
   },
+}
+
+/** Someone staying in another person's home, or with none, has no council tax or energy bill of their own */
+function paysHouseholdBills(person: PersonData): boolean {
+  return person.housing_tenure !== 'living_with_family' && person.housing_tenure !== 'homeless'
+}
+
+function getsMeansTestedBenefit(person: PersonData): boolean {
+  if (person.claimed_benefits?.some((b) => b === 'universal_credit' || b === 'pension_credit')) return true
+  const rule = isPensionAge(person.age ?? 0) ? RULE_MAP.pension_credit : RULE_MAP.universal_credit
+  const result = rule(person, [])
+  return result.eligible && result.confidence !== 'worth_checking'
+}
+
+function onlyFourYearOlds(person: PersonData): boolean {
+  const young = person.children.filter((c) => c.age <= 4)
+  return young.length > 0 && young.every((c) => c.age === 4)
+}
+
+/** Each working parent must expect at least this; we only hold a household figure */
+function earnsEnoughForChildcare(person: PersonData): ConfidenceTier {
+  const each = benefitRates.rates.free_childcare_min_earnings_quarterly * 4
+  return incomeLimits(person)[1] >= each * (isCoupleish(person) ? 2 : 1) ? 'possible' : 'worth_checking'
+}
+
+function nhsHelpThroughBenefits(person: PersonData): boolean {
+  const low = ['under_7400', 'under_12570', 'under_16000'].includes(person.income_band ?? '')
+  if (person.nation !== undefined && person.nation !== 'england') return low
+  const higherLimit = person.children.length > 0 || person.employment_status === 'sick_disabled'
+  const limit = higherLimit
+    ? benefitRates.rates.nhs_free_uc_take_home_limit_with_child_or_lcw_monthly
+    : benefitRates.rates.nhs_free_uc_take_home_limit_monthly
+  return (low || person.gross_annual_income !== undefined) && takeHomeWithin(person, limit)
 }
 
 function isCoupleish(person: PersonData): boolean {

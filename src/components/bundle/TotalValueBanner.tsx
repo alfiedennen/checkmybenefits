@@ -3,9 +3,10 @@ import { formatCurrency } from '../../utils/format-currency.ts'
 interface Props {
   low: number
   high: number
+  excludesRent?: boolean
 }
 
-export function TotalValueBanner({ low, high }: Props) {
+export function TotalValueBanner({ low, high, excludesRent }: Props) {
   if (high === 0) return null
 
   return (
@@ -20,6 +21,9 @@ export function TotalValueBanner({ low, high }: Props) {
         </div>
       )}
       <div className="total-value-range">Not counting what you already get, one-off grants, loans or help only paid if needed.</div>
+      {excludesRent && (
+        <div className="total-value-range">Help with your rent through Universal Credit is not included, and could add much more.</div>
+      )}
     </div>
   )
 }

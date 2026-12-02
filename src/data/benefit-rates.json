@@ -43,6 +43,15 @@
       "childcare_two_children_max_monthly": 1836.16,
       "capital_lower_threshold": 6000,
       "capital_upper_threshold": 16000,
+      "work_allowance_with_housing_monthly": 427,
+      "work_allowance_without_housing_monthly": 710,
+      "earnings_taper": 0.55,
+      "child_element_extra_before_april_2017_monthly": 47.94,
+      "benefit_cap_family_monthly": 1835,
+      "benefit_cap_family_london_monthly": 2110.25,
+      "benefit_cap_single_monthly": 1229.42,
+      "benefit_cap_single_london_monthly": 1413.92,
+      "benefit_cap_earnings_exemption_monthly": 881,
       "free_school_meals_income_threshold": 7400,
       "source": "https://www.entitledto.co.uk/help/universal-credit-rates",
       "lcwra_element_new_claim_monthly": 217.26
@@ -81,6 +90,7 @@
     "healthy_start": {
       "weekly": 4.65,
       "weekly_under_1": 9.3,
+      "uc_take_home_limit_monthly": 408,
       "source": "https://faq.nhsbsa.nhs.uk/knowledgebase/article/KA-30133/en-us"
     },
     "free_school_meals": {
@@ -89,6 +99,11 @@
       "source": "https://www.gov.uk/apply-free-school-meals"
     },
     "nhs_prescription_charge": 9.9,
+    "national_living_wage_hourly": 12.71,
+    "wales_fsm_take_home_limit_annual": 7400,
+    "nhs_free_uc_take_home_limit_monthly": 435,
+    "nhs_free_uc_take_home_limit_with_child_or_lcw_monthly": 935,
+    "free_childcare_min_earnings_quarterly": 2643.68,
     "nhs_dental_band_1": 27.9,
     "nhs_dental_band_2": 76.6,
     "nhs_dental_band_3": 332.1,

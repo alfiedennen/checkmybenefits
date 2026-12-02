@@ -19,8 +19,9 @@ import { mapPersonToAnswers, calculateBenefits, extractCTR } from '../services/m
 import entitlementData from '../data/entitlements.json'
 import { fillRatePlaceholders } from '../utils/fill-rate-placeholders.ts'
 import { valueTypeFor } from './value-types.ts'
-import { isFullPostcode } from './follow-ups.ts'
+import { isFullPostcode, isRenting } from './follow-ups.ts'
 import { buildRentAdvice } from './rent-advice.ts'
+import { applyTotalRules, countsTowardsTotal, lowEndOf } from './total-rules.ts'
 
 const allEntitlements = entitlementData.entitlements as EntitlementDefinition[]
 const dependencyEdges = entitlementData.dependency_edges as DependencyEdge[]
@@ -136,12 +137,14 @@ export async function buildBundle(
     }
   })
 
+  applyTotalRules(entitlementResults, person, claimed)
+
   // 4. Resolve cascade groupings
   const cascade = resolveCascade(entitlementResults, allEntitlements, dependencyEdges)
 
   // Regular help first: otherwise large one-off or "if needed" sums head the list and the action plan
   const regularFirst = (a: EntitlementResult, b: EntitlementResult) =>
-    Number((a.value_type ?? 'recurring') !== 'recurring') - Number((b.value_type ?? 'recurring') !== 'recurring')
+    Number(!countsTowardsTotal(a)) - Number(!countsTowardsTotal(b))
   cascade.independent_entitlements.sort(regularFirst)
   for (const group of cascade.cascaded_entitlements) group.entitlements.sort(regularFirst)
 
@@ -156,9 +159,9 @@ export async function buildBundle(
     ...cascade.independent_entitlements,
   ]
   // Only new, regular help: grants, loans and "if you need it" help are shown but not added up
-  const counted = allResults.filter((r) => (r.value_type ?? 'recurring') === 'recurring')
-  const totalLow = counted.reduce((sum, r) => sum + r.estimated_annual_value.low, 0)
-  const totalHigh = counted.reduce((sum, r) => sum + r.estimated_annual_value.high, 0)
+  const counted = allResults.filter(countsTowardsTotal)
+  const totalLow = Math.round(counted.reduce((sum, r) => sum + lowEndOf(r), 0))
+  const totalHigh = Math.round(counted.reduce((sum, r) => sum + r.estimated_annual_value.high, 0))
 
   // 7. Build action plan
   const rentAdvice = buildRentAdvice(person)
@@ -183,6 +186,7 @@ export async function buildBundle(
     action_plan: actionPlan,
     already_claiming: alreadyClaiming.length > 0 ? alreadyClaiming : undefined,
     rent_advice: rentAdvice,
+    excludes_rent: isRenting(person) && (claimed.has('universal_credit') || eligibleIds.has('universal_credit')) || undefined,
   }
 }
 

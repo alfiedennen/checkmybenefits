@@ -3,7 +3,7 @@ export type ConfidenceTier = 'likely' | 'possible' | 'worth_checking'
 export type ActionPriority = 'critical' | 'important' | 'when_ready'
 export type DependencyType = 'gateway' | 'strengthens' | 'qualifies' | 'enables_for_carer' | 'triggers'
 
-export type ValueType = 'recurring' | 'one_off' | 'conditional' | 'loan'
+export type ValueType = 'recurring' | 'one_off' | 'time_limited' | 'conditional' | 'loan'
 
 export interface CTRDetail {
   councilName: string
@@ -26,6 +26,8 @@ export interface EntitlementResult {
   ctrDetail?: CTRDetail
   /** Defaults to 'recurring'. Only recurring values count towards the total. */
   value_type?: ValueType
+  /** False for regular help that must not be added to the total (see total-rules) */
+  in_total?: boolean
   /** Plain-English caveat about the figure shown */
   value_note?: string
 }
@@ -72,6 +74,8 @@ export interface ActionItem {
 }
 
 export interface EntitlementBundle {
+  /** True when the figures leave out help with rent that this person may be able to get */
+  excludes_rent?: boolean
   total_estimated_annual_value: { low: number; high: number }
   nation?: 'england' | 'scotland' | 'wales' | 'northern_ireland'
   gateway_entitlements: EntitlementResult[]
