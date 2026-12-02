@@ -115,9 +115,20 @@ function specificEstimate(id: string, personData: PersonData): ValueRange | null
       if (personData.is_carer && (personData.carer_hours_per_week ?? 0) >= 35)
         monthly += rates.universal_credit.carer_element_monthly
 
+      // Health element. Only paid after a Work Capability Assessment finds limited
+      // capability for work and work-related activity, which we cannot know, so it
+      // only raises the top of the range. New claims from April 2026 get the lower
+      // rate unless the condition is severe or lifelong.
+      let healthElement = 0
+      if (
+        personData.employment_status === 'sick_disabled' ||
+        (personData.has_disability_or_health_condition && personData.needs_help_with_daily_living)
+      )
+        healthElement = rates.universal_credit.lcwra_element_new_claim_monthly
+
       return {
         low: Math.round(monthly * 6), // Partial year / tapered
-        high: Math.round(monthly * 12),
+        high: Math.round((monthly + healthElement) * 12),
       }
     }
 
@@ -141,8 +152,11 @@ function specificEstimate(id: string, personData: PersonData): ValueRange | null
 
     case 'healthy_start':
       return {
-        low: rates.healthy_start.weekly * 52,
-        high: rates.healthy_start.weekly * 52,
+        low: Math.round(rates.healthy_start.weekly * 52),
+        // Babies under 1 get the higher weekly amount
+        high: Math.round(
+          (personData.children.some((c) => c.age < 1) ? rates.healthy_start.weekly_under_1 : rates.healthy_start.weekly) * 52,
+        ),
       }
 
     case 'free_school_meals':
@@ -230,6 +244,17 @@ function specificEstimate(id: string, personData: PersonData): ValueRange | null
 
     case 'student_maintenance_loan':
       return { low: 4000, high: 14000 }
+
+    case 'pension_age_winter_heating_payment': {
+      const full = (personData.age ?? 0) >= 80
+        ? rates.pension_age_winter_heating_payment_80_plus
+        : rates.pension_age_winter_heating_payment_under_80
+      return {
+        // Lower amounts apply in some shared households
+        low: Math.round(rates.pension_age_winter_heating_payment_shared_min),
+        high: Math.round(full),
+      }
+    }
 
     case 'winter_fuel_payment':
       return {

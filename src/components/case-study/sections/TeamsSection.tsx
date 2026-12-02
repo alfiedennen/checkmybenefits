@@ -44,14 +44,14 @@ export function TeamsSection() {
       </div>
 
       <EvidenceCallout label="Evidence: what automated governance looks like">
-        <pre>{`Every push:    458 deterministic tests
+        <pre>{`Every push:    503 deterministic tests
 Weekly:        105 single-turn + 23 multi-turn AI evals
-Weekly:        GOV.UK benefit rate fetch, validate, auto-commit
-Daily:         DWP Atom feed monitor for new publications`}</pre>
+Weekly:        GOV.UK benefit rate fetch, validate, pull request
+Daily:         check that rates match the current tax year`}</pre>
         <p style={{ marginTop: '8px' }}>
           Departments own their rules. DWP knows Universal Credit. HMRC owns Child Benefit.
           The entitlement model is where the connections live, not in anyone's head or a
-          governance board. 134 matrix tests cover all 75 entitlements across 3 nations.
+          governance board. 134 matrix tests cover all 76 entitlements across 3 nations.
           Open by default: CC0 public domain.
         </p>
       </EvidenceCallout>

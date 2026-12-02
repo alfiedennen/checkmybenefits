@@ -79,9 +79,9 @@
       "source": "https://www.gov.uk/the-warm-home-discount-scheme"
     },
     "healthy_start": {
-      "weekly": 4.25,
-      "weekly_under_1": 8.5,
-      "source": "https://www.healthystart.nhs.uk"
+      "weekly": 4.65,
+      "weekly_under_1": 9.3,
+      "source": "https://faq.nhsbsa.nhs.uk/knowledgebase/article/KA-30133/en-us"
     },
     "free_school_meals": {
       "estimated_annual_value": 450,
@@ -108,12 +108,11 @@
     "personal_allowance": 12570,
     "basic_rate_limit": 50270,
     "higher_rate_limit": 125140,
-    "wales_fuel_support": 200,
-    "wales_pupil_development_grant": 225,
-    "wales_school_essentials_grant_primary": 125,
-    "wales_school_essentials_grant_secondary": 225,
-    "wales_daf_individual_max": 120,
-    "wales_daf_emergency_max": 750,
+    "wales_household_energy_payment": 100,
+    "wales_heating_oil_lpg_support": 250,
+    "wales_pupil_development_grant_per_learner": 1150,
+    "wales_school_essentials_grant": 125,
+    "wales_school_essentials_grant_year_7": 200,
     "scottish_child_payment_weekly": 28.2,
     "best_start_grant_pregnancy_first_child": 796.65,
     "best_start_grant_pregnancy_subsequent": 398.35,
@@ -123,6 +122,9 @@
     "best_start_foods_under_1_weekly": 11.2,
     "best_start_foods_1_to_3_weekly": 5.6,
     "winter_heating_payment": 62,
+    "pension_age_winter_heating_payment_under_80": 211.15,
+    "pension_age_winter_heating_payment_80_plus": 316.7,
+    "pension_age_winter_heating_payment_shared_min": 105.55,
     "young_carer_grant": 405.1,
     "school_clothing_grant_scotland_min": 120,
     "ema_scotland_weekly": 30

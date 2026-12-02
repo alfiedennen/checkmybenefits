@@ -176,7 +176,7 @@ resource "aws_lambda_function" "chat" {
   function_name    = "checkmybenefits-chat"
   role             = aws_iam_role.lambda.arn
   handler          = "index.handler"
-  runtime          = "nodejs20.x"
+  runtime          = "nodejs22.x"
   memory_size      = 256
   timeout          = 30
   source_code_hash = filebase64sha256("${path.module}/../lambda/chat/chat-lambda.zip")
@@ -306,7 +306,7 @@ resource "aws_lambda_function" "missing_benefit" {
   function_name    = "checkmybenefits-missing-benefit"
   role             = aws_iam_role.missing_benefit_lambda.arn
   handler          = "index.handler"
-  runtime          = "nodejs20.x"
+  runtime          = "nodejs22.x"
   memory_size      = 256
   timeout          = 30
   source_code_hash = filebase64sha256("${path.module}/../lambda/missing-benefit/missing-benefit-lambda.zip")
@@ -805,7 +805,7 @@ resource "aws_lambda_function" "email_forwarder" {
   function_name    = "checkmybenefits-email-forwarder"
   role             = aws_iam_role.email_forwarder.arn
   handler          = "index.handler"
-  runtime          = "nodejs20.x"
+  runtime          = "nodejs22.x"
   memory_size      = 128
   timeout          = 10
   source_code_hash = filebase64sha256("${path.module}/../lambda/email-forwarder/email-forwarder.zip")
