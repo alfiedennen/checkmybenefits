@@ -76,11 +76,11 @@
         "rules": [
           { "field": "age", "operator": ">=", "value": "state_pension_age" },
           { "field": "household_capital", "operator": "<", "value": "no_upper_limit_for_guarantee_credit", "note": "Capital over £10,000 reduces award by £1/week per £500 for Savings Credit, but Guarantee Credit has no upper capital limit" },
-          { "field": "gross_annual_income", "operator": "<", "value": "threshold_calculated", "note": "Guarantee Credit tops up weekly income to £227.10 (single) or £346.60 (couple) as of 2025/26" }
+          { "field": "gross_annual_income", "operator": "<", "value": "threshold_calculated", "note": "Guarantee Credit tops up weekly income to £238.00 (single) or £363.25 (couple) as of 2026/27" }
         ],
-        "income_thresholds_weekly_2025_26": {
-          "single": 227.10,
-          "couple": 346.60
+        "income_thresholds_weekly_2026_27": {
+          "single": 238.00,
+          "couple": 363.25
         },
         "note": "Attendance Allowance is DISREGARDED as income for PC calculation. Receiving AA does not reduce PC."
       },
@@ -118,9 +118,9 @@
           { "field": "needs_help_with_daily_living", "operator": "==", "value": true }
         ],
         "means_tested": false,
-        "rates_weekly_2025_26": {
-          "lower_rate": 73.90,
-          "higher_rate": 110.40
+        "rates_weekly_2026_27": {
+          "lower_rate": 76.70,
+          "higher_rate": 114.60
         },
         "note": "NO MEANS TEST. Not affected by income or savings. Key barrier is awareness and form completion, not eligibility."
       },
@@ -149,12 +149,12 @@
           { "field": "employment_status", "operator": "in", "value": ["unemployed", "employed", "self_employed", "carer_fulltime", "sick_disabled"], "note": "Can claim while working if income low enough" }
         ],
         "elements": [
-          { "name": "standard_allowance", "monthly_2025_26": { "single_under_25": 316.98, "single_25_plus": 400.14, "couple_both_under_25": 497.55, "couple_one_25_plus": 628.10 }},
-          { "name": "child_element", "monthly_2025_26": { "first_child": 339.00, "subsequent": 292.81 }},
-          { "name": "disabled_child_addition", "monthly_2025_26": { "lower": 158.76, "higher": 495.87 }},
-          { "name": "lcwra_element", "monthly_2025_26": 423.27, "note": "Limited capability for work and work-related activity" },
-          { "name": "carer_element", "monthly_2025_26": 201.68 },
-          { "name": "childcare_element", "monthly_2025_26": { "one_child_max": 1031.88, "two_children_max": 1768.94 }, "note": "Covers 85% of costs up to cap" },
+          { "name": "standard_allowance", "monthly_2026_27": { "single_under_25": 338.58, "single_25_plus": 424.90, "couple_both_under_25": 528.34, "couple_one_25_plus": 666.97 }},
+          { "name": "child_element", "monthly_2026_27": { "first_child": 351.88, "subsequent": 303.94 }, "note": "Higher rate is for a first child born before 6 April 2017. Paid for every child from April 2026 (two-child limit removed)." },
+          { "name": "disabled_child_addition", "monthly_2026_27": { "lower": 164.79, "higher": 514.71 }},
+          { "name": "lcwra_element", "monthly_2026_27": 429.80, "monthly_2026_27_new_claims": 217.26, "note": "Limited capability for work and work-related activity. From April 2026 new claims get the lower rate unless the condition is severe or lifelong, or the person is nearing the end of life." },
+          { "name": "carer_element", "monthly_2026_27": 209.34 },
+          { "name": "childcare_element", "monthly_2026_27": { "one_child_max": 1071.09, "two_children_max": 1836.16 }, "note": "Covers 85% of costs up to cap" },
           { "name": "housing_element", "note": "Based on LHA rates for area and household size" }
         ],
         "five_week_wait": true,
@@ -216,7 +216,7 @@
     {
       "id": "carers_allowance",
       "name": "Carer's Allowance",
-      "short_description": "£83.30/week for people caring 35+ hours/week for someone on a qualifying disability benefit.",
+      "short_description": "{rate:carers_allowance.weekly}/week for people caring 35+ hours/week for someone on a qualifying disability benefit.",
       "admin_body": "dwp",
       "application_method": ["online"],
       "application_url": "https://www.gov.uk/carers-allowance/how-to-claim",
@@ -227,10 +227,10 @@
         "rules": [
           { "field": "is_carer", "operator": "==", "value": true },
           { "field": "carer_hours_per_week", "operator": ">=", "value": 35 },
-          { "field": "gross_annual_income", "operator": "<", "value": 7852, "note": "Earnings limit £196/week after deductions as of 2025/26" },
+          { "field": "gross_annual_income", "operator": "<", "value": 7852, "note": "Earnings limit £204/week after deductions as of 2026/27" },
           { "field": "cared_for_person.disability_benefit", "operator": "in", "value": ["dla_middle_care", "dla_higher_care", "pip_daily_living_standard", "pip_daily_living_enhanced", "attendance_allowance_lower", "attendance_allowance_higher"] }
         ],
-        "rate_weekly_2025_26": 83.30
+        "rate_weekly_2026_27": 86.45
       },
       "unlocks": [
         "carers_credit",
@@ -264,7 +264,7 @@
     {
       "id": "child_benefit",
       "name": "Child Benefit",
-      "short_description": "£26.05/week for first child, £17.25 for subsequent children. ALWAYS claim even if high earner — NI credits.",
+      "short_description": "{rate:child_benefit.first_child_weekly}/week for first child, {rate:child_benefit.additional_child_weekly} for subsequent children. ALWAYS claim even if high earner — NI credits.",
       "admin_body": "hmrc",
       "application_method": ["online"],
       "application_url": "https://www.gov.uk/child-benefit/how-to-claim",
@@ -284,7 +284,7 @@
     {
       "id": "marriage_allowance",
       "name": "Marriage Allowance",
-      "short_description": "Transfer £1,260 personal allowance to basic-rate spouse. Worth up to £252/year, backdatable 4 years (up to £1,259).",
+      "short_description": "Transfer {rate:marriage_allowance.transferable_amount} personal allowance to basic-rate spouse. Worth up to {rate:marriage_allowance.annual_value}/year, backdatable 4 years (up to {rate:marriage_allowance.max_backdate_value}).",
       "admin_body": "hmrc",
       "application_method": ["online"],
       "application_url": "https://www.gov.uk/marriage-allowance",
@@ -340,7 +340,7 @@
         ]
       },
       "unlocks": ["pupil_premium_for_school"],
-      "unlocks_note": "Claiming FSM triggers Pupil Premium funding for the school (£1,480/pupil in 2025/26). Even if family doesn't want the meals, registering helps the school.",
+      "unlocks_note": "Claiming FSM triggers Pupil Premium funding for the school (£1,550/pupil in 2026/27). Even if family doesn't want the meals, registering helps the school.",
       "conflicts_with": []
     },
     {
@@ -361,11 +361,11 @@
           { "note": "Assessment based on daily living and mobility descriptors. Not diagnosis-based." }
         ],
         "means_tested": false,
-        "rates_weekly_2025_26": {
-          "daily_living_standard": 73.90,
-          "daily_living_enhanced": 110.40,
-          "mobility_standard": 29.20,
-          "mobility_enhanced": 77.05
+        "rates_weekly_2026_27": {
+          "daily_living_standard": 76.70,
+          "daily_living_enhanced": 114.60,
+          "mobility_standard": 30.30,
+          "mobility_enhanced": 80.00
         }
       },
       "unlocks": [
@@ -432,7 +432,7 @@
     {
       "id": "warm_home_discount",
       "name": "Warm Home Discount",
-      "short_description": "£150 off electricity bill. Automatic if on Pension Credit Guarantee.",
+      "short_description": "{rate:warm_home_discount.amount} off electricity bill. Automatic if on Pension Credit Guarantee.",
       "admin_body": "energy_supplier",
       "application_method": ["automatic_if_pension_credit", "apply_to_supplier"],
       "estimated_annual_value_range": [150, 150],
@@ -513,7 +513,7 @@
     {
       "id": "bereavement_support_payment",
       "name": "Bereavement Support Payment",
-      "short_description": "£3,500 lump sum + up to £350/month for 18 months. For under-SPA partners of deceased.",
+      "short_description": "{rate:bereavement_support_payment.higher_lump_sum} lump sum + up to {rate:bereavement_support_payment.higher_monthly}/month for 18 months. For under-SPA partners of deceased.",
       "admin_body": "dwp",
       "application_method": ["online", "phone"],
       "application_url": "https://www.gov.uk/bereavement-support-payment",
@@ -539,7 +539,7 @@
     {
       "id": "maternity_allowance",
       "name": "Maternity Allowance",
-      "short_description": "£187.18/week for 39 weeks if not eligible for Statutory Maternity Pay.",
+      "short_description": "{rate:maternity_allowance.weekly}/week for 39 weeks if not eligible for Statutory Maternity Pay.",
       "admin_body": "dwp",
       "application_method": ["paper_form"],
       "application_url": "https://www.gov.uk/maternity-allowance",
@@ -558,7 +558,7 @@
     {
       "id": "healthy_start",
       "name": "Healthy Start Vouchers",
-      "short_description": "£4.25/week for fruit, veg, milk and vitamins for pregnant women and children under 4 on low income. £8.50/week for babies under 1.",
+      "short_description": "{rate:healthy_start.weekly}/week for fruit, veg, milk and vitamins for pregnant women and children under 4 on low income. {rate:healthy_start.weekly_under_1}/week for babies under 1.",
       "admin_body": "nhs",
       "application_method": ["online"],
       "application_url": "https://www.healthystart.nhs.uk",
@@ -646,7 +646,7 @@
       "is_gateway": false,
       "eligibility": {
         "rules": [
-          { "note": "Check NI record for gaps. Deadline to fill gaps is usually 6 years, but temporary extension allows filling gaps back to April 2006 until April 2025 (check if extended)." }
+          { "note": "Check NI record for gaps. Deadline to fill gaps is usually 6 years, The temporary extension that allowed filling gaps back to April 2006 ended on 5 April 2025." }
         ]
       },
       "unlocks": [],
@@ -655,7 +655,7 @@
     {
       "id": "free_nhs_prescriptions",
       "name": "Free NHS Prescriptions",
-      "short_description": "Free prescriptions if you're 60+, pregnant, have a medical exemption, or on qualifying benefits (UC/PC). Saves £9.90 per item.",
+      "short_description": "Free prescriptions if you're 60+, pregnant, have a medical exemption, or on qualifying benefits (UC/PC). Saves {rate:nhs_prescription_charge} per item.",
       "admin_body": "nhs",
       "application_method": ["automatic_if_qualifying", "exemption_certificate"],
       "application_url": "https://www.nhs.uk/nhs-services/help-with-health-costs/free-prescriptions-and-pharmacy-services/",
@@ -682,7 +682,7 @@
       "is_gateway": false,
       "eligibility": {
         "rules": [
-          { "note": "Exempt if: under 18, 18 in full-time education, pregnant or within 12 months of birth, on qualifying benefit (UC/PC/IS/JSA-IR), HC2 certificate holder. NHS dental bands: Band 1 £26.80, Band 2 £73.50, Band 3 £319.10." }
+          { "note": "Exempt if: under 18, 18 in full-time education, pregnant or within 12 months of birth, on qualifying benefit (UC/PC/IS/JSA-IR), HC2 certificate holder. NHS dental bands: Band 1 £27.90, Band 2 £76.60, Band 3 £332.10." }
         ]
       },
       "unlocks": [],
@@ -845,7 +845,7 @@
     {
       "id": "sure_start_maternity_grant",
       "name": "Sure Start Maternity Grant",
-      "short_description": "£500 one-off payment for first baby if on qualifying benefits. Claim from 11 weeks before due date to 6 months after birth.",
+      "short_description": "{rate:sure_start_maternity_grant} one-off payment for first baby if on qualifying benefits. Claim from 11 weeks before due date to 6 months after birth.",
       "admin_body": "dwp",
       "application_method": ["paper_form"],
       "application_url": "https://www.gov.uk/sure-start-maternity-grant",
@@ -891,7 +891,7 @@
       "is_gateway": false,
       "eligibility": {
         "rules": [
-          { "note": "Full-time higher education student with dependent children. Covers 85% of childcare costs up to max £193.62/week (1 child) or £332.10/week (2+ children). Cannot be combined with UC childcare element." }
+          { "note": "Full-time higher education student with dependent children. Covers 85% of childcare costs up to max £199.62/week (1 child) or £342.24/week (2+ children). Cannot be combined with UC childcare element." }
         ]
       },
       "unlocks": [],
@@ -900,7 +900,7 @@
     {
       "id": "16_19_bursary",
       "name": "16-19 Bursary Fund",
-      "short_description": "Financial help for 16-19 year olds in education. Vulnerable students get £1,200/year; discretionary awards vary.",
+      "short_description": "Financial help for 16-19 year olds in education. Vulnerable students get {rate:16_19_bursary_vulnerable}/year; discretionary awards vary.",
       "admin_body": "education_provider",
       "application_method": ["apply_to_school_college"],
       "application_url": "https://www.gov.uk/1619-bursary-fund",
@@ -919,7 +919,7 @@
     {
       "id": "prescription_prepayment_cert",
       "name": "Prescription Prepayment Certificate (PPC)",
-      "short_description": "Saves money if you pay for prescriptions regularly. 3-month PPC £32.05, 12-month PPC £111.60 vs £9.90 per item.",
+      "short_description": "Saves money if you pay for prescriptions regularly. 3-month PPC {rate:nhs_ppc_3_month}, 12-month PPC {rate:nhs_ppc_12_month} vs {rate:nhs_prescription_charge} per item.",
       "admin_body": "nhs",
       "application_method": ["online"],
       "application_url": "https://www.nhs.uk/nhs-services/prescriptions-and-pharmacies/save-money-with-a-prescription-prepayment-certificate-ppc/",
@@ -977,7 +977,7 @@
     {
       "id": "winter_fuel_payment",
       "name": "Winter Fuel Payment",
-      "short_description": "£200-£300/year for pension-age households to help with heating costs. Usually paid automatically.",
+      "short_description": "{rate:winter_fuel_payment_under_80}-{rate:winter_fuel_payment_80_plus}/year for pension-age households to help with heating costs. Usually paid automatically.",
       "admin_body": "dwp",
       "application_method": ["automatic_if_state_pension"],
       "application_url": "https://www.gov.uk/winter-fuel-payment",
@@ -996,7 +996,7 @@
     {
       "id": "cold_weather_payment",
       "name": "Cold Weather Payment",
-      "short_description": "£25 for each 7-day period of very cold weather if on qualifying benefits.",
+      "short_description": "{rate:cold_weather_payment_per_period} for each 7-day period of very cold weather if on qualifying benefits.",
       "admin_body": "dwp",
       "application_method": ["automatic"],
       "application_url": "https://www.gov.uk/cold-weather-payment",
@@ -1076,7 +1076,7 @@
       "application_method": ["phone", "online"],
       "application_url": "https://www.motability.co.uk",
       "estimated_annual_value_range": [3000, 5000],
-      "value_note": "You surrender your enhanced mobility component (£77.05/week) and get a car with insurance, servicing, breakdown cover, and tyres included.",
+      "value_note": "You surrender your enhanced mobility component (£80.00/week) and get a car with insurance, servicing, breakdown cover, and tyres included.",
       "claiming_difficulty": "moderate",
       "is_gateway": false,
       "eligibility": {
@@ -1318,12 +1318,12 @@
     {
       "id": "scottish_child_payment",
       "name": "Scottish Child Payment",
-      "short_description": "£26.70 per week per eligible child under 16. For families on qualifying benefits in Scotland.",
+      "short_description": "{rate:scottish_child_payment_weekly} per week per eligible child under 16. For families on qualifying benefits in Scotland.",
       "admin_body": "social_security_scotland",
       "application_method": ["online", "phone"],
       "application_url": "https://www.mygov.scot/scottish-child-payment",
       "estimated_annual_value_range": [1388, 6942],
-      "value_note": "£26.70/wk per child (up to 5 children)",
+      "value_note": "£28.20/wk per child (up to 5 children)",
       "claiming_difficulty": "easy",
       "is_gateway": false,
       "eligibility": {
@@ -1338,7 +1338,7 @@
     {
       "id": "best_start_grant",
       "name": "Best Start Grant",
-      "short_description": "Three payments at key stages: Pregnancy & Baby (£707 first child / £353 subsequent), Early Learning (£294.70), School Age (£294.70).",
+      "short_description": "Three payments at key stages: Pregnancy & Baby ({rate:best_start_grant_pregnancy_first_child} first child / {rate:best_start_grant_pregnancy_subsequent} subsequent), Early Learning ({rate:best_start_grant_early_learning}), School Age ({rate:best_start_grant_school_age}).",
       "admin_body": "social_security_scotland",
       "application_method": ["online", "phone"],
       "application_url": "https://www.mygov.scot/best-start-grant-best-start-foods",
@@ -1357,7 +1357,7 @@
     {
       "id": "best_start_foods",
       "name": "Best Start Foods",
-      "short_description": "Pre-loaded payment card for healthy food and milk. £4.95/week during pregnancy, £9.90/week for children under 1, £4.95/week for ages 1-3.",
+      "short_description": "Pre-loaded payment card for healthy food and milk. {rate:best_start_foods_pregnancy_weekly}/week during pregnancy, {rate:best_start_foods_under_1_weekly}/week for children under 1, {rate:best_start_foods_1_to_3_weekly}/week for ages 1-3.",
       "admin_body": "social_security_scotland",
       "application_method": ["online", "phone"],
       "application_url": "https://www.mygov.scot/best-start-grant-best-start-foods",
@@ -1376,7 +1376,7 @@
     {
       "id": "carer_support_payment",
       "name": "Carer Support Payment",
-      "short_description": "£83.30 per week for people caring for someone at least 35 hours a week. Scotland's replacement for Carer's Allowance.",
+      "short_description": "{rate:carers_allowance.weekly} per week for people caring for someone at least 35 hours a week. Scotland's replacement for Carer's Allowance.",
       "admin_body": "social_security_scotland",
       "application_method": ["online", "phone"],
       "application_url": "https://www.mygov.scot/carer-support-payment",
@@ -1452,7 +1452,7 @@
     {
       "id": "winter_heating_payment",
       "name": "Winter Heating Payment",
-      "short_description": "Annual £58.75 payment to help with heating costs. Scotland's replacement for Cold Weather Payment and part of Winter Fuel Payment.",
+      "short_description": "Annual {rate:winter_heating_payment} payment to help with heating costs. Scotland's replacement for Cold Weather Payment and part of Winter Fuel Payment.",
       "admin_body": "social_security_scotland",
       "application_method": ["automatic_if_pension_credit"],
       "estimated_annual_value_range": [59, 59],
@@ -1490,7 +1490,7 @@
     {
       "id": "young_carer_grant",
       "name": "Young Carer Grant",
-      "short_description": "Annual £359.65 grant for young carers aged 16-18 who care for someone an average of 16+ hours per week.",
+      "short_description": "Annual {rate:young_carer_grant} grant for young carers aged 16-18 who care for someone an average of 16+ hours per week.",
       "admin_body": "social_security_scotland",
       "application_method": ["online", "phone"],
       "application_url": "https://www.mygov.scot/young-carer-grant",
@@ -1509,7 +1509,7 @@
     {
       "id": "school_clothing_grant_scotland",
       "name": "School Clothing Grant (Scotland)",
-      "short_description": "Grant to help with school uniform costs. Minimum £120 per eligible child per year.",
+      "short_description": "Grant to help with school uniform costs. Minimum {rate:school_clothing_grant_scotland_min} per eligible child per year.",
       "admin_body": "local_council",
       "application_method": ["online_council"],
       "estimated_annual_value_range": [120, 200],
@@ -1527,7 +1527,7 @@
     {
       "id": "ema_scotland",
       "name": "Education Maintenance Allowance (Scotland)",
-      "short_description": "£30 per week for 16-19 year olds staying in education. Means-tested on household income.",
+      "short_description": "{rate:ema_scotland_weekly} per week for 16-19 year olds staying in education. Means-tested on household income.",
       "admin_body": "local_council",
       "application_method": ["online_council"],
       "estimated_annual_value_range": [1080, 1080],

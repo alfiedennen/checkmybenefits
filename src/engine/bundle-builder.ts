@@ -17,6 +17,7 @@ import { resolveConflicts } from './conflict-resolver.ts'
 import { estimateValue } from './value-estimator.ts'
 import { mapPersonToAnswers, calculateBenefits, extractCTR } from '../services/missing-benefit.ts'
 import entitlementData from '../data/entitlements.json'
+import { fillRatePlaceholders } from '../utils/fill-rate-placeholders.ts'
 
 const allEntitlements = entitlementData.entitlements as EntitlementDefinition[]
 const dependencyEdges = entitlementData.dependency_edges as DependencyEdge[]
@@ -90,7 +91,7 @@ export async function buildBundle(
       return {
         id: er.id,
         name: def.name,
-        plain_description: def.short_description,
+        plain_description: fillRatePlaceholders(def.short_description),
         estimated_annual_value: {
           low: ctrEnrichment.annualAmount,
           high: ctrEnrichment.annualAmount,
@@ -109,7 +110,7 @@ export async function buildBundle(
     return {
       id: er.id,
       name: def.name,
-      plain_description: def.short_description,
+      plain_description: fillRatePlaceholders(def.short_description),
       estimated_annual_value: value,
       confidence: er.confidence,
       difficulty: def.claiming_difficulty,
