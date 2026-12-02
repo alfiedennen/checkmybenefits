@@ -118,17 +118,22 @@ Bedrock spend is tracked with a $50/month budget and email alerts:
 |----------|---------|-------------|
 | `deploy.yml` | Push to `main` | Build site, sync to S3, invalidate CloudFront, deploy Lambdas (chat + CTR + email) |
 | `eval.yml` | Weekly + manual | Run 105 single-turn + 23 multi-turn AI evals + MB comparison eval |
-| `update-rates.yml` | Weekly cron | Fetch GOV.UK benefit rates, validate, commit if changed |
-| `check-dwp-feed.yml` | Daily cron | Monitor DWP Atom feed for rate publications, trigger update |
+| `update-rates.yml` | Weekly cron + on demand | Fetch GOV.UK benefit rates, validate, open a pull request if changed |
+| `check-dwp-feed.yml` | Daily cron | Check whether our rates are behind the current tax year, trigger the update if so |
 
 ### Rate Auto-Update Pipeline
 
-Benefit rates are automatically kept current:
+Benefit rates are kept current by an automated pull request:
 
-1. **Weekly cron** — `scripts/update-rates.ts` fetches GOV.UK Content API, parses HTML tables for 31 rate values
-2. **DWP feed monitor** — `scripts/check-dwp-feed.ts` watches for new rate publications via Atom feed
+1. **Weekly cron** — `scripts/update-rates.ts` fetches the GOV.UK Content API and parses 41 rate values. Any expected value it cannot find is reported (and fails the job) rather than silently keeping last year's figure
+2. **Daily rates watch** — `scripts/check-dwp-feed.ts` checks whether the rates file is labelled with an older tax year than the current one (new rates take effect on 6 April) and triggers the update straight away
 3. **Validation** — `scripts/validate-rates.ts` checks parsed values against expected ranges
-4. **Commit** — If rates changed and pass validation, auto-commits to the repo
+4. **Pull request** — If rates changed and pass validation and the test suite, the job pushes the `automation/update-benefit-rates` branch and opens a pull request listing every change. `main` is protected, so the job cannot commit to it directly. **Merging the pull request deploys the new rates**
+5. **Keep-alive** — each run re-enables the scheduled workflows, because GitHub disables schedules after 60 days without repository activity
+
+Requires the repository setting *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*.
+
+Values outside the automated set (NHS charges, devolved schemes, grants) are not scraped and need a manual review each April.
 
 GOV.UK Content API patterns: no auth needed, 10 req/s limit. Uses `cheerio` for HTML table parsing.
 

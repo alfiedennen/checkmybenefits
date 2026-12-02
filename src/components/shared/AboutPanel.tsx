@@ -1,3 +1,5 @@
+import benefitRates from '../../data/benefit-rates.json'
+
 interface Props {
   isOpen: boolean
   onClose: () => void
@@ -40,7 +42,7 @@ export function AboutPanel({ isOpen, onClose }: Props) {
             <h3>Data sources</h3>
             <p>
               All eligibility rules are based on published GOV.UK, Welsh Government and Scottish Government
-              criteria and official benefit rates for 2025-26.
+              criteria and official benefit rates for {benefitRates.tax_year}.
             </p>
           </div>
 

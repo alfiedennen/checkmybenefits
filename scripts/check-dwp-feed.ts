@@ -1,86 +1,76 @@
 #!/usr/bin/env npx tsx
 /**
- * DWP Atom feed monitor
+ * DWP rates watch
  *
- * Checks the DWP publications Atom feed for new "benefit and pension rates"
- * publications. If a publication is newer than our last_updated date in
- * benefit-rates.json, outputs a GitHub Actions output variable to trigger
- * the rate update workflow.
+ * Runs daily. Decides whether the rate update workflow needs to run now,
+ * rather than waiting for its weekly schedule, and reports the state of the
+ * DWP "Benefit and pension rates" publications.
+ *
+ * An update is needed when our rates file is labelled with an older tax year
+ * than the one we are in — that is, new rates took effect on 6 April and we
+ * have not picked them up yet.
+ *
+ * Note: DWP publishes next year's rates around November, months before they
+ * take effect, and the GOV.UK benefit pages only change in April. So a new
+ * publication on its own is logged but does not trigger an update. (The
+ * previous version of this script searched a general DWP feed for the
+ * publication, never found it among unrelated news, and never triggered.)
  *
  * Usage: npx tsx scripts/check-dwp-feed.ts
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync, appendFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { appendFileSync } from 'node:fs'
+import { taxYearFor, compareTaxYears, sourceUrlFor } from './rate-update-helpers.js'
 
-const FEED_URL = 'https://www.gov.uk/search/all.atom?keywords=benefit+pension+rates&organisations%5B%5D=department-for-work-pensions'
 const RATES_PATH = resolve(import.meta.dirname ?? '.', '../src/data/benefit-rates.json')
 
+/** Look up a DWP annual rates publication via the GOV.UK Content API. */
+async function publicationInfo(taxYear: string): Promise<{ published: string, updated: string } | null> {
+  const url = sourceUrlFor(taxYear).replace('https://www.gov.uk/', 'https://www.gov.uk/api/content/')
+  try {
+    const res = await fetch(url)
+    if (!res.ok) return null
+    const data = await res.json() as { first_published_at?: string, public_updated_at?: string }
+    return { published: data.first_published_at ?? '', updated: data.public_updated_at ?? '' }
+  } catch {
+    return null
+  }
+}
+
+function nextTaxYear(taxYear: string): string {
+  const start = Number(taxYear.slice(0, 4)) + 1
+  return `${start}-${String((start + 1) % 100).padStart(2, '0')}`
+}
+
 async function main() {
-  // Load current last_updated date
   const ratesFile = JSON.parse(readFileSync(RATES_PATH, 'utf-8'))
-  const lastUpdated = new Date(ratesFile.last_updated)
-  console.log(`Current last_updated: ${ratesFile.last_updated}`)
+  const currentTaxYear = taxYearFor(new Date())
+  console.log(`Rates file: tax year ${ratesFile.tax_year}, last updated ${ratesFile.last_updated}`)
+  console.log(`Current tax year: ${currentTaxYear}`)
 
-  // Fetch Atom feed
-  console.log(`Fetching DWP Atom feed...`)
-  const res = await fetch(FEED_URL)
-  if (!res.ok) {
-    console.error(`Failed to fetch feed: ${res.status}`)
-    setOutput('new_publication', 'false')
-    process.exit(0)
+  for (const year of [currentTaxYear, nextTaxYear(currentTaxYear)]) {
+    const info = await publicationInfo(year)
+    console.log(info
+      ? `DWP rates publication for ${year}: published ${info.published.slice(0, 10)}, last updated ${info.updated.slice(0, 10)}`
+      : `DWP rates publication for ${year}: not published yet`)
   }
 
-  const xml = await res.text()
+  const behind = compareTaxYears(ratesFile.tax_year, currentTaxYear) < 0
 
-  // Parse <entry> elements — simple regex-based since we only need <updated> and <title>
-  const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
-  console.log(`Found ${entries.length} feed entries`)
-
-  let hasNewPublication = false
-
-  for (const [, entryXml] of entries.slice(0, 5)) { // Check first 5 entries
-    const titleMatch = entryXml.match(/<title[^>]*>([\s\S]*?)<\/title>/)
-    const updatedMatch = entryXml.match(/<updated>([\s\S]*?)<\/updated>/)
-
-    const title = titleMatch?.[1]?.trim() ?? ''
-    const updated = updatedMatch?.[1]?.trim() ?? ''
-
-    // Only care about benefit/pension rate publications
-    if (!title.toLowerCase().includes('benefit') && !title.toLowerCase().includes('pension')) {
-      continue
-    }
-    if (!title.toLowerCase().includes('rate')) {
-      continue
-    }
-
-    const entryDate = new Date(updated)
-    console.log(`  Entry: "${title}" (updated: ${updated})`)
-
-    if (entryDate > lastUpdated) {
-      console.log(`  → NEWER than our last_updated (${ratesFile.last_updated})`)
-      hasNewPublication = true
-      break
-    }
-  }
-
-  if (hasNewPublication) {
-    console.log('\n✓ New rate publication detected — triggering update')
+  if (behind) {
+    console.log(`\n⚠ Rates are from ${ratesFile.tax_year} but we are in ${currentTaxYear} — update needed`)
   } else {
-    console.log('\n✓ No new rate publications found')
+    console.log('\n✓ Rates are for the current tax year')
   }
 
-  setOutput('new_publication', hasNewPublication ? 'true' : 'false')
+  setOutput('update_needed', behind ? 'true' : 'false')
 }
 
 /** Set a GitHub Actions output variable */
 function setOutput(name: string, value: string) {
-  console.log(`::set-output name=${name}::${value}`) // Legacy format (fallback)
   const outputFile = process.env.GITHUB_OUTPUT
-  if (outputFile) {
-    appendFileSync(outputFile, `${name}=${value}\n`)
-  }
+  if (outputFile) appendFileSync(outputFile, `${name}=${value}\n`)
 }
 
 main()

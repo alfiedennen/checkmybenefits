@@ -7,28 +7,34 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
+  actions: write # needed to start the rate update workflow
 
 jobs:
   check-feed:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Check DWP Atom feed
+      - name: Check whether our rates are behind
         id: check
         run: npx tsx scripts/check-dwp-feed.ts
 
-      - name: Trigger rate update if new publication
-        if: steps.check.outputs.new_publication == 'true'
+      - name: Trigger rate update if needed
+        if: steps.check.outputs.update_needed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh api repos/${{ github.repository }}/dispatches \
-            -f event_type=dwp-rates-published
+          open=$(gh pr list --repo "${{ github.repository }}" --head automation/update-benefit-rates --state open --json number --jq '.[0].number')
+          if [ -n "$open" ]; then
+            echo "::warning::Rates are behind, and pull request #$open with the update is waiting to be merged."
+            exit 0
+          fi
+          gh workflow run update-rates.yml --repo "${{ github.repository }}" --ref main
