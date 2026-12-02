@@ -3,8 +3,11 @@ import type { EntitlementDefinition, ConfidenceTier } from '../types/entitlement
 import type { SituationId } from '../types/conversation.ts'
 import benefitRates from '../data/benefit-rates.json'
 import { isDeprivedArea } from '../services/deprivation.ts'
+import { isPensionAge, isWorkingAge, pensionAgeStatus } from './state-pension-age.ts'
 
-const SPA = benefitRates.rates.state_pension_age
+
+/** Winter Fuel Payment is taken back through tax from anyone with total income above this. */
+const WINTER_FUEL_INCOME_LIMIT = 35000
 
 export interface EligibilityResult {
   id: string
@@ -33,11 +36,45 @@ function checkSingle(
   situations: SituationId[],
 ): EligibilityResult {
   const checker = RULE_MAP[ent.id]
-  if (checker) return checker(person, situations)
+  if (checker) return softenIfNearPensionAge(checker(person, situations), person)
 
   // For entitlements without specific rules that made it through the situation filter,
   // default to eligible with low confidence — better to show and let user check
   return { id: ent.id, eligible: true, confidence: 'worth_checking' }
+}
+
+/**
+ * Entitlements whose rule turns on whether the person has reached State Pension age.
+ * State Pension age is rising from 66 to 67 (April 2026 to March 2028) and we only
+ * know age in whole years, so a 66-year-old may be either side of the line.
+ */
+const PENSION_AGE_DEPENDENT = new Set([
+  'attendance_allowance',
+  'pension_credit',
+  'universal_credit',
+  'council_tax_reduction_full',
+  'council_tax_support_working_age',
+  'pip',
+  'housing_benefit_legacy',
+  'winter_fuel_payment',
+  'concessionary_bus_travel',
+  'adult_disability_payment',
+  'pension_age_disability_payment',
+])
+
+/**
+ * If the person may or may not have reached State Pension age, we show both the
+ * pension-age and working-age options, but never as "likely".
+ */
+function softenIfNearPensionAge(result: EligibilityResult, person: PersonData): EligibilityResult {
+  if (!result.eligible || result.confidence !== 'likely') return result
+  if (person.age === undefined || !PENSION_AGE_DEPENDENT.has(result.id)) return result
+  if (pensionAgeStatus(person.age) !== 'borderline') return result
+  return {
+    ...result,
+    confidence: 'possible',
+    reason: 'Depends on whether you have reached State Pension age, which is rising from 66 to 67. Check your exact date at gov.uk/state-pension-age.',
+  }
 }
 
 type RuleChecker = (person: PersonData, situations: SituationId[]) => EligibilityResult
@@ -49,11 +86,11 @@ const RULE_MAP: Record<string, RuleChecker> = {
     const caredFor = person.cared_for_person
 
     // Check if cared-for person (e.g. parent) qualifies
-    if (caredFor && caredFor.age >= SPA && caredFor.needs_help_daily_living) {
+    if (caredFor && isPensionAge(caredFor.age) && caredFor.needs_help_daily_living) {
       return { id: 'attendance_allowance', eligible: true, confidence: 'possible' }
     }
     // Check if user themselves qualifies
-    if (userAge >= SPA && person.needs_help_with_daily_living) {
+    if (isPensionAge(userAge) && person.needs_help_with_daily_living) {
       return { id: 'attendance_allowance', eligible: true, confidence: 'possible' }
     }
     return { id: 'attendance_allowance', eligible: false, confidence: 'worth_checking' }
@@ -65,11 +102,11 @@ const RULE_MAP: Record<string, RuleChecker> = {
     const caredFor = person.cared_for_person
 
     // Check if cared-for person (e.g. parent) could qualify
-    if (caredFor && caredFor.age >= SPA) {
+    if (caredFor && isPensionAge(caredFor.age)) {
       return { id: 'pension_credit', eligible: true, confidence: 'possible' }
     }
     // Check if user themselves qualifies
-    if (userAge >= SPA) {
+    if (isPensionAge(userAge)) {
       const weeklyIncome = (person.gross_annual_income ?? 0) / 52
       const threshold = isCoupleish(person)
         ? benefitRates.rates.pension_credit.couple_weekly
@@ -84,7 +121,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
 
   universal_credit: (person) => {
     const age = person.age ?? 30
-    if (age < 18 || age >= SPA)
+    if (age < 18 || !isWorkingAge(age))
       return { id: 'universal_credit', eligible: false, confidence: 'likely' }
     if ((person.household_capital ?? 0) >= 16000)
       return { id: 'universal_credit', eligible: false, confidence: 'likely' }
@@ -152,14 +189,14 @@ const RULE_MAP: Record<string, RuleChecker> = {
 
   council_tax_reduction_full: (person) => {
     const age = person.age ?? 0
-    if (age < SPA)
+    if (!isPensionAge(age))
       return { id: 'council_tax_reduction_full', eligible: false, confidence: 'likely' }
     return { id: 'council_tax_reduction_full', eligible: true, confidence: 'possible' }
   },
 
   council_tax_support_working_age: (person) => {
     const age = person.age ?? 30
-    if (age >= SPA)
+    if (!isWorkingAge(age))
       return { id: 'council_tax_support_working_age', eligible: false, confidence: 'likely' }
     // 300+ schemes, can only say possible
     return { id: 'council_tax_support_working_age', eligible: true, confidence: 'possible' }
@@ -176,7 +213,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
     // WHD Core Group 2 uses a deprivation-weighted algorithm — deprived areas boost confidence
     const deprived = isDeprivedArea(person.deprivation_decile ?? null)
     const age = person.age ?? 0
-    if (age >= SPA)
+    if (isPensionAge(age))
       return { id: 'warm_home_discount', eligible: true, confidence: deprived ? 'likely' : 'possible' }
     const lowIncome =
       person.income_band === 'under_7400' ||
@@ -193,6 +230,14 @@ const RULE_MAP: Record<string, RuleChecker> = {
   free_school_meals: (person) => {
     const hasSchoolAgeChild = person.children.some((c) => c.age >= 4 && c.age <= 16)
     if (!hasSchoolAgeChild) return { id: 'free_school_meals', eligible: false, confidence: 'likely' }
+    // England, from the 2026 to 2027 academic year: every child in a household that gets
+    // Universal Credit qualifies, whatever the household earns. (The £7,400 earnings
+    // limit now only decides whether the school gets pupil premium for the child.)
+    const inEngland = person.nation === undefined || person.nation === 'england'
+    if (inEngland) {
+      const uc = RULE_MAP.universal_credit(person, [])
+      if (uc.eligible) return { id: 'free_school_meals', eligible: true, confidence: uc.confidence }
+    }
     if (
       person.income_band === 'under_7400' ||
       person.income_band === 'under_12570'
@@ -218,7 +263,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
 
   pip: (person) => {
     const age = person.age ?? 30
-    if (age < 16 || age >= SPA) return { id: 'pip', eligible: false, confidence: 'likely' }
+    if (age < 16 || !isWorkingAge(age)) return { id: 'pip', eligible: false, confidence: 'likely' }
     if (person.has_disability_or_health_condition)
       return { id: 'pip', eligible: true, confidence: 'possible' }
     return { id: 'pip', eligible: false, confidence: 'likely' }
@@ -405,7 +450,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
     )
       return { id: 'nhs_travel_costs', eligible: true, confidence: 'possible' }
     const age = person.age ?? 30
-    if (age >= SPA)
+    if (isPensionAge(age))
       return { id: 'nhs_travel_costs', eligible: true, confidence: 'possible' }
     return { id: 'nhs_travel_costs', eligible: false, confidence: 'likely' }
   },
@@ -514,7 +559,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
 
   housing_benefit_legacy: (person) => {
     const age = person.age ?? 30
-    if (age < SPA)
+    if (!isPensionAge(age))
       return { id: 'housing_benefit_legacy', eligible: false, confidence: 'likely' }
     if (person.housing_tenure !== 'rent_social' && person.housing_tenure !== 'rent_private')
       return { id: 'housing_benefit_legacy', eligible: false, confidence: 'likely' }
@@ -540,15 +585,34 @@ const RULE_MAP: Record<string, RuleChecker> = {
 
   winter_fuel_payment: (person) => {
     const age = person.age ?? 30
-    if (age >= SPA)
+    if (!isPensionAge(age))
+      return { id: 'winter_fuel_payment', eligible: false, confidence: 'likely' }
+    // Scotland has its own Pension Age Winter Heating Payment instead
+    if (person.nation === 'scotland')
+      return { id: 'winter_fuel_payment', eligible: false, confidence: 'likely' }
+    // Anyone whose own total income is over £35,000 has the payment taken back by HMRC.
+    // A partner's income does not count, and for couples the income we hold may be
+    // the household's, so a couple over the limit is "possible" rather than ruled out.
+    const couple = isCoupleish(person)
+    const income = person.gross_annual_income
+    if (income !== undefined) {
+      if (income > WINTER_FUEL_INCOME_LIMIT)
+        return { id: 'winter_fuel_payment', eligible: couple, confidence: couple ? 'possible' : 'likely' }
       return { id: 'winter_fuel_payment', eligible: true, confidence: 'likely' }
-    return { id: 'winter_fuel_payment', eligible: false, confidence: 'likely' }
+    }
+    const band = person.income_band
+    if (band === 'under_60000' || band === 'under_100000' || band === 'under_125140' || band === 'over_125140')
+      return { id: 'winter_fuel_payment', eligible: couple, confidence: couple ? 'possible' : 'likely' }
+    // £25,000 to £50,270 straddles the limit
+    if (band === 'under_50270')
+      return { id: 'winter_fuel_payment', eligible: true, confidence: 'possible' }
+    return { id: 'winter_fuel_payment', eligible: true, confidence: 'likely' }
   },
 
   cold_weather_payment: (person) => {
     // On qualifying benefit — automatic when cold
     const age = person.age ?? 30
-    if (age >= SPA)
+    if (isPensionAge(age))
       return { id: 'cold_weather_payment', eligible: true, confidence: 'possible' }
     if (
       person.income_band === 'under_7400' ||
@@ -585,7 +649,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
     if (person.nation === 'wales' && age >= 60)
       return { id: 'concessionary_bus_travel', eligible: true, confidence: 'likely' }
     // England: free from SPA
-    if (age >= SPA)
+    if (isPensionAge(age))
       return { id: 'concessionary_bus_travel', eligible: true, confidence: 'likely' }
     // Also available to some disabled people (all nations)
     if (person.has_disability_or_health_condition && person.mobility_difficulty)
@@ -710,7 +774,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
 
   ni_voluntary_contributions: (person) => {
     const age = person.age ?? 30
-    if (age >= 50 && age < SPA)
+    if (age >= 50 && isWorkingAge(age))
       return { id: 'ni_voluntary_contributions', eligible: true, confidence: 'worth_checking' }
     return { id: 'ni_voluntary_contributions', eligible: false, confidence: 'likely' }
   },
@@ -805,7 +869,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
       return { id: 'help_to_stay_wales', eligible: false, confidence: 'likely' }
     // For disabled/older people needing home adaptations
     const age = person.age ?? 30
-    if (person.has_disability_or_health_condition || person.mobility_difficulty || age >= SPA)
+    if (person.has_disability_or_health_condition || person.mobility_difficulty || isPensionAge(age))
       return { id: 'help_to_stay_wales', eligible: true, confidence: 'worth_checking' }
     return { id: 'help_to_stay_wales', eligible: false, confidence: 'likely' }
   },
@@ -887,7 +951,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
     if (person.nation !== 'scotland')
       return { id: 'adult_disability_payment', eligible: false, confidence: 'likely' }
     const age = person.age ?? 30
-    if (age < 16 || age >= SPA)
+    if (age < 16 || !isWorkingAge(age))
       return { id: 'adult_disability_payment', eligible: false, confidence: 'likely' }
     if (person.has_disability_or_health_condition)
       return { id: 'adult_disability_payment', eligible: true, confidence: 'possible' }
@@ -908,9 +972,9 @@ const RULE_MAP: Record<string, RuleChecker> = {
       return { id: 'pension_age_disability_payment', eligible: false, confidence: 'likely' }
     const userAge = person.age ?? 0
     const caredFor = person.cared_for_person
-    if (caredFor && caredFor.age >= SPA && caredFor.needs_help_daily_living)
+    if (caredFor && isPensionAge(caredFor.age) && caredFor.needs_help_daily_living)
       return { id: 'pension_age_disability_payment', eligible: true, confidence: 'possible' }
-    if (userAge >= SPA && person.needs_help_with_daily_living)
+    if (isPensionAge(userAge) && person.needs_help_with_daily_living)
       return { id: 'pension_age_disability_payment', eligible: true, confidence: 'possible' }
     return { id: 'pension_age_disability_payment', eligible: false, confidence: 'worth_checking' }
   },
@@ -924,7 +988,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
     )
       return { id: 'winter_heating_payment', eligible: true, confidence: 'likely' }
     const age = person.age ?? 30
-    if (age >= SPA)
+    if (isPensionAge(age))
       return { id: 'winter_heating_payment', eligible: true, confidence: 'possible' }
     return { id: 'winter_heating_payment', eligible: false, confidence: 'likely' }
   },

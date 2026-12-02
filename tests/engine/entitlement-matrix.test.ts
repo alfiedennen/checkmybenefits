@@ -710,9 +710,10 @@ describe('Group C: Entitlement Exclusion', () => {
 
 describe('Group D: Boundary/Threshold Tests', () => {
   describe('Age boundaries', () => {
-    it('UC upper: 65 in, 66 out', async () => {
+    it('UC upper: 65 in, 68 out', async () => {
+      // State Pension age is rising from 66 to 67, so 66 and 67 can be either side of the line; 68 is clearly over
       const bLow = await buildBundle(makePerson({'nation':'england','housing_tenure':'rent_social','relationship_status':'single','children':[],'age':65,'employment_status':'unemployed','income_band':'under_12570'}), ['struggling_financially'])
-      const bHigh = await buildBundle(makePerson({'nation':'england','housing_tenure':'rent_social','relationship_status':'single','children':[],'age':66,'employment_status':'unemployed','income_band':'under_12570'}), ['struggling_financially'])
+      const bHigh = await buildBundle(makePerson({'nation':'england','housing_tenure':'rent_social','relationship_status':'single','children':[],'age':68,'employment_status':'unemployed','income_band':'under_12570'}), ['struggling_financially'])
       expect(getAllIds(bLow)).toContain('universal_credit')
       expect(getAllIds(bHigh)).not.toContain('universal_credit')
     })
@@ -724,9 +725,10 @@ describe('Group D: Boundary/Threshold Tests', () => {
       expect(getAllIds(bHigh)).toContain('universal_credit')
     })
 
-    it('PIP upper: 65 in, 66 out', async () => {
+    it('PIP upper: 65 in, 68 out', async () => {
+      // State Pension age is rising from 66 to 67, so 66 and 67 can be either side of the line; 68 is clearly over
       const bLow = await buildBundle(makePerson({'nation':'england','housing_tenure':'rent_social','relationship_status':'single','children':[],'age':65,'employment_status':'unemployed','income_band':'under_12570','has_disability_or_health_condition':true}), ['disability'])
-      const bHigh = await buildBundle(makePerson({'nation':'england','housing_tenure':'rent_social','relationship_status':'single','children':[],'age':66,'employment_status':'unemployed','income_band':'under_12570','has_disability_or_health_condition':true}), ['disability'])
+      const bHigh = await buildBundle(makePerson({'nation':'england','housing_tenure':'rent_social','relationship_status':'single','children':[],'age':68,'employment_status':'unemployed','income_band':'under_12570','has_disability_or_health_condition':true}), ['disability'])
       expect(getAllIds(bLow)).toContain('pip')
       expect(getAllIds(bHigh)).not.toContain('pip')
     })
