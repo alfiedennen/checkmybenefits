@@ -96,6 +96,12 @@ export interface PersonData {
   has_medical_exemption?: boolean
   on_water_meter?: boolean
   months_on_uc?: number
+  /** Entitlement ids the person says they already receive ("council_tax_reduction" covers any nation's scheme) */
+  claimed_benefits?: string[]
+  /** True once we have asked what they already receive */
+  claims_confirmed?: boolean
+  /** Whether the help they already get with housing covers their rent */
+  rent_help?: 'full' | 'partial' | 'none'
   council_tax_band?: string
   weekly_childcare_costs?: number
   partner_age?: number

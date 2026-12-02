@@ -1,6 +1,6 @@
 import benefitRates from '../../data/benefit-rates.json'
 
-export function ResultsFooter() {
+export function ResultsFooter({ showSend = false }: { showSend?: boolean }) {
   return (
     <footer className="results-footer">
       <p>
@@ -32,10 +32,12 @@ export function ResultsFooter() {
           (detailed benefits calculator)
         </li>
         <li>
-          <strong>Your local council</strong> — for Council Tax Support, Discretionary
-          Housing Payments, and local welfare assistance
+          <strong>Your local council</strong> — for Council Tax Support, help with rent
+          shortfalls, and local welfare assistance
         </li>
       </ul>
+      {showSend && (
+      <>
       <p className="results-footer-send">
         <em>For SEND support specifically:</em>
       </p>
@@ -55,6 +57,8 @@ export function ResultsFooter() {
           (SEND advice and tribunal support)
         </li>
       </ul>
+      </>
+      )}
     </footer>
   )
 }

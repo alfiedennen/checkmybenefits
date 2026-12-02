@@ -18,6 +18,9 @@ import { estimateValue } from './value-estimator.ts'
 import { mapPersonToAnswers, calculateBenefits, extractCTR } from '../services/missing-benefit.ts'
 import entitlementData from '../data/entitlements.json'
 import { fillRatePlaceholders } from '../utils/fill-rate-placeholders.ts'
+import { valueTypeFor } from './value-types.ts'
+import { isFullPostcode } from './follow-ups.ts'
+import { buildRentAdvice } from './rent-advice.ts'
 
 const allEntitlements = entitlementData.entitlements as EntitlementDefinition[]
 const dependencyEdges = entitlementData.dependency_edges as DependencyEdge[]
@@ -77,12 +80,20 @@ export async function buildBundle(
 
   // 2. If CTR is eligible and we have a postcode, call MissingBenefit for precise values
   const hasCTR = eligibilityResults.some((r) => CTR_IDS.has(r.id))
-  const ctrEnrichment = hasCTR && person.postcode
-    ? await enrichCTR(person)
+  const claimed = new Set(person.claimed_benefits ?? [])
+  const isClaimed = (id: string) => claimed.has(id) || (CTR_IDS.has(id) && claimed.has('council_tax_reduction'))
+  const toClaim = eligibilityResults.filter((r) => !isClaimed(r.id))
+  const needsCTR = hasCTR && toClaim.some((r) => CTR_IDS.has(r.id))
+  // The single person discount is listed on its own, so it must not also sit inside the reduction figure
+  const discountShownSeparately =
+    eligibleIds.has('council_tax_single_person_discount') || claimed.has('council_tax_single_person_discount')
+  const ctrEnrichment = needsCTR && person.postcode
+    ? await enrichCTR(person, discountShownSeparately)
     : null
+  const ctrNote = ctrEnrichment ? undefined : ctrFallbackNote(person)
 
   // 3. Build EntitlementResult objects with values
-  const entitlementResults: EntitlementResult[] = eligibilityResults.map((er) => {
+  const entitlementResults: EntitlementResult[] = toClaim.map((er) => {
     const def = allEntitlements.find((e) => e.id === er.id)!
     const value = estimateValue(def, person, null)
 
@@ -96,7 +107,8 @@ export async function buildBundle(
           low: ctrEnrichment.annualAmount,
           high: ctrEnrichment.annualAmount,
         },
-        confidence: 'likely' as const,
+        confidence: ctrEnrichment.detail.confidenceScore >= 80 ? 'likely' as const : 'possible' as const,
+        value_type: 'recurring' as const,
         difficulty: def.claiming_difficulty,
         application_method: formatApplicationMethod(def.application_method),
         application_url: ctrEnrichment.applyUrl ?? def.application_url ?? undefined,
@@ -113,6 +125,8 @@ export async function buildBundle(
       plain_description: fillRatePlaceholders(def.short_description),
       estimated_annual_value: value,
       confidence: er.confidence,
+      value_type: valueTypeFor(er.id),
+      value_note: CTR_IDS.has(er.id) ? ctrNote : undefined,
       difficulty: def.claiming_difficulty,
       application_method: formatApplicationMethod(def.application_method),
       application_url: def.application_url ?? undefined,
@@ -125,8 +139,15 @@ export async function buildBundle(
   // 4. Resolve cascade groupings
   const cascade = resolveCascade(entitlementResults, allEntitlements, dependencyEdges)
 
+  // Regular help first: otherwise large one-off or "if needed" sums head the list and the action plan
+  const regularFirst = (a: EntitlementResult, b: EntitlementResult) =>
+    Number((a.value_type ?? 'recurring') !== 'recurring') - Number((b.value_type ?? 'recurring') !== 'recurring')
+  cascade.independent_entitlements.sort(regularFirst)
+  for (const group of cascade.cascaded_entitlements) group.entitlements.sort(regularFirst)
+
   // 5. Resolve conflicts
   const conflicts = resolveConflicts(eligibleIds, conflictEdges, person, null)
+    .filter((c) => !isClaimed(c.option_a_id) && !isClaimed(c.option_b_id))
 
   // 6. Calculate totals (use midpoint for precise CTR values where low === high)
   const allResults = [
@@ -134,11 +155,25 @@ export async function buildBundle(
     ...cascade.cascaded_entitlements.flatMap((g) => g.entitlements),
     ...cascade.independent_entitlements,
   ]
-  const totalLow = allResults.reduce((sum, r) => sum + r.estimated_annual_value.low, 0)
-  const totalHigh = allResults.reduce((sum, r) => sum + r.estimated_annual_value.high, 0)
+  // Only new, regular help: grants, loans and "if you need it" help are shown but not added up
+  const counted = allResults.filter((r) => (r.value_type ?? 'recurring') === 'recurring')
+  const totalLow = counted.reduce((sum, r) => sum + r.estimated_annual_value.low, 0)
+  const totalHigh = counted.reduce((sum, r) => sum + r.estimated_annual_value.high, 0)
 
   // 7. Build action plan
+  const rentAdvice = buildRentAdvice(person)
   const actionPlan = buildActionPlan(cascade, situationIds, person)
+  if (rentAdvice) {
+    const first = actionPlan[0]
+    const action = { entitlement_id: 'rent_help', entitlement_name: rentAdvice.title, action: rentAdvice.title, priority: 'important' as ActionPriority }
+    if (first) first.actions.unshift(action)
+    else actionPlan.push({ week: 'This week', actions: [action] })
+  }
+
+  const alreadyClaiming = [...claimed].map((id) => ({
+    id,
+    name: id === 'council_tax_reduction' ? 'Council Tax Reduction' : allEntitlements.find((e) => e.id === id)?.name ?? id,
+  }))
 
   return {
     total_estimated_annual_value: { low: totalLow, high: totalHigh },
@@ -146,6 +181,8 @@ export async function buildBundle(
     ...cascade,
     conflicts,
     action_plan: actionPlan,
+    already_claiming: alreadyClaiming.length > 0 ? alreadyClaiming : undefined,
+    rent_advice: rentAdvice,
   }
 }
 
@@ -275,7 +312,16 @@ interface CTREnrichment {
   detail: CTRDetail
 }
 
-async function enrichCTR(person: PersonData): Promise<CTREnrichment | null> {
+/** Below this, MissingBenefit is guessing (national averages, a default scheme), so we don't show its figure. */
+const MIN_CTR_CONFIDENCE = 50
+
+function ctrFallbackNote(person: PersonData): string {
+  return isFullPostcode(person.postcode)
+    ? "We couldn't get a figure for your council just now, so this is a rough range."
+    : "This is a rough range. With your full postcode we can try for a figure from your council."
+}
+
+async function enrichCTR(person: PersonData, discountShownSeparately: boolean): Promise<CTREnrichment | null> {
   try {
     const answers = mapPersonToAnswers(person)
     const response = await calculateBenefits('/api/ctr', answers)
@@ -284,8 +330,16 @@ async function enrichCTR(person: PersonData): Promise<CTREnrichment | null> {
     const ctr = extractCTR(response)
     if (!ctr || !ctr.eligible || ctr.annualAmount <= 0) return null
 
+    if (!ctr.councilName || (ctr.confidenceScore ?? 0) < MIN_CTR_CONFIDENCE) return null
+
+    const discount = discountShownSeparately
+      ? (ctr.breakdown ?? []).find((b) => b.label.trim().toLowerCase() === 'single person discount' && b.amount > 0)?.amount ?? 0
+      : 0
+    const annualAmount = Math.round((ctr.annualAmount - discount) * 100) / 100
+    if (annualAmount <= 0) return null
+
     return {
-      annualAmount: ctr.annualAmount,
+      annualAmount,
       applyUrl: ctr.applyUrl,
       detail: {
         councilName: ctr.councilName ?? 'your council',
@@ -328,7 +382,8 @@ function buildActionPlan(
     priority: 'important' as ActionPriority,
   }))
   if (week2Actions.length > 0) {
-    steps.push({ week: isUrgent ? 'Next week' : 'Week 2', actions: week2Actions })
+    const isFirst = steps.length === 0
+    steps.push({ week: isUrgent ? (isFirst ? 'This week' : 'Next week') : (isFirst ? 'Week 1' : 'Week 2'), actions: week2Actions })
   }
 
   // After gateways awarded: Cascaded entitlements

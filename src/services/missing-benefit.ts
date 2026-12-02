@@ -108,7 +108,10 @@ export function mapPersonToAnswers(person: PersonData): MBAnswers {
   const employment = mapEmploymentStatus(person.employment_status)
   if (employment) answers.employmentStatus = employment
 
-  const monthlyEarnings = incomeBandToMonthly(person.income_band)
+  // Use the actual income when we have it: the band midpoint turned "no earnings" into £308 a month
+  const monthlyEarnings = person.gross_annual_income !== undefined
+    ? Math.round(person.gross_annual_income / 12)
+    : incomeBandToMonthly(person.income_band)
   if (monthlyEarnings !== undefined) answers.monthlyEarnings = monthlyEarnings
 
   const savings = mapSavingsBand(person.household_capital)

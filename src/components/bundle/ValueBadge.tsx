@@ -6,6 +6,17 @@ interface Props {
   period?: string
 }
 
+const PERIOD_FOR: Record<string, string> = {
+  recurring: '/year',
+  one_off: ' one-off',
+  conditional: ' if needed',
+  loan: ' loan',
+}
+
+export function periodFor(valueType: string | undefined): string {
+  return PERIOD_FOR[valueType ?? 'recurring']
+}
+
 export function ValueBadge({ low, high, period = '/year' }: Props) {
   if (low === 0 && high === 0) return null
 

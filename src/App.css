@@ -1247,3 +1247,14 @@ a:hover { color: var(--color-primary-light); }
   .cascade-toggle-icon { display: none; }
   .cascade-toggle { border: none; background: none; padding: 4px 0; }
 }
+
+.already-claiming,
+.rent-advice {
+  border: 1px solid #b1b4b6;
+  border-left: 4px solid #1a6b3c;
+  border-radius: 6px;
+  padding: 12px 16px;
+}
+
+.already-claiming p,
+.rent-advice p { margin-top: 6px; }

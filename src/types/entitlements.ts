@@ -3,6 +3,8 @@ export type ConfidenceTier = 'likely' | 'possible' | 'worth_checking'
 export type ActionPriority = 'critical' | 'important' | 'when_ready'
 export type DependencyType = 'gateway' | 'strengthens' | 'qualifies' | 'enables_for_carer' | 'triggers'
 
+export type ValueType = 'recurring' | 'one_off' | 'conditional' | 'loan'
+
 export interface CTRDetail {
   councilName: string
   breakdown: Array<{ label: string; amount: number }>
@@ -22,6 +24,22 @@ export interface EntitlementResult {
   timeline: string
   why_this_matters?: string
   ctrDetail?: CTRDetail
+  /** Defaults to 'recurring'. Only recurring values count towards the total. */
+  value_type?: ValueType
+  /** Plain-English caveat about the figure shown */
+  value_note?: string
+}
+
+export interface AlreadyClaiming {
+  id: string
+  name: string
+}
+
+export interface RentHelpAdvice {
+  title: string
+  text: string
+  url: string
+  link_label: string
 }
 
 export interface CascadedGroup {
@@ -61,6 +79,8 @@ export interface EntitlementBundle {
   independent_entitlements: EntitlementResult[]
   conflicts: ConflictResolution[]
   action_plan: ActionPlanStep[]
+  already_claiming?: AlreadyClaiming[]
+  rent_advice?: RentHelpAdvice
 }
 
 // Raw data model types (matching entitlement-engine-data-model.json)
