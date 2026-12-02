@@ -1,3 +1,4 @@
+import { affirms } from './negation.ts'
 import type { PersonData, ChildData, CaredForPerson, IncomeBand } from '../types/person.ts'
 
 /**
@@ -439,10 +440,10 @@ interface PregnancyResult {
 function extractPregnancy(text: string): PregnancyResult | undefined {
   const lower = text.toLowerCase()
   const isPregnant =
-    /\bpregnant\b/.test(lower) ||
-    /\bexpecting\s+(?:a\s+)?(?:baby|child)\b/.test(lower) ||
-    /\bwe're\s+expecting\b/.test(lower) ||
-    /\bbaby\s+(?:is\s+)?(?:due|on\s+the\s+way)\b/.test(lower)
+    affirms(lower, /\bpregnant\b/) ||
+    affirms(lower, /\bexpecting\s+(?:a\s+)?(?:baby|child)\b/) ||
+    affirms(lower, /\bwe're\s+expecting\b/) ||
+    affirms(lower, /\bbaby\s+(?:is\s+)?(?:due|on\s+the\s+way)\b/)
 
   if (!isPregnant) return undefined
 
@@ -608,11 +609,11 @@ function extractCarer(text: string): CarerResult | undefined {
   const lower = text.toLowerCase()
 
   const isCarer =
-    /\bcaring\s+for\b/.test(lower) ||
-    /\blook(?:ing)?\s+after\b/.test(lower) ||
-    /\bgo\s+over\s+every\s+day\b/.test(lower) ||
-    /\b(?:i'm|i am)\s+(?:a\s+)?carer\b/.test(lower) ||
-    /\bhours?\s+a\s+week\b/.test(lower)
+    affirms(lower, /\bcaring\s+for\b/) ||
+    affirms(lower, /\blook(?:ing)?\s+after\b/) ||
+    affirms(lower, /\bgo\s+over\s+every\s+day\b/) ||
+    affirms(lower, /\b(?:i'm|i am)\s+(?:a\s+)?carer\b/) ||
+    (/\bhours?\s+a\s+week\b/.test(lower) && !/\b(?:work|works|working|job|employed|shift|study|studying|volunteer|volunteering|childcare|nursery)\b/.test(lower))
 
   if (!isCarer) return undefined
 
@@ -627,16 +628,16 @@ function extractCarer(text: string): CarerResult | undefined {
 
 function extractDisabilityOrHealthCondition(text: string): boolean {
   const lower = text.toLowerCase()
-  return /\b(?:disability|disabled|health\s+condition|long[\s-]term\s+(?:sick|ill|condition)|MS\b|multiple\s+sclerosis|cancer|arthritis|COPD|diabetes|epilepsy|fibromyalgia|chronic\s+pain|mental\s+health|depression|anxiety|bipolar|schizophrenia|stroke|heart\s+condition|parkinson'?s|dementia|blind|deaf|wheelchair|cerebral\s+palsy|chronic\s+(?:fatigue|illness))/i.test(text) ||
+  return affirms(text, /\b(?:disabilit(?:y|ies)|disabled|health\s+condition|long[\s-]term\s+(?:sick|ill|condition)|MS\b|multiple\s+sclerosis|cancer|arthritis|COPD|diabetes|epilepsy|fibromyalgia|chronic\s+pain|mental\s+health|depression|anxiety|bipolar|schizophrenia|stroke|heart\s+condition|parkinson'?s|dementia|blind|deaf|wheelchair|cerebral\s+palsy|chronic\s+(?:fatigue|illness))/i) ||
     /\bcan'?t\s+work\s+(?:because|due\s+to)\b/.test(lower)
 }
 
 function extractMobilityDifficulty(text: string): boolean {
-  return /\b(?:can'?t\s+walk|struggle\s+to\s+walk|wheelchair|mobility\s+scooter|mobility\s+problems?|walking\s+stick|crutches|can'?t\s+get\s+around|housebound|struggle\s+to\s+get\s+out|can'?t\s+leave\s+the\s+house|difficulty\s+(?:walking|getting\s+around|moving))/i.test(text)
+  return affirms(text, /\b(?:can'?t\s+walk|struggle\s+to\s+walk|wheelchair|mobility\s+scooter|mobility\s+problems?|walking\s+stick|crutches|can'?t\s+get\s+around|housebound|struggle\s+to\s+get\s+out|can'?t\s+leave\s+the\s+house|difficulty\s+(?:walking|getting\s+around|moving))/i)
 }
 
 function extractNeedsHelpDailyLiving(text: string): boolean {
-  return /\b(?:need\s+help\s+with\s+(?:washing|dressing|cooking|eating|daily)|can'?t\s+cook|can'?t\s+manage|need\s+(?:help|care)\s+daily|need\s+personal\s+care|help(?:s\s+me)?\s+with\s+(?:everything|daily\s+(?:tasks|living))|struggle\s+with\s+daily)/i.test(text)
+  return affirms(text, /\b(?:need\s+help\s+with\s+(?:washing|dressing|cooking|eating|daily)|can'?t\s+cook|can'?t\s+manage|need\s+(?:help|care)\s+daily|need\s+personal\s+care|help(?:s\s+me)?\s+with\s+(?:everything|daily\s+(?:tasks|living))|struggle\s+with\s+daily)/i)
 }
 
 interface BereavementResult {
@@ -663,7 +664,7 @@ function extractBereavement(text: string): BereavementResult | undefined {
   }
 
   // General bereavement
-  if (/\b(?:bereaved|bereavement)\b/.test(lower)) {
+  if (affirms(lower, /\b(?:bereaved|bereavement)\b/)) {
     return {}
   }
 
@@ -673,28 +674,28 @@ function extractBereavement(text: string): BereavementResult | undefined {
 function extractDisabilityBenefitReceived(text: string): PersonData['disability_benefit_received'] | undefined {
   const lower = text.toLowerCase()
 
-  if (/\b(?:pip\s+enhanced\s+(?:rate\s+)?mobility|pip\s+mobility\s+enhanced|enhanced\s+(?:rate\s+)?mobility)\b/.test(lower))
+  if (affirms(lower, /\b(?:pip\s+enhanced\s+(?:rate\s+)?mobility|pip\s+mobility\s+enhanced|enhanced\s+(?:rate\s+)?mobility)\b/))
     return 'pip_mobility_enhanced'
-  if (/\b(?:pip\s+(?:standard\s+)?mobility|standard\s+(?:rate\s+)?mobility)\b/.test(lower))
+  if (affirms(lower, /\b(?:pip\s+(?:standard\s+)?mobility|standard\s+(?:rate\s+)?mobility)\b/))
     return 'pip_mobility_standard'
-  if (/\b(?:pip\s+enhanced\s+(?:rate\s+)?daily\s+living|pip\s+daily\s+living\s+enhanced|enhanced\s+(?:rate\s+)?daily\s+living)\b/.test(lower))
+  if (affirms(lower, /\b(?:pip\s+enhanced\s+(?:rate\s+)?daily\s+living|pip\s+daily\s+living\s+enhanced|enhanced\s+(?:rate\s+)?daily\s+living)\b/))
     return 'pip_daily_living_enhanced'
-  if (/\b(?:pip\s+(?:standard\s+)?daily\s+living|on\s+pip|getting\s+pip|receive\s+pip)\b/.test(lower))
+  if (affirms(lower, /\b(?:pip\s+(?:standard\s+)?daily\s+living|on\s+pip|getting\s+pip|receive\s+pip)\b/))
     return 'pip_daily_living_standard'
-  if (/\b(?:dla\s+higher\s+(?:rate\s+)?mobility)\b/.test(lower))
+  if (affirms(lower, /\b(?:dla\s+higher\s+(?:rate\s+)?mobility)\b/))
     return 'dla_higher_mobility'
-  if (/\b(?:dla\s+higher\s+(?:rate\s+)?care)\b/.test(lower))
+  if (affirms(lower, /\b(?:dla\s+higher\s+(?:rate\s+)?care)\b/))
     return 'dla_higher_care'
-  if (/\b(?:getting\s+dla|receive\s+dla|on\s+dla)\b/.test(lower))
+  if (affirms(lower, /\b(?:getting\s+dla|receive\s+dla|on\s+dla)\b/))
     return 'dla_middle_care'
-  if (/\b(?:attendance\s+allowance)\b/.test(lower))
+  if (affirms(lower, /\b(?:attendance\s+allowance)\b/))
     return 'attendance_allowance_lower'
 
   return undefined
 }
 
 function extractWaterMeter(text: string): boolean {
-  return /\b(?:water\s+meter|metered\s+water|on\s+a\s+meter)\b/i.test(text)
+  return affirms(text, /\b(?:water\s+meter|metered\s+water|on\s+a\s+meter)\b/i)
 }
 
 function extractMonthsOnUC(text: string): number | undefined {
@@ -713,7 +714,7 @@ function extractMonthsOnUC(text: string): number | undefined {
 
 function extractMedicalExemption(text: string): boolean {
   // Medical conditions that qualify for free NHS prescriptions
-  return /\b(?:diabetes|diabetic|hypothyroid|hyperthyroid|thyroid\s+(?:condition|problem)|epilepsy|epileptic|addison'?s|myasthenia\s+gravis|hypoparathyroidism|on\s+(?:lots\s+of|regular|daily)\s+(?:medication|prescriptions?|tablets|pills)|(?:lots\s+of|regular|monthly)\s+prescriptions?|free\s+prescriptions?|medical\s+exemption|exemption\s+cert(?:ificate)?)/i.test(text)
+  return affirms(text, /\b(?:diabetes|diabetic|hypothyroid|hyperthyroid|thyroid\s+(?:condition|problem)|epilepsy|epileptic|addison'?s|myasthenia\s+gravis|hypoparathyroidism|on\s+(?:lots\s+of|regular|daily)\s+(?:medication|prescriptions?|tablets|pills)|(?:lots\s+of|regular|monthly)\s+prescriptions?|free\s+prescriptions?|medical\s+exemption|exemption\s+cert(?:ificate)?)/i)
 }
 
 // ── Helpers ─────────────────────────────────────────
