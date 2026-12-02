@@ -1,0 +1,16 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Sid": "SiteBucketList", "Effect": "Allow", "Action": ["s3:ListBucket", "s3:GetBucketLocation"], "Resource": "arn:aws:s3:::checkmybenefits-website" },
+    { "Sid": "SiteBucketObjects", "Effect": "Allow", "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"], "Resource": "arn:aws:s3:::checkmybenefits-website/*" },
+    { "Sid": "InvalidateSiteCache", "Effect": "Allow", "Action": ["cloudfront:CreateInvalidation", "cloudfront:GetInvalidation"], "Resource": "arn:aws:cloudfront::464994448792:distribution/E2YO7C00QIEAY5" },
+    { "Sid": "DeployLambdaCode", "Effect": "Allow", "Action": ["lambda:UpdateFunctionCode", "lambda:GetFunction", "lambda:GetFunctionConfiguration"], "Resource": [
+        "arn:aws:lambda:eu-west-2:464994448792:function:checkmybenefits-chat",
+        "arn:aws:lambda:eu-west-2:464994448792:function:checkmybenefits-missing-benefit",
+        "arn:aws:lambda:eu-west-1:464994448792:function:checkmybenefits-email-forwarder" ] },
+    { "Sid": "EvalModels", "Effect": "Allow", "Action": ["bedrock:InvokeModel"], "Resource": [
+        "arn:aws:bedrock:eu-west-2::foundation-model/amazon.nova-lite-v1:0",
+        "arn:aws:bedrock:eu-west-2::foundation-model/amazon.nova-micro-v1:0" ] },
+    { "Sid": "EvalGuardrail", "Effect": "Allow", "Action": ["bedrock:ApplyGuardrail"], "Resource": "arn:aws:bedrock:eu-west-2:464994448792:guardrail/j8apq2nbnauu" }
+  ]
+}

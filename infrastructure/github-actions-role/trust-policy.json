@@ -1,0 +1,15 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "GitHubActionsMainBranchOnly",
+    "Effect": "Allow",
+    "Principal": { "Federated": "arn:aws:iam::464994448792:oidc-provider/token.actions.githubusercontent.com" },
+    "Action": "sts:AssumeRoleWithWebIdentity",
+    "Condition": {
+      "StringEquals": {
+        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+        "token.actions.githubusercontent.com:sub": "repo:alfiedennen/checkmybenefits:ref:refs/heads/main"
+      }
+    }
+  }]
+}

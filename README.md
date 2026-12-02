@@ -437,9 +437,9 @@ terraform apply
 git push origin main
 ```
 
+GitHub Actions signs in to AWS with a short-lived token through the `checkmybenefits-github-actions` role, so no AWS access key is stored. See `infrastructure/github-actions-role/README.md`.
+
 **Required GitHub Secrets:**
-- `AWS_ACCESS_KEY_ID`
-- `AWS_SECRET_ACCESS_KEY`
 - `CLOUDFRONT_DISTRIBUTION_ID`
 - `MISSING_BENEFIT_API_KEY` (for CTR Lambda + MB comparison eval)
 
