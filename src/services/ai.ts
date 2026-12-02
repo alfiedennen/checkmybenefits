@@ -15,8 +15,9 @@ export async function sendMessage(
   stage: ConversationStage,
   personData: PersonData,
   situations: SituationId[],
+  question?: string,
 ): Promise<AIResponse> {
-  const system = buildSystemPrompt(stage, personData, situations)
+  const system = buildSystemPrompt(stage, personData, situations, question)
 
   const apiMessages = messages
     .filter((m) => m.role === 'user' || m.role === 'assistant')

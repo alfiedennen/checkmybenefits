@@ -100,6 +100,10 @@ export interface PersonData {
   claimed_benefits?: string[]
   /** True once we have asked what they already receive */
   claims_confirmed?: boolean
+  /** True once we know which children (if any) live with them */
+  children_confirmed?: boolean
+  /** They mentioned children but we don't have ages yet */
+  has_children_without_ages?: boolean
   /** Whether the help they already get with housing covers their rent */
   rent_help?: 'full' | 'partial' | 'none'
   council_tax_band?: string

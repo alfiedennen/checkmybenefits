@@ -1,0 +1,200 @@
+/**
+ * One turn of the conversation, shared by the app, the tests and the evals.
+ *
+ *   reply → understand it (code, plus the model for free text) → ask the next
+ *   question, or build the results
+ */
+import type { PersonData } from '../types/person.ts'
+import type { ConversationStage, QuickReply, SituationId } from '../types/conversation.ts'
+import type { EntitlementBundle } from '../types/entitlements.ts'
+import type { AIResponse } from '../services/ai.ts'
+import { createEmptyPerson } from '../types/person.ts'
+import { extractFromMessage, mergeExtraction } from '../services/message-extractor.ts'
+import { extractClaimedBenefits, mergeClaimedBenefits } from '../services/claimed-benefits.ts'
+import { affirms } from '../services/negation.ts'
+import { applyHomelessDefaults, looksLikeCompletion } from './critical-fields.ts'
+import { nextQuestion, readAnswer, readChildrenMention, isRefusal, isFollowUp, MAX_ASKS_PER_QUESTION, type AskCounts, type Question } from './questions.ts'
+
+export interface Session {
+  person: PersonData
+  situations: SituationId[]
+  /** The question waiting for an answer */
+  pending: Question | null
+  asked: AskCounts
+  complete: boolean
+}
+
+export function createSession(): Session {
+  return { person: createEmptyPerson(), situations: [], pending: null, asked: {}, complete: false }
+}
+
+export interface TurnDeps {
+  /** `question` is what the app had just asked, if anything */
+  callModel: (text: string, context: { person: PersonData; situations: SituationId[]; stage: ConversationStage; question?: string }) => Promise<AIResponse>
+  postcodeDetails: (postcode: string) => Promise<Partial<PersonData>>
+  buildBundle: (person: PersonData, situations: SituationId[]) => Promise<EntitlementBundle>
+}
+
+export interface TurnResult {
+  session: Session
+  reply: { content: string; quickReplies?: QuickReply[] }
+  /** Present when results should be shown or refreshed */
+  bundle?: EntitlementBundle
+  /** Whether the model was consulted this turn */
+  usedModel: boolean
+}
+
+/** A short reply that answers the question needs no model. */
+const SHORT_REPLY_WORDS = 6
+
+const NUMBER_WORDS = /\d|\b(?:grand|thousand|hundred|nothing|zero|none|no (?:income|earnings|money)|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)/i
+const HEALTH_WORDS = /\b(?:health|disab\w*|condition|ill|illness)\b/i
+/** Someone who could be the person being cared for */
+const CARED_FOR_WORDS = /\b(?:mum|mom|mam|dad|mother|father|parents?|partner|wife|husband|son|daughter|child|brother|sister|friend|gran|grandad|grandma|grandpa|nan|neighbour|aunt|uncle|care\s+for|caring|carer|look(?:ing)?\s+after)\b/i
+/** "I'm old" tells us to ask the age, not to assume one */
+const VAGUE_AGE = /\b(?:old|elderly|pensioner|oap)\b/i
+const DECADE = /\d|\b(?:sixties|seventies|eighties|nineties)\b/i
+
+/** Drop anything the model "extracted" that the person's words don't support. */
+export function trustedModelData(data: Partial<PersonData> | undefined, text: string, fromCode: Partial<PersonData>): Partial<PersonData> {
+  if (!data) return {}
+  const result: Partial<PersonData> = { ...data }
+  // These come only from the app's own questions and code
+  delete result.claimed_benefits
+  delete result.claims_confirmed
+  delete result.rent_help
+  delete result.children_confirmed
+  delete result.has_children_without_ages
+
+  const compact = text.replace(/[\s,]/g, '').toUpperCase()
+  if (result.age !== undefined && fromCode.age === undefined && !compact.includes(String(result.age))) delete result.age
+  if (result.postcode && !compact.includes(String(result.postcode).replace(/\s/g, '').toUpperCase())) delete result.postcode
+  if (result.income_band !== undefined || result.gross_annual_income !== undefined) {
+    if (fromCode.income_band === undefined && !NUMBER_WORDS.test(text)) {
+      delete result.income_band
+      delete result.gross_annual_income
+    }
+  }
+  if (result.household_capital !== undefined && fromCode.household_capital === undefined && !/\bsav/i.test(text)) delete result.household_capital
+  if (result.has_disability_or_health_condition && HEALTH_WORDS.test(text) && !affirms(text, HEALTH_WORDS)) delete result.has_disability_or_health_condition
+  if (result.cared_for_person && (!result.cared_for_person.age || !CARED_FOR_WORDS.test(text))) delete result.cared_for_person
+  if (result.age !== undefined && VAGUE_AGE.test(text) && !DECADE.test(text)) delete result.age
+  if (result.children && !NUMBER_WORDS.test(text) && !/\b(?:baby|newborn)\b/i.test(text)) delete result.children
+  return result
+}
+
+/** The model may acknowledge what was said; it may not ask questions or name results. */
+export function acknowledgement(text: string): string {
+  return (text.match(/[^.!?]+[.!?]*/g) ?? [])
+    .map((s) => s.trim())
+    .filter((s) => s && !s.endsWith('?') && !looksLikeCompletion(s) && !/^(?:sorry,? i|for example)/i.test(s) && !/\b(?:tell me|let me know|could you|can you|first,|next,)\b/i.test(s))
+    .slice(0, 2)
+    .join(' ')
+}
+
+/** Facts we already hold are only changed by what code reads in this message. */
+function apply(person: PersonData, incoming: Partial<PersonData>, corrections: Partial<PersonData>): PersonData {
+  const next: Record<string, unknown> = { ...person }
+  for (const [key, value] of Object.entries(incoming)) {
+    if (value === undefined || value === null) continue
+    if (key === 'children') {
+      if ((value as unknown[]).length > 0 && (person.children.length === 0 || key in corrections)) next[key] = value
+      continue
+    }
+    if (next[key] === undefined || key in corrections) next[key] = value
+  }
+  return next as unknown as PersonData
+}
+
+const defined = (data: Partial<PersonData>): Partial<PersonData> =>
+  Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined)) as Partial<PersonData>
+
+export async function runTurn(before: Session, text: string, deps: TurnDeps): Promise<TurnResult> {
+  const session: Session = { ...before, asked: { ...before.asked } }
+  const pending = session.pending
+  session.pending = null
+
+  const answer = pending ? defined(readAnswer(pending.id, text, session.person, session.situations)) : {}
+  const refused = pending !== null && isRefusal(text)
+  const answered = Object.keys(answer).length > 0
+  if (pending && (refused || isFollowUp(pending.id))) session.asked[pending.id] = MAX_ASKS_PER_QUESTION
+
+  const words = text.trim().split(/\s+/).length
+  const answerIsEnough = pending !== null && (answered || refused) && words <= SHORT_REPLY_WORDS
+
+  let modelText = ''
+  let usedModel = false
+  let modelFailed = false
+
+  if (answerIsEnough || (pending && isFollowUp(pending.id))) {
+    // A short answer means only what the question asked: "None" is not an income
+    session.person = { ...session.person, ...answer }
+  } else {
+    const fromCode = defined(extractFromMessage(text))
+    if (VAGUE_AGE.test(text) && !DECADE.test(text)) delete fromCode.age
+    let model: AIResponse | undefined
+    try {
+      model = await deps.callModel(text, {
+        person: session.person,
+        situations: session.situations,
+        stage: session.complete ? 'complete' : pending ? 'questions' : 'intake',
+        question: pending?.message,
+      })
+      usedModel = true
+    } catch (err) {
+      console.error('Model unavailable, continuing without it:', err)
+      modelFailed = true
+    }
+    const fromModel = trustedModelData(model?.personData, text, fromCode)
+    const incoming = defined(mergeExtraction(fromModel, fromCode))
+    session.person = apply(session.person, incoming, { ...fromCode, ...answer })
+    session.person = { ...session.person, ...answer }
+    if (!session.person.children_confirmed) {
+      session.person = { ...session.person, ...readChildrenMention(text, session.person.children) }
+    }
+    const claimed = mergeClaimedBenefits(session.person.claimed_benefits, extractClaimedBenefits(text))
+    if (claimed) session.person.claimed_benefits = claimed
+    if (model?.situations?.length) session.situations = [...new Set([...session.situations, ...model.situations])]
+    modelText = model?.text ?? ''
+  }
+
+  if (session.person.claimed_benefits?.some((b) => b === 'pip' || b === 'adult_disability_payment')) {
+    session.person.has_disability_or_health_condition ??= true
+  }
+
+  if (session.person.postcode && session.person.postcode !== before.person.postcode) {
+    const details = await deps.postcodeDetails(session.person.postcode)
+    session.person = { ...session.person, ...details, postcode_partial: details.postcode_partial }
+  }
+
+  const changed = JSON.stringify(session.person) !== JSON.stringify(before.person)
+  const question = session.complete ? null : nextQuestion(applyHomelessDefaults({ ...session.person }), session.situations, session.asked)
+
+  if (question) {
+    session.pending = question
+    session.asked[question.id] = (session.asked[question.id] ?? 0) + 1
+    // When we are asking again, the question already says so; a second apology reads badly
+    const lead = question.id === pending?.id ? '' : acknowledgement(modelText)
+    return {
+      session,
+      reply: { content: lead ? `${lead}\n\n${question.message}` : question.message, quickReplies: question.quickReplies },
+      usedModel,
+    }
+  }
+
+  // After results are shown, a message that changes nothing is just a chat reply
+  if (session.complete && !changed) {
+    const content = modelText.trim() || (modelFailed
+      ? 'Sorry, I cannot reply just now. Your results are still below.'
+      : 'Your results are below. Tell me if anything about your situation is different.')
+    return { session, reply: { content }, usedModel }
+  }
+
+  const person = applyHomelessDefaults({ ...session.person })
+  person.nation ??= 'england'
+  session.person = person
+  const bundle = await deps.buildBundle(person, session.situations)
+  const content = session.complete ? 'Thanks. I have updated your results below.' : 'Thanks. Your results are below.'
+  session.complete = true
+  return { session, reply: { content }, bundle, usedModel }
+}
