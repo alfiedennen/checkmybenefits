@@ -1,3 +1,4 @@
+import { MODEL_ID } from './bedrock-client.ts'
 import type { ScenarioScore } from './scoring.ts'
 
 export interface EvalReport {
@@ -23,9 +24,9 @@ export interface EvalReport {
   >
 }
 
-// Nova Micro pricing per 1M tokens
-const INPUT_PRICE_PER_1M = 0.035
-const OUTPUT_PRICE_PER_1M = 0.14
+// Nova Lite list pricing per 1M tokens (approximate; check AWS pricing for eu-west-2)
+const INPUT_PRICE_PER_1M = 0.06
+const OUTPUT_PRICE_PER_1M = 0.24
 
 export function buildReport(
   scenarios: EvalReport['scenarios'],
@@ -47,7 +48,7 @@ export function buildReport(
 
   return {
     timestamp: new Date().toISOString(),
-    model: 'amazon.nova-micro-v1:0',
+    model: MODEL_ID,
     totalScenarios: scenarios.length,
     passed,
     failed: scenarios.length - passed,
@@ -64,7 +65,7 @@ export function buildReport(
 
 export function printReport(report: EvalReport) {
   console.log('\n' + '='.repeat(80))
-  console.log('  NOVA MICRO EVALUATION REPORT')
+  console.log('  NOVA LITE EVALUATION REPORT')
   console.log('='.repeat(80))
   console.log(`  Model:     ${report.model}`)
   console.log(`  Date:      ${report.timestamp}`)

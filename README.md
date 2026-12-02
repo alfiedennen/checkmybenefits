@@ -4,7 +4,7 @@ A conversational web app that helps UK citizens discover what benefits and suppo
 
 **Live:** [checkmybenefits.uk](https://checkmybenefits.uk)
 
-**Status:** V1.0 — 76 entitlements across England, Wales and Scotland. 48 eligibility rules. 503 deterministic tests + 105 single-turn + 23 multi-turn AI evals. Precise Council Tax Reduction calculations via MissingBenefit MCP server. Auto-updating benefit rates. Bedrock Guardrails for content safety.
+**Status:** V1.0 — 76 entitlements across England, Wales and Scotland. 48 eligibility rules. 513 deterministic tests + 105 single-turn + 23 multi-turn AI evals. Precise Council Tax Reduction calculations via MissingBenefit MCP server. Auto-updating benefit rates. Bedrock Guardrails for content safety.
 
 ## What It Does
 
@@ -170,7 +170,7 @@ npm run dev:full
 | `npm run dev:full` | Both dev server + API proxy |
 | `npm run build` | TypeScript compile + Vite production build |
 | `npm run preview` | Preview production build locally |
-| `npm test` | Run unit tests (Vitest, 503 tests) |
+| `npm test` | Run unit tests (Vitest, 513 tests) |
 | `npm run test:watch` | Watch mode tests |
 | `npm run eval` | Run 105 single-turn AI eval scenarios (requires Bedrock) |
 | `npm run eval:multi-turn` | Run 23 multi-turn AI eval scenarios (requires Bedrock) |
@@ -387,7 +387,7 @@ The project has four test layers providing comprehensive coverage of both the de
 
 | Layer | Count | What it tests | Runs |
 |-------|-------|---------------|------|
-| Deterministic tests (Vitest) | 503 | Engine, extraction, postcodes, CTR enrichment, prompt guardrails, entitlement matrix | Every push |
+| Deterministic tests (Vitest) | 513 | Engine, extraction, postcodes, CTR enrichment, prompt guardrails, entitlement matrix | Every push |
 | Single-turn AI evals | 105 | LLM extraction quality across 21 categories | Weekly + manual |
 | Multi-turn AI evals | 23 | Full AI conversation management (field collection, gate compliance) | Weekly + manual |
 | MB comparison eval | 23 | Our engine vs MissingBenefit MCP server agreement on entitlements | Weekly + manual |
@@ -415,7 +415,7 @@ The system uses a dual-layer gate to prevent premature results:
 ### Running Tests
 
 ```bash
-npm test                  # 503 deterministic tests (Vitest)
+npm test                  # 513 deterministic tests (Vitest)
 npm run eval              # 105 single-turn AI eval scenarios (requires Bedrock)
 npm run eval:multi-turn   # 23 multi-turn AI eval scenarios (requires Bedrock)
 npm run eval:mb-comparison # MissingBenefit comparison eval (requires API key)
