@@ -1,5 +1,5 @@
 import type { EntitlementResult } from '../../types/entitlements.ts'
-import { ValueBadge } from './ValueBadge.tsx'
+import { ValueBadge, periodFor } from './ValueBadge.tsx'
 import { DifficultyBadge } from './DifficultyBadge.tsx'
 import { ConfidenceBadge } from './ConfidenceBadge.tsx'
 import { ApplyLink } from './ApplyLink.tsx'
@@ -19,6 +19,7 @@ export function EntitlementCard({ entitlement, showWhyThisMatters = false }: Pro
           <ValueBadge
             low={entitlement.estimated_annual_value.low}
             high={entitlement.estimated_annual_value.high}
+            period={periodFor(entitlement.value_type)}
           />
           <DifficultyBadge difficulty={entitlement.difficulty} />
           <ConfidenceBadge confidence={entitlement.confidence} />
@@ -29,9 +30,13 @@ export function EntitlementCard({ entitlement, showWhyThisMatters = false }: Pro
 
       {entitlement.ctrDetail && (
         <p className="entitlement-card-council">
-          Based on {entitlement.ctrDetail.councilName}'s scheme
+          {entitlement.ctrDetail.confidenceScore >= 80
+            ? `Based on ${entitlement.ctrDetail.councilName}'s scheme`
+            : `An estimate for ${entitlement.ctrDetail.councilName}. Check the figure with your council.`}
         </p>
       )}
+
+      {entitlement.value_note && <p className="entitlement-card-council">{entitlement.value_note}</p>}
 
       {showWhyThisMatters && entitlement.why_this_matters && (
         <p className="entitlement-card-why">{entitlement.why_this_matters}</p>

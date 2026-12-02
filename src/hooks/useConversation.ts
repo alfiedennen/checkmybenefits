@@ -7,6 +7,10 @@ import { sendMessage } from '../services/ai.ts'
 import { extractFromMessage, mergeExtraction } from '../services/message-extractor.ts'
 import { lookupPostcode, countryToNation } from '../services/postcodes.ts'
 import { getDeprivationDecile } from '../services/deprivation.ts'
+import { extractClaimedBenefits, mergeClaimedBenefits } from '../services/claimed-benefits.ts'
+import { nextFollowUp, readFollowUpAnswer, type FollowUpId } from '../engine/follow-ups.ts'
+import type { PersonData } from '../types/person.ts'
+import type { SituationId } from '../types/conversation.ts'
 
 const OPENING_MESSAGE = `What's going on in your life right now? Tell me in your own words, or pick one of these to get started.`
 
@@ -41,6 +45,24 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+/** Nation, council and deprivation details for a postcode. Defaults to England if the lookup fails. */
+async function postcodeDetails(postcode: string): Promise<Partial<PersonData>> {
+  try {
+    const result = await lookupPostcode(postcode)
+    if (!result) return { nation: 'england' }
+    const decile = result.lsoa ? getDeprivationDecile(result.lsoa) : null
+    return {
+      nation: countryToNation(result.country),
+      local_authority: result.admin_district,
+      lsoa: result.lsoa || undefined,
+      deprivation_decile: decile ?? undefined,
+      postcode_partial: result.partial || undefined,
+    }
+  } catch {
+    return { nation: 'england' }
+  }
+}
+
 export function useConversation() {
   const [state, dispatch] = useReducer(conversationReducer, undefined, () => {
     const initial = createInitialState()
@@ -62,6 +84,30 @@ export function useConversation() {
   const stateRef = useRef(state)
   stateRef.current = state
 
+  const askedRef = useRef(new Set<FollowUpId>())
+  const pendingRef = useRef<{ id: FollowUpId; person: PersonData; situations: SituationId[] } | null>(null)
+
+  /** Ask the next outstanding question, or build and show the results. */
+  const askOrBuild = useCallback(async (person: PersonData, situations: SituationId[]): Promise<boolean> => {
+    const followUp = nextFollowUp(person, askedRef.current)
+    if (followUp) {
+      askedRef.current.add(followUp.id)
+      pendingRef.current = { id: followUp.id, person, situations }
+      dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: followUp.message, quickReplies: followUp.quickReplies })
+      return false
+    }
+    try {
+      const bundle = await buildBundle(person, situations)
+      dispatch({ type: 'SET_STAGE', stage: 'complete' })
+      dispatch({ type: 'SET_BUNDLE', bundle })
+      return true
+    } catch (err) {
+      console.error('Bundle build error:', err)
+      dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: BUNDLE_ERROR_MESSAGE })
+      return false
+    }
+  }, [])
+
   const handleSendMessage = useCallback(
     async (text: string) => {
       dispatch({ type: 'ADD_USER_MESSAGE', content: text })
@@ -75,6 +121,20 @@ export function useConversation() {
       }
 
       try {
+        // A reply to one of the app's own questions is read in code, without the model
+        const pending = pendingRef.current
+        if (pending) {
+          pendingRef.current = null
+          const answer = readFollowUpAnswer(pending.id, text, pending.person)
+          const extra = answer.postcode ? await postcodeDetails(answer.postcode) : {}
+          const person = { ...pending.person, ...answer, ...extra }
+          dispatch({ type: 'UPDATE_PERSON_DATA', data: { ...answer, ...extra } })
+          if (await askOrBuild(person, pending.situations)) {
+            dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: 'Thanks. Your results are below.' })
+          }
+          return
+        }
+
         const current = stateRef.current
         // Build messages list including the new user message
         const allMessages = [
@@ -106,38 +166,22 @@ export function useConversation() {
         // Apply person data updates — merge model extraction with code-based fallback
         const codeExtracted = extractFromMessage(text)
         const mergedPersonData = mergeExtraction(response.personData, codeExtracted)
-        const hasPersonData = mergedPersonData && Object.keys(mergedPersonData).length > 0
+        // Existing claims are only taken from the person's own words, read in code
+        delete mergedPersonData.claimed_benefits
+        const claimed = mergeClaimedBenefits(stateRef.current.personData.claimed_benefits, extractClaimedBenefits(text))
+        if (claimed) mergedPersonData.claimed_benefits = claimed
+        const hasPersonData = Object.keys(mergedPersonData).length > 0
 
         if (hasPersonData) {
           dispatch({ type: 'UPDATE_PERSON_DATA', data: mergedPersonData })
 
-          // If postcode was provided, do a lookup for nation/local authority
-          if (mergedPersonData.postcode) {
-            try {
-              const postcodeResult = await lookupPostcode(mergedPersonData.postcode!)
-              if (postcodeResult) {
-                const deprivationDecile = postcodeResult.lsoa
-                  ? getDeprivationDecile(postcodeResult.lsoa)
-                  : null
-                dispatch({
-                  type: 'UPDATE_PERSON_DATA',
-                  data: {
-                    nation: countryToNation(postcodeResult.country),
-                    local_authority: postcodeResult.admin_district,
-                    lsoa: postcodeResult.lsoa || undefined,
-                    deprivation_decile: deprivationDecile ?? undefined,
-                    postcode_partial: postcodeResult.partial || undefined,
-                  },
-                })
-              } else {
-                // Default to england if lookup fails
-                dispatch({ type: 'UPDATE_PERSON_DATA', data: { nation: 'england' } })
-              }
-            } catch {
-              // Default to england if lookup fails
-              dispatch({ type: 'UPDATE_PERSON_DATA', data: { nation: 'england' } })
-            }
-          }
+        }
+
+        // If a postcode was provided, look up nation and local authority
+        let postcodeInfo: Partial<PersonData> = {}
+        if (mergedPersonData.postcode) {
+          postcodeInfo = await postcodeDetails(mergedPersonData.postcode)
+          dispatch({ type: 'UPDATE_PERSON_DATA', data: postcodeInfo })
         }
 
         // Apply situation classifications (now supports multiple)
@@ -147,94 +191,39 @@ export function useConversation() {
           dispatch({ type: 'SET_SITUATIONS', situations: merged })
         }
 
-        // Apply stage transition
-        let bundleBuilt = false
+        // Completion: either the model's tag, or completion wording without the tag
+        // (Nova sometimes says "Take a look below" and forgets it).
+        const wantsResults =
+          response.stageTransition === 'complete' ||
+          (!response.stageTransition && looksLikeCompletion(response.text))
+
+        if (wantsResults) {
+          const person = applyHomelessDefaults({ ...stateRef.current.personData, ...mergedPersonData, ...postcodeInfo })
+          if (!hasCriticalFields(person)) {
+            dispatch({
+              type: 'ADD_ASSISTANT_MESSAGE',
+              content: `I just need a bit more information before I can show your results. Could you tell me ${getMissingFields(person)}?`,
+            })
+            return
+          }
+          // Default nation for homeless users without a postcode
+          if (!person.nation) person.nation = 'england'
+          const situations = [...new Set([...stateRef.current.situations, ...(response.situations ?? [])])]
+          if (await askOrBuild(person, situations)) {
+            dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: response.text.trim() || 'Thanks. Your results are below.' })
+          }
+          return
+        }
+
         if (response.stageTransition) {
-          // Gate: don't allow complete transition if critical fields are missing
-          const personSoFar = applyHomelessDefaults({ ...stateRef.current.personData, ...(mergedPersonData ?? {}) })
-          const allowTransition =
-            response.stageTransition !== 'complete' || hasCriticalFields(personSoFar)
-
-          if (allowTransition) {
-            dispatch({ type: 'SET_STAGE', stage: response.stageTransition })
-          }
-
-          // If transitioning to complete, build the bundle
-          if (response.stageTransition === 'complete' && allowTransition) {
-            const updatedPerson = applyHomelessDefaults({
-              ...stateRef.current.personData,
-              ...(mergedPersonData ?? {}),
-            })
-            // Default nation for homeless users without postcode
-            if (!updatedPerson.nation) updatedPerson.nation = 'england'
-            const allSituations = [
-              ...stateRef.current.situations,
-              ...(response.situations ?? []),
-            ]
-            const uniqueSituations = [...new Set(allSituations)]
-
-            try {
-              const bundle = await buildBundle(updatedPerson, uniqueSituations)
-              dispatch({ type: 'SET_BUNDLE', bundle })
-              bundleBuilt = true
-            } catch (err) {
-              console.error('Bundle build error:', err)
-              dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: BUNDLE_ERROR_MESSAGE })
-            }
-          }
-
-          // If AI tried to complete but we blocked it, ask for missing info
-          if (response.stageTransition === 'complete' && !allowTransition) {
-            const missing = getMissingFields(personSoFar)
-            dispatch({
-              type: 'ADD_ASSISTANT_MESSAGE',
-              content: `I just need a bit more information before I can show your results. Could you tell me ${missing}?`,
-            })
-            dispatch({ type: 'SET_LOADING', isLoading: false })
-            return
-          }
+          dispatch({ type: 'SET_STAGE', stage: response.stageTransition })
         }
 
-        // Detect completion text WITHOUT the <stage_transition> tag.
-        // Nova sometimes says "Take a look below" without the XML tag,
-        // so the gate block above is skipped entirely and no bundle builds.
-        if (!response.stageTransition && looksLikeCompletion(response.text)) {
-          const personSoFar = applyHomelessDefaults({ ...stateRef.current.personData, ...(mergedPersonData ?? {}) })
-          if (hasCriticalFields(personSoFar)) {
-            // Fields are present — build the bundle as if the tag existed
-            dispatch({ type: 'SET_STAGE', stage: 'complete' })
-            try {
-              const allSituations = [
-                ...stateRef.current.situations,
-                ...(response.situations ?? []),
-              ]
-              const bundle = await buildBundle(personSoFar, [...new Set(allSituations)])
-              dispatch({ type: 'SET_BUNDLE', bundle })
-              bundleBuilt = true
-            } catch (err) {
-              console.error('Bundle build error (implicit complete):', err)
-              dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: BUNDLE_ERROR_MESSAGE })
-            }
-          } else {
-            // Missing fields — show recovery message instead of the AI's premature text
-            const missing = getMissingFields(personSoFar)
-            dispatch({
-              type: 'ADD_ASSISTANT_MESSAGE',
-              content: `I just need a bit more information before I can show your results. Could you tell me ${missing}?`,
-            })
-            dispatch({ type: 'SET_LOADING', isLoading: false })
-            return
-          }
-        }
-
-        // Add the assistant message (suppress AI's "results ready" text if bundle failed)
-        if (response.stageTransition !== 'complete' || bundleBuilt) {
-          dispatch({
-            type: 'ADD_ASSISTANT_MESSAGE',
-            content: response.text,
-            quickReplies: response.quickReplies,
-          })
-        }
+        dispatch({
+          type: 'ADD_ASSISTANT_MESSAGE',
+          content: response.text,
+          quickReplies: response.quickReplies,
+        })
       } catch (error) {
         console.error('Conversation error:', error)
         dispatch({
@@ -246,7 +235,7 @@ export function useConversation() {
         dispatch({ type: 'SET_LOADING', isLoading: false })
       }
     },
-    [],
+    [askOrBuild],
   )
 
   const handleQuickReply = useCallback(

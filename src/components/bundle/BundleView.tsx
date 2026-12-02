@@ -11,9 +11,11 @@ interface Props {
 }
 
 export function BundleView({ bundle }: Props) {
-  const [showIndependent, setShowIndependent] = useState(false)
+  // With no "start here" card above it, this list is the main result, so open it
+  const [showIndependent, setShowIndependent] = useState(bundle.gateway_entitlements.length === 0)
 
   const hasResults =
+    Boolean(bundle.already_claiming?.length) ||
     bundle.gateway_entitlements.length > 0 ||
     bundle.independent_entitlements.length > 0 ||
     bundle.cascaded_entitlements.length > 0
@@ -48,6 +50,25 @@ export function BundleView({ bundle }: Props) {
         <div className="bundle-nation-warning" role="alert">
           <strong>Important:</strong> You gave a Northern Ireland postcode. Our results currently cover England, Wales and Scotland. Some benefits shown may differ in Northern Ireland, and some Northern Ireland-specific support is not yet included.
         </div>
+      )}
+
+      {bundle.already_claiming && (
+        <section className="bundle-section already-claiming" aria-label="What you already get">
+          <h3 className="bundle-section-heading">Already getting</h3>
+          <p>{bundle.already_claiming.map((c) => c.name).join(', ')}. We've left these out of your results.</p>
+        </section>
+      )}
+
+      {bundle.rent_advice && (
+        <section className="bundle-section rent-advice" aria-label="Help with your rent">
+          <h3 className="bundle-section-heading">{bundle.rent_advice.title}</h3>
+          <p>{bundle.rent_advice.text}</p>
+          <p>
+            <a href={bundle.rent_advice.url} target="_blank" rel="noopener noreferrer">
+              {bundle.rent_advice.link_label} (opens in new tab)
+            </a>
+          </p>
+        </section>
       )}
 
       <TotalValueBanner

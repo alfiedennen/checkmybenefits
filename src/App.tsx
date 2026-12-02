@@ -1,3 +1,4 @@
+import type { EntitlementBundle } from './types/entitlements.ts'
 import { useState, useCallback } from 'react'
 import { Footer } from './components/shared/Footer.tsx'
 import { Header } from './components/shared/Header.tsx'
@@ -11,6 +12,17 @@ import { ResultsFooter } from './components/disclaimers/ResultsFooter.tsx'
 import { StaleDataWarning } from './components/disclaimers/StaleDataWarning.tsx'
 import { useConversation } from './hooks/useConversation.ts'
 import type { QuickReply } from './types/conversation.ts'
+
+const SEND_IDS = new Set(['ehcp_assessment', 'dla_child', 'child_disability_payment'])
+
+/** Special educational needs links only make sense when a child result calls for them. */
+function hasSendResults(bundle: EntitlementBundle): boolean {
+  return [
+    ...bundle.gateway_entitlements,
+    ...bundle.independent_entitlements,
+    ...bundle.cascaded_entitlements.flatMap((g) => g.entitlements),
+  ].some((e) => SEND_IDS.has(e.id))
+}
 
 export function App() {
   const { state, handleSendMessage, handleQuickReply } = useConversation()
@@ -72,7 +84,7 @@ export function App() {
             )}
             <BundleView bundle={state.bundle} />
             <ActionPlanView steps={state.bundle.action_plan} />
-            <ResultsFooter />
+            <ResultsFooter showSend={hasSendResults(state.bundle)} />
           </div>
         )}
       </main>

@@ -153,6 +153,8 @@ function extractAge(text: string): number | undefined {
     /(?:I'm|I am|i'm|i am)\s+(\d{1,3})\b/,
     /\b(\d{1,3})\s+years?\s+old\b/i,
     /\baged?\s+(\d{1,3})\b/i,
+    // "CTO level software engineer, 52, living in Bath"
+    /(?:^|[.!?]\s+)[^.!?]*\b(?:i'm|i am)\b[^.!?0-9£]{0,60},\s*(\d{2})\s*,/i,
   ]
   for (const p of numericPatterns) {
     const match = text.match(p)
