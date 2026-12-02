@@ -4,7 +4,7 @@ A conversational web app that helps UK citizens discover what benefits and suppo
 
 **Live:** [checkmybenefits.uk](https://checkmybenefits.uk)
 
-**Status:** V1.0 — 75 entitlements across England, Wales and Scotland. 48 eligibility rules. 458 deterministic tests + 105 single-turn + 23 multi-turn AI evals. Precise Council Tax Reduction calculations via MissingBenefit MCP server. Auto-updating benefit rates. Bedrock Guardrails for content safety.
+**Status:** V1.0 — 76 entitlements across England, Wales and Scotland. 48 eligibility rules. 503 deterministic tests + 105 single-turn + 23 multi-turn AI evals. Precise Council Tax Reduction calculations via MissingBenefit MCP server. Auto-updating benefit rates. Bedrock Guardrails for content safety.
 
 ## What It Does
 
@@ -27,7 +27,7 @@ The gateway cascade — "claim X first because it unlocks Y and Z" — is the co
 
 ## Situations Covered
 
-Any life situation is supported. The engine evaluates all 75 entitlements across DWP, HMRC, NHS, DfE, DfT, MoJ, and devolved nation schemes (Wales, Scotland) based on the user's data. Common situations include:
+Any life situation is supported. The engine evaluates all 76 entitlements across DWP, HMRC, NHS, DfE, DfT, MoJ, and devolved nation schemes (Wales, Scotland) based on the user's data. Common situations include:
 
 | Situation | Example trigger | Key entitlements |
 |-----------|----------------|-----------------|
@@ -75,7 +75,7 @@ User message
 | Content safety | Bedrock Guardrails (content filters, PII blocking, topic denial) |
 | Data | Static JSON entitlement model + GOV.UK benefit rates (auto-updated) |
 | Infrastructure | Terraform — S3, CloudFront, Lambda, API Gateway, Route 53 |
-| CI/CD | GitHub Actions — build, deploy, rate auto-update, DWP feed monitor |
+| CI/CD | GitHub Actions — build, deploy, rate update pull requests, daily rates check |
 | Privacy | No data stored, session only, no accounts, no tracking, no cookies |
 
 ## Infrastructure
@@ -170,7 +170,7 @@ npm run dev:full
 | `npm run dev:full` | Both dev server + API proxy |
 | `npm run build` | TypeScript compile + Vite production build |
 | `npm run preview` | Preview production build locally |
-| `npm test` | Run unit tests (Vitest, 458 tests) |
+| `npm test` | Run unit tests (Vitest, 503 tests) |
 | `npm run test:watch` | Watch mode tests |
 | `npm run eval` | Run 105 single-turn AI eval scenarios (requires Bedrock) |
 | `npm run eval:multi-turn` | Run 23 multi-turn AI eval scenarios (requires Bedrock) |
@@ -217,7 +217,7 @@ src/
 │
 ├── engine/                     # Entitlement engine (deterministic)
 │   ├── bundle-builder.ts       # Orchestrator: eligibility → values → cascade → conflicts → plan
-│   ├── eligibility-rules.ts    # 48 rules covering 75 entitlements
+│   ├── eligibility-rules.ts    # 48 rules covering 76 entitlements
 │   ├── cascade-resolver.ts     # Groups entitlements by gateway dependency
 │   ├── conflict-resolver.ts    # Resolves mutually exclusive entitlements
 │   ├── value-estimator.ts      # Calculates estimated annual values from benefit rates
@@ -245,7 +245,7 @@ src/
 │   └── policyengine.ts         # PE API types
 │
 ├── data/
-│   ├── entitlements.json       # 75 entitlements (England/Wales/Scotland), 45 dependency edges, 5 conflicts
+│   ├── entitlements.json       # 76 entitlements (England/Wales/Scotland), 45 dependency edges, 5 conflicts
 │   ├── benefit-rates.json      # GOV.UK rates for 2025–26 (auto-updated)
 │   ├── imd-lookup.json         # 41K LSOA/data zone → deprivation decile (IMD 2019 + WIMD 2025 + SIMD 2020v2)
 │   └── quick-replies.ts        # Suggested quick reply options
@@ -266,7 +266,7 @@ tests/
 │   ├── conversation-replay.test.ts # 12 multi-turn conversation replays (deterministic)
 │   ├── policyengine-integration.test.ts
 │   ├── persona-scenarios.test.ts
-│   └── entitlement-matrix.test.ts  # 134 matrix tests (all 75 entitlements × 3 nations)
+│   └── entitlement-matrix.test.ts  # 134 matrix tests (all 76 entitlements × 3 nations)
 ├── services/
 │   ├── message-extractor.test.ts
 │   ├── missing-benefit.test.ts     # 31 MissingBenefit service tests
@@ -286,7 +286,7 @@ scripts/
 ├── update-rates.ts             # Fetch + parse GOV.UK Content API rates
 ├── parse-gov-uk-rates.ts       # HTML table parser for rate pages
 ├── validate-rates.ts           # Range validation for parsed rates
-├── check-dwp-feed.ts           # DWP Atom feed monitor
+├── check-dwp-feed.ts           # Daily check that rates match the current tax year
 └── build-deprivation-lookup.ts  # Build tri-nation LSOA/data zone → deprivation decile lookup
 
 infrastructure/
@@ -305,7 +305,7 @@ lambda/
 ├── deploy.yml                  # Build + deploy on push to main
 ├── eval.yml                    # Weekly single-turn + multi-turn AI evals
 ├── update-rates.yml            # Weekly benefit rate auto-update
-└── check-dwp-feed.yml          # Daily DWP Atom feed monitor
+└── check-dwp-feed.yml          # Daily check that rates match the current tax year
 ```
 
 ## How the Engine Works
@@ -335,7 +335,7 @@ The parser (`ai.ts`) extracts these tags via regex. A code-based fallback (`mess
 
 When the conversation reaches `complete`, `buildBundle()` runs:
 
-1. **Eligibility check** — Run deterministic rules against PersonData for all 75 entitlements (filtered by nation)
+1. **Eligibility check** — Run deterministic rules against PersonData for all 76 entitlements (filtered by nation)
 2. **CTR enrichment** — If Council Tax Reduction is eligible and a postcode is available, call the MissingBenefit MCP server for a precise council-specific calculation (silent fallback to heuristic range on failure)
 3. **Value estimation** — Calculate estimated annual value using GOV.UK benefit rates (or precise MB values for CTR)
 4. **Cascade resolution** — Group entitlements by their gateway (what unlocks what)
@@ -367,7 +367,7 @@ Claiming Pension Credit first can unlock £3,000–5,000+ in additional entitlem
 
 The master data file defines:
 
-- **75 entitlements** with eligibility rules, application methods, GOV.UK URLs, difficulty ratings, nation availability
+- **76 entitlements** with eligibility rules, application methods, GOV.UK URLs, difficulty ratings, nation availability
 - **45 dependency edges** — which entitlements unlock which (gateway, strengthens, qualifies)
 - **5 conflict edges** — mutually exclusive pairs with resolution logic
 - **10+ situations** with trigger phrases and primary/secondary entitlements
@@ -387,7 +387,7 @@ The project has four test layers providing comprehensive coverage of both the de
 
 | Layer | Count | What it tests | Runs |
 |-------|-------|---------------|------|
-| Deterministic tests (Vitest) | 458 | Engine, extraction, postcodes, CTR enrichment, prompt guardrails, entitlement matrix | Every push |
+| Deterministic tests (Vitest) | 503 | Engine, extraction, postcodes, CTR enrichment, prompt guardrails, entitlement matrix | Every push |
 | Single-turn AI evals | 105 | LLM extraction quality across 21 categories | Weekly + manual |
 | Multi-turn AI evals | 23 | Full AI conversation management (field collection, gate compliance) | Weekly + manual |
 | MB comparison eval | 23 | Our engine vs MissingBenefit MCP server agreement on entitlements | Weekly + manual |
@@ -397,7 +397,7 @@ The project has four test layers providing comprehensive coverage of both the de
 
 | Metric | Value |
 |--------|-------|
-| Entitlements tested | 75/75 (all directly tested via matrix) |
+| Entitlements tested | 76/76 (all directly tested via matrix) |
 | Nations tested | England, Wales, Scotland (all entitlements × all nations) |
 | Deterministic test runtime | <1s (no API calls) |
 | Single-turn AI eval score | **96.1%** (105/105 pass, model + code fallback) |
@@ -415,7 +415,7 @@ The system uses a dual-layer gate to prevent premature results:
 ### Running Tests
 
 ```bash
-npm test                  # 458 deterministic tests (Vitest)
+npm test                  # 503 deterministic tests (Vitest)
 npm run eval              # 105 single-turn AI eval scenarios (requires Bedrock)
 npm run eval:multi-turn   # 23 multi-turn AI eval scenarios (requires Bedrock)
 npm run eval:mb-comparison # MissingBenefit comparison eval (requires API key)

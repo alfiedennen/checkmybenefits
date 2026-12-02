@@ -1,6 +1,6 @@
 {
   "$schema": "entitlement-engine/v1.0",
-  "description": "Structured data model for the UK Entitlement Engine. 75 entitlements across England, Wales and Scotland. Each entitlement has computable eligibility rules, dependency edges (gateway/cascade), conflict edges (mutual exclusions), and metadata for prioritisation.",
+  "description": "Structured data model for the UK Entitlement Engine. 76 entitlements across England, Wales and Scotland. Each entitlement has computable eligibility rules, dependency edges (gateway/cascade), conflict edges (mutual exclusions), and metadata for prioritisation.",
 
   "enums": {
     "nation": ["england", "scotland", "wales", "northern_ireland"],
@@ -543,7 +543,7 @@
       "admin_body": "dwp",
       "application_method": ["paper_form"],
       "application_url": "https://www.gov.uk/maternity-allowance",
-      "estimated_annual_value_range": [5400, 7100],
+      "estimated_annual_value_range": [5400, 7578],
       "claiming_difficulty": "moderate",
       "is_gateway": false,
       "eligibility": {
@@ -562,7 +562,7 @@
       "admin_body": "nhs",
       "application_method": ["online"],
       "application_url": "https://www.healthystart.nhs.uk",
-      "estimated_annual_value_range": [220, 220],
+      "estimated_annual_value_range": [242, 484],
       "claiming_difficulty": "easy",
       "is_gateway": false,
       "eligibility": {
@@ -1222,16 +1222,16 @@
     {
       "id": "pupil_development_grant_wales",
       "name": "Pupil Development Grant (Wales)",
-      "short_description": "£225 per eligible pupil to help with school costs like uniform, equipment, and trips. Paid to schools to support learners.",
+      "short_description": "Extra funding for your child's school ({rate:wales_pupil_development_grant_per_learner} per eligible learner), not a payment to you. It follows free school meals eligibility, so registering for free school meals helps the school even if your child doesn't take the meals.",
       "admin_body": "local_council",
       "application_method": ["online_council"],
-      "application_url": "https://www.gov.wales/pupil-development-grant",
-      "estimated_annual_value_range": [225, 225],
+      "application_url": "https://www.gov.wales/pupil-development-grant-pdg-overview-html",
+      "estimated_annual_value_range": [0, 0],
       "claiming_difficulty": "easy",
       "is_gateway": false,
       "eligibility": {
         "rules": [
-          { "note": "Wales only. Child eligible for free school meals, or looked-after, or adopted from care. £225 per pupil per year." }
+          { "note": "Wales only. Paid to local authorities and passed to schools at £1,150 per learner (2026 to 2027) for learners eligible for free school meals in either of the last two years. No money goes to the family; the family payment is the School Essentials Grant." }
         ]
       },
       "unlocks": [],
@@ -1241,16 +1241,16 @@
     {
       "id": "school_essentials_grant_wales",
       "name": "School Essentials Grant (Wales)",
-      "short_description": "£225 grant for school essentials when a child enters Reception, Year 3, Year 7, or Year 10. For families on qualifying benefits.",
+      "short_description": "{rate:wales_school_essentials_grant} per child each school year (Reception to Year 11) for uniform, kit and equipment, or {rate:wales_school_essentials_grant_year_7} for a child starting Year 7. For lower-income families on qualifying benefits.",
       "admin_body": "local_council",
       "application_method": ["online_council"],
       "application_url": "https://www.gov.wales/school-essentials-grant",
-      "estimated_annual_value_range": [125, 225],
+      "estimated_annual_value_range": [125, 200],
       "claiming_difficulty": "easy",
       "is_gateway": false,
       "eligibility": {
         "rules": [
-          { "note": "Wales only. Families receiving qualifying benefits (UC, IS, JSA-IR, ESA-IR, PC). £125 for Reception/Year 3, £225 for Year 7/Year 10." }
+          { "note": "Wales only. £125 per learner, Reception to Year 11; £200 for learners entering Year 7. One claim per child per school year; the 2026 to 2027 round runs 1 July 2026 to 31 May 2027. Families on lower incomes receiving qualifying benefits (check the exact test with the council)." }
         ]
       },
       "unlocks": [],
@@ -1260,16 +1260,16 @@
     {
       "id": "discretionary_assistance_fund_wales",
       "name": "Discretionary Assistance Fund (Wales)",
-      "short_description": "Emergency grants for people facing a crisis. Individual Assistance Payments up to £120, Emergency Assistance Payments for essentials.",
+      "short_description": "Grants (not loans) for people in Wales facing a crisis. Emergency Assistance Payments help with essentials like food, gas and electricity; Individual Assistance Payments help with essential household items. Amounts are decided case by case.",
       "admin_body": "welsh_government",
       "application_method": ["online", "phone"],
       "application_url": "https://www.gov.wales/discretionary-assistance-fund-daf",
-      "estimated_annual_value_range": [120, 750],
+      "estimated_annual_value_range": [84, 1220],
       "claiming_difficulty": "easy",
       "is_gateway": false,
       "eligibility": {
         "rules": [
-          { "note": "Wales only. Emergency Assistance Payment: facing crisis (fire, flood, domestic abuse). Individual Assistance Payment: need essential items (cooker, bed, washing machine) and on qualifying benefit or low income." }
+          { "note": "Wales only. Emergency Assistance Payment: extreme financial hardship or crisis (fire, flood, domestic abuse). Individual Assistance Payment: need essential items (cooker, bed, washing machine) and on qualifying benefit or low income. There is no published maximum; the value range uses the official average awards for September 2025 to March 2026 (EAP £84, IAP £1,220)." }
         ]
       },
       "unlocks": [],
@@ -1298,17 +1298,17 @@
     },
     {
       "id": "welsh_government_fuel_support",
-      "name": "Welsh Government Fuel Support Scheme",
-      "short_description": "Annual one-off payment to help with energy costs. £200 for qualifying low-income households in Wales.",
+      "name": "Welsh Government winter energy support",
+      "short_description": "{rate:wales_household_energy_payment} Household Energy Payment this winter for homes in council tax bands A to D and anyone getting Council Tax Reduction. Plus {rate:wales_heating_oil_lpg_support} if you get Council Tax Reduction and rely on heating oil or LPG. Paid through your council.",
       "admin_body": "local_council",
       "application_method": ["online_council", "phone"],
-      "application_url": "https://www.gov.wales/fuel-support-scheme",
-      "estimated_annual_value_range": [200, 200],
+      "application_url": "https://www.gov.wales/household-energy-payment-scheme-wales-2026",
+      "estimated_annual_value_range": [100, 350],
       "claiming_difficulty": "easy",
       "is_gateway": false,
       "eligibility": {
         "rules": [
-          { "note": "Wales only. Must be on qualifying benefit (UC, PC, IS, JSA, ESA, Working Tax Credit, Child Tax Credit). One payment per household per year." }
+          { "note": "Wales only, winter 2026 to 2027. Household Energy Payment (£100): households in council tax bands A to D, and all Council Tax Reduction recipients whatever their band. Heating Oil and LPG Support (£250): households eligible for Council Tax Reduction who depend on heating oil or LPG. Councils may extend help to others in hardship." }
         ]
       },
       "unlocks": [],
@@ -1322,7 +1322,7 @@
       "admin_body": "social_security_scotland",
       "application_method": ["online", "phone"],
       "application_url": "https://www.mygov.scot/scottish-child-payment",
-      "estimated_annual_value_range": [1388, 6942],
+      "estimated_annual_value_range": [1466, 7332],
       "value_note": "£28.20/wk per child (up to 5 children)",
       "claiming_difficulty": "easy",
       "is_gateway": false,
@@ -1342,7 +1342,7 @@
       "admin_body": "social_security_scotland",
       "application_method": ["online", "phone"],
       "application_url": "https://www.mygov.scot/best-start-grant-best-start-foods",
-      "estimated_annual_value_range": [295, 1296],
+      "estimated_annual_value_range": [332, 1461],
       "claiming_difficulty": "easy",
       "is_gateway": false,
       "eligibility": {
@@ -1361,7 +1361,7 @@
       "admin_body": "social_security_scotland",
       "application_method": ["online", "phone"],
       "application_url": "https://www.mygov.scot/best-start-grant-best-start-foods",
-      "estimated_annual_value_range": [257, 515],
+      "estimated_annual_value_range": [291, 582],
       "claiming_difficulty": "easy",
       "is_gateway": false,
       "eligibility": {
@@ -1380,7 +1380,7 @@
       "admin_body": "social_security_scotland",
       "application_method": ["online", "phone"],
       "application_url": "https://www.mygov.scot/carer-support-payment",
-      "estimated_annual_value_range": [4332, 4332],
+      "estimated_annual_value_range": [4495, 4495],
       "claiming_difficulty": "moderate",
       "is_gateway": false,
       "eligibility": {
@@ -1399,7 +1399,7 @@
       "admin_body": "social_security_scotland",
       "application_method": ["online", "phone"],
       "application_url": "https://www.mygov.scot/adult-disability-payment",
-      "estimated_annual_value_range": [1518, 9747],
+      "estimated_annual_value_range": [1576, 10119],
       "claiming_difficulty": "complex",
       "is_gateway": true,
       "eligibility": {
@@ -1418,7 +1418,7 @@
       "admin_body": "social_security_scotland",
       "application_method": ["online", "phone"],
       "application_url": "https://www.mygov.scot/child-disability-payment",
-      "estimated_annual_value_range": [1518, 9747],
+      "estimated_annual_value_range": [1576, 10119],
       "claiming_difficulty": "complex",
       "is_gateway": true,
       "eligibility": {
@@ -1437,7 +1437,7 @@
       "admin_body": "social_security_scotland",
       "application_method": ["online", "phone"],
       "application_url": "https://www.mygov.scot/pension-age-disability-payment",
-      "estimated_annual_value_range": [3843, 5741],
+      "estimated_annual_value_range": [3988, 5959],
       "claiming_difficulty": "complex",
       "is_gateway": true,
       "eligibility": {
@@ -1455,12 +1455,31 @@
       "short_description": "Annual {rate:winter_heating_payment} payment to help with heating costs. Scotland's replacement for Cold Weather Payment and part of Winter Fuel Payment.",
       "admin_body": "social_security_scotland",
       "application_method": ["automatic_if_pension_credit"],
-      "estimated_annual_value_range": [59, 59],
+      "estimated_annual_value_range": [62, 62],
       "claiming_difficulty": "automatic",
       "is_gateway": false,
       "eligibility": {
         "rules": [
           { "note": "Scotland only. Automatic if on qualifying benefit (PC, UC, IS, JSA-IR, ESA-IR) on qualifying date." }
+        ]
+      },
+      "unlocks": [],
+      "conflicts_with": [],
+      "available_in": ["scotland"]
+    },
+    {
+      "id": "pension_age_winter_heating_payment",
+      "name": "Pension Age Winter Heating Payment",
+      "short_description": "{rate:pension_age_winter_heating_payment_under_80} a year ({rate:pension_age_winter_heating_payment_80_plus} if you're 80 or over) to help with heating costs. Scotland's replacement for Winter Fuel Payment. Usually paid automatically; taken back through tax if your own income is over £35,000.",
+      "admin_body": "social_security_scotland",
+      "application_method": ["automatic"],
+      "application_url": "https://www.mygov.scot/pension-age-winter-heating-payment",
+      "estimated_annual_value_range": [106, 317],
+      "claiming_difficulty": "automatic",
+      "is_gateway": false,
+      "eligibility": {
+        "rules": [
+          { "note": "Scotland only. For winter 2026 to 2027: born before 28 June 1960 and living in Scotland in the qualifying week (21 to 27 September 2026). £211.15 (under 80) or £316.70 (80+) if you live alone or are the only eligible person; £105.55 to £158.35 each in some shared households. If your own income is over £35,000, HMRC takes the payment back; a partner's income does not count." }
         ]
       },
       "unlocks": [],
@@ -1494,7 +1513,7 @@
       "admin_body": "social_security_scotland",
       "application_method": ["online", "phone"],
       "application_url": "https://www.mygov.scot/young-carer-grant",
-      "estimated_annual_value_range": [360, 360],
+      "estimated_annual_value_range": [405, 405],
       "claiming_difficulty": "easy",
       "is_gateway": false,
       "eligibility": {

@@ -57,6 +57,7 @@ const PENSION_AGE_DEPENDENT = new Set([
   'pip',
   'housing_benefit_legacy',
   'winter_fuel_payment',
+  'pension_age_winter_heating_payment',
   'concessionary_bus_travel',
   'adult_disability_payment',
   'pension_age_disability_payment',
@@ -877,6 +878,13 @@ const RULE_MAP: Record<string, RuleChecker> = {
   welsh_government_fuel_support: (person) => {
     if (person.nation !== 'wales')
       return { id: 'welsh_government_fuel_support', eligible: false, confidence: 'likely' }
+    // £100 Household Energy Payment goes to every home in council tax bands A to D,
+    // and to Council Tax Reduction households in any band (the low-income check below).
+    const band = person.council_tax_band?.trim().toUpperCase()
+    if (band && ['A', 'B', 'C', 'D'].includes(band))
+      return { id: 'welsh_government_fuel_support', eligible: true, confidence: 'likely' }
+    if (!band)
+      return { id: 'welsh_government_fuel_support', eligible: true, confidence: 'possible' }
     if (
       person.income_band === 'under_7400' ||
       person.income_band === 'under_12570' ||
@@ -991,6 +999,28 @@ const RULE_MAP: Record<string, RuleChecker> = {
     if (isPensionAge(age))
       return { id: 'winter_heating_payment', eligible: true, confidence: 'possible' }
     return { id: 'winter_heating_payment', eligible: false, confidence: 'likely' }
+  },
+
+  pension_age_winter_heating_payment: (person) => {
+    if (person.nation !== 'scotland')
+      return { id: 'pension_age_winter_heating_payment', eligible: false, confidence: 'likely' }
+    const age = person.age ?? 30
+    if (!isPensionAge(age))
+      return { id: 'pension_age_winter_heating_payment', eligible: false, confidence: 'likely' }
+    // Same recovery rule as Winter Fuel Payment: taken back if your own income is over £35,000
+    const couple = isCoupleish(person)
+    const income = person.gross_annual_income
+    if (income !== undefined) {
+      if (income > WINTER_FUEL_INCOME_LIMIT)
+        return { id: 'pension_age_winter_heating_payment', eligible: couple, confidence: couple ? 'possible' : 'likely' }
+      return { id: 'pension_age_winter_heating_payment', eligible: true, confidence: 'likely' }
+    }
+    const band = person.income_band
+    if (band === 'under_60000' || band === 'under_100000' || band === 'under_125140' || band === 'over_125140')
+      return { id: 'pension_age_winter_heating_payment', eligible: couple, confidence: couple ? 'possible' : 'likely' }
+    if (band === 'under_50270')
+      return { id: 'pension_age_winter_heating_payment', eligible: true, confidence: 'possible' }
+    return { id: 'pension_age_winter_heating_payment', eligible: true, confidence: 'likely' }
   },
 
   funeral_support_payment: (person) => {

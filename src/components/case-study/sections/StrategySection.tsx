@@ -112,15 +112,16 @@ export function StrategySection() {
             <tr><th>Layer</th><th>Count</th><th>What it tests</th></tr>
           </thead>
           <tbody>
-            <tr><td>Deterministic (Vitest)</td><td>458</td><td>Engine, extraction, postcodes, guardrails</td></tr>
+            <tr><td>Deterministic (Vitest)</td><td>503</td><td>Engine, extraction, postcodes, guardrails</td></tr>
             <tr><td>Single-turn AI evals</td><td>105</td><td>AI extraction across 21 categories</td></tr>
             <tr><td>Multi-turn AI evals</td><td>23</td><td>Full conversation, gate compliance</td></tr>
             <tr><td>Guardrail evals</td><td>34</td><td>Off-topic redirection, on-topic engagement</td></tr>
           </tbody>
         </table>
         <p style={{ marginTop: '8px' }}>
-          Benefit rates auto-update weekly via GOV.UK Content API.
-          DWP Atom feed monitor triggers updates on new publications.
+          Benefit rates are checked weekly against the GOV.UK Content API, with changes
+          raised as a pull request for review. A daily check triggers the update as soon as
+          a new tax year's rates take effect.
         </p>
       </EvidenceCallout>
     </section>

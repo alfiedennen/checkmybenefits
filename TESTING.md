@@ -40,7 +40,7 @@ Programmatically generates PersonData objects and runs them through `buildBundle
 | E: Conflict resolution | 5 | Mutually exclusive entitlements (UC vs PC, England vs Wales CT support) |
 | F: Cascade integrity | 5 | Gateway entitlements correctly unlock cascaded dependents |
 
-**Coverage:** All 75 entitlements are directly tested for both inclusion and exclusion. All 3 nations tested.
+**Coverage:** All 76 entitlements are directly tested for both inclusion and exclusion. All 3 nations tested.
 
 ### Conversation Replay (12 tests)
 
@@ -284,7 +284,7 @@ Results are saved to `tests/nova-eval/results.json`, `tests/nova-eval/multi-turn
 ```
 Every push (vitest, 458 tests, <1s):
   ├── unit tests (engine, extraction, postcodes, rates, CTR enrichment)
-  ├── entitlement-matrix.test.ts     (146 matrix tests, all 75 entitlements × 3 nations)
+  ├── entitlement-matrix.test.ts     (146 matrix tests, all 76 entitlements × 3 nations)
   ├── ctr-enrichment.test.ts         (16 CTR enrichment tests with mocked MB MCP)
   ├── missing-benefit.test.ts        (31 MB service tests)
   ├── conversation-replay.test.ts    (12 replay scenarios)

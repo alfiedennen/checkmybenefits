@@ -53,7 +53,7 @@ export function DiagnosisSection() {
             <tr>
               <td>What are people entitled to?</td>
               <td>GOV.UK Content API, legislation</td>
-              <td>75 entitlements, 7 departments, 3 nations</td>
+              <td>76 entitlements, 7 departments, 3 nations</td>
             </tr>
             <tr>
               <td>What connects them?</td>

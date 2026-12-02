@@ -61,7 +61,7 @@ export function AboutPanel({ isOpen, onClose }: Props) {
               <li>This is guidance, not formal benefits advice</li>
               <li>Results will contain errors — benefits eligibility is complex and our rules are simplified</li>
               <li>We can't guarantee eligibility — always check with the official scheme</li>
-              <li>Covers 75 entitlements across England, Wales and Scotland</li>
+              <li>Covers 76 entitlements across England, Wales and Scotland</li>
               <li>Does not replace Citizens Advice or professional advisers</li>
             </ul>
           </div>
