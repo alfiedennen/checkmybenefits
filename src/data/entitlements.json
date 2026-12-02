@@ -327,7 +327,7 @@
     {
       "id": "free_school_meals",
       "name": "Free School Meals",
-      "short_description": "Free meals for school-age children in families on qualifying benefits.",
+      "short_description": "Free meals for school-age children in families on qualifying benefits. In England, every child in a household getting Universal Credit now qualifies, whatever the household earns.",
       "admin_body": "local_council",
       "application_method": ["online_council"],
       "estimated_annual_value_range": [400, 500],
@@ -336,11 +336,11 @@
       "eligibility": {
         "rules": [
           { "field": "children", "operator": "has_any_school_age", "value": true },
-          { "note": "Qualifying benefits include UC with net earned income <£7,400, Income Support, income-based JSA, income-related ESA, Pension Credit Guarantee, Child Tax Credit (if income <£16,190)" }
+          { "note": "England, from academic year 2026 to 2027: any child in a household getting Universal Credit qualifies, regardless of income. Other qualifying benefits: income-related ESA, Pension Credit Guarantee, support under Part VI of the Immigration and Asylum Act 1999. The older test (UC with net earned income of £7,400 or less) still decides whether the school gets pupil premium for the child. Wales, Scotland and Northern Ireland have their own rules." }
         ]
       },
       "unlocks": ["pupil_premium_for_school"],
-      "unlocks_note": "Claiming FSM triggers Pupil Premium funding for the school (£1,550/pupil in 2026/27). Even if family doesn't want the meals, registering helps the school.",
+      "unlocks_note": "For families on the lowest incomes (UC with net earnings of £7,400 or less, or another qualifying benefit), claiming FSM also triggers Pupil Premium funding for the school (£1,550/pupil in 2026/27). Even if the family doesn't want the meals, registering helps the school.",
       "conflicts_with": []
     },
     {
@@ -977,7 +977,7 @@
     {
       "id": "winter_fuel_payment",
       "name": "Winter Fuel Payment",
-      "short_description": "{rate:winter_fuel_payment_under_80}-{rate:winter_fuel_payment_80_plus}/year for pension-age households to help with heating costs. Usually paid automatically.",
+      "short_description": "{rate:winter_fuel_payment_under_80}-{rate:winter_fuel_payment_80_plus}/year for pension-age households to help with heating costs. Usually paid automatically. Taken back through tax if your own income is over £35,000.",
       "admin_body": "dwp",
       "application_method": ["automatic_if_state_pension"],
       "application_url": "https://www.gov.uk/winter-fuel-payment",
@@ -987,7 +987,7 @@
       "eligibility": {
         "rules": [
           { "field": "age", "operator": ">=", "value": "state_pension_age" },
-          { "note": "Paid automatically if receiving State Pension or another social security benefit. £200 if under 80, £300 if 80+. From 2025, taxable for income above £35,000." }
+          { "note": "England, Wales and Northern Ireland only (Scotland has Pension Age Winter Heating Payment). For winter 2026 to 2027 you must be born on or before 27 June 1960. Paid automatically. £200 or £300 depending on age (£100 or £150 in some shared households). If your own total income is over £35,000, HMRC takes the payment back; a partner's income does not count." }
         ]
       },
       "unlocks": [],
@@ -1609,7 +1609,7 @@
     { "from": "attendance_allowance", "to": "pension_credit", "type": "strengthens", "note": "AA disregarded as income so makes PC more likely/higher" },
     { "from": "attendance_allowance", "to": "carers_allowance", "type": "enables_for_carer", "note": "Cared-for must receive qualifying disability benefit" },
     { "from": "universal_credit", "to": "council_tax_support_working_age", "type": "qualifies" },
-    { "from": "universal_credit", "to": "free_school_meals", "type": "gateway", "condition": "income < £7,400" },
+    { "from": "universal_credit", "to": "free_school_meals", "type": "gateway", "condition": "England: any UC household from academic year 2026 to 2027" },
     { "from": "universal_credit", "to": "healthy_start", "type": "gateway" },
     { "from": "universal_credit", "to": "social_tariff_broadband", "type": "qualifies" },
     { "from": "pip", "to": "blue_badge", "type": "gateway", "condition": "enhanced mobility or specific daily living descriptors" },

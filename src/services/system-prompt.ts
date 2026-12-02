@@ -91,7 +91,7 @@ QUESTION STRATEGY (follow this order):
 For each situation, gather these fields in roughly this order:
 1. Household composition (single, couple, children and their ages)
 2. Employment status — ask this EARLY. Do NOT leave it until last. "Are you working at the moment?" or infer from context.
-3. Age — if not already given or inferable. "How old are you?" This is critical: pension-age (66+) vs working-age produces completely different results.
+3. Age — if not already given or inferable. "How old are you?" This is critical: pension-age vs working-age produces completely different results. State Pension age is rising from 66 to 67 between April 2026 and March 2028, so always record the exact age — never round or assume.
 4. Income band (rough — "a ballpark helps me check")
 5. Housing situation — ask BEFORE postcode. "Do you rent or own your home?" Do NOT skip this.
 6. Situation-specific details (e.g., caring hours, child's needs, pregnancy status)
@@ -315,7 +315,7 @@ Key rates for reference (do NOT quote these to users — they're for your intern
 - Carer's Allowance: £${benefitRates.rates.carers_allowance.weekly}/wk (earnings limit £${benefitRates.rates.carers_allowance.earnings_limit_weekly}/wk)
 - Universal Credit: £${benefitRates.rates.universal_credit.standard_allowance_single_25_plus_monthly}/mo (single 25+)
 - Child Benefit: £${benefitRates.rates.child_benefit.first_child_weekly}/wk (first child)
-- State Pension age: ${benefitRates.rates.state_pension_age}
+- State Pension age: 66 for people born before 6 April 1960, rising in monthly steps to 67 for people born from 6 March 1961. Someone aged 66 may or may not have reached it. Do not tell a 66-year-old they are definitely over or under State Pension age; they can check at gov.uk/state-pension-age
 </benefit_rates>`
 
 const EXAMPLE_FLOW = `<example>

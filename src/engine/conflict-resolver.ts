@@ -1,6 +1,10 @@
 import type { ConflictEdge, ConflictResolution } from '../types/entitlements.ts'
 import type { PersonData } from '../types/person.ts'
 import type { PolicyEngineCalculatedBenefits } from '../types/policyengine.ts'
+import { pensionAgeStatus } from './state-pension-age.ts'
+
+const NEAR_PENSION_AGE_ADVICE =
+  'State Pension age is rising from 66 to 67, so which applies depends on your date of birth. Check yours at gov.uk/state-pension-age.'
 
 /**
  * Walks conflict edges and produces ConflictResolution objects
@@ -112,12 +116,15 @@ function resolvePcVsUc(personData: PersonData, peResults?: PolicyEngineCalculate
   const peUc = peResults?.universal_credit
   const pePc = peResults?.pension_credit
   let recommendation: string
-  if (age >= 66 && pePc !== undefined) {
+  const status = pensionAgeStatus(age)
+  if (status === 'borderline') {
+    recommendation = NEAR_PENSION_AGE_ADVICE + ' If you have reached it, Pension Credit is the right route; if not, Universal Credit is.'
+  } else if (status === 'over' && pePc !== undefined) {
     recommendation = `At your age, Pension Credit is the right route (estimated £${pePc.toLocaleString()}/yr).`
-  } else if (age < 66 && peUc !== undefined) {
+  } else if (status === 'under' && peUc !== undefined) {
     recommendation = `At your age, Universal Credit is the right route (estimated £${peUc.toLocaleString()}/yr).`
   } else {
-    recommendation = age >= 66
+    recommendation = status === 'over'
       ? 'At your age, Pension Credit is the right route — not Universal Credit.'
       : 'At your age, Universal Credit is the right route — not Pension Credit.'
   }
@@ -135,10 +142,13 @@ function resolvePcVsUc(personData: PersonData, peResults?: PolicyEngineCalculate
 
 function resolvePipVsAa(personData: PersonData): ConflictResolution {
   const age = personData.age ?? 0
+  const status = pensionAgeStatus(age)
   const recommendation =
-    age >= 66
-      ? 'At your age, Attendance Allowance is the right route.'
-      : 'At your age, PIP (Personal Independence Payment) is the right route.'
+    status === 'borderline'
+      ? NEAR_PENSION_AGE_ADVICE + ' If you have reached it, Attendance Allowance is the right route; if not, PIP is.'
+      : status === 'over'
+        ? 'At your age, Attendance Allowance is the right route.'
+        : 'At your age, PIP (Personal Independence Payment) is the right route.'
 
   return {
     option_a: 'PIP',
