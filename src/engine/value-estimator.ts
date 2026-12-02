@@ -2,6 +2,9 @@ import type { PersonData } from '../types/person.ts'
 import type { EntitlementDefinition } from '../types/entitlements.ts'
 import type { PolicyEngineCalculatedBenefits } from '../types/policyengine.ts'
 import benefitRates from '../data/benefit-rates.json'
+import { estimateUniversalCredit, dependentChildren, incomeLimits } from './universal-credit.ts'
+import { childrenWithFreeMeals } from './school-meals.ts'
+import { isPensionAge } from './state-pension-age.ts'
 
 const rates = benefitRates.rates
 
@@ -63,16 +66,14 @@ function specificEstimate(id: string, personData: PersonData): ValueRange | null
       }
 
     case 'pension_credit': {
+      // For someone they care for we know nothing about income, so use the general range
+      if (personData.cared_for_person && !isPensionAge(personData.age ?? 0)) return null
       const threshold = isCoupleish(personData)
         ? rates.pension_credit.couple_weekly
         : rates.pension_credit.single_weekly
-      // Rough estimate: difference between current income and threshold
-      const weeklyIncome = (personData.gross_annual_income ?? 0) / 52
-      const gap = Math.max(0, threshold - weeklyIncome)
-      return {
-        low: Math.round(gap * 0.5 * 52), // Conservative
-        high: Math.round(gap * 52),
-      }
+      const [lowest, highest] = incomeLimits(personData)
+      const gap = (income: number) => Math.round(Math.max(0, threshold - income / 52) * 52)
+      return { low: gap(highest), high: gap(lowest) }
     }
 
     case 'carers_allowance':
@@ -82,7 +83,8 @@ function specificEstimate(id: string, personData: PersonData): ValueRange | null
       }
 
     case 'child_benefit': {
-      const numChildren = personData.children.length
+      // An expected baby is a first child; it only reaches the total once born
+      const numChildren = personData.children.length === 0 ? 1 : dependentChildren(personData).length
       if (numChildren === 0) return null
       const annual =
         rates.child_benefit.first_child_weekly * 52 +
@@ -90,52 +92,42 @@ function specificEstimate(id: string, personData: PersonData): ValueRange | null
       return { low: Math.round(annual), high: Math.round(annual) }
     }
 
-    case 'universal_credit': {
-      // Very rough estimate based on standard allowance only
-      const age = personData.age ?? 30
-      const couple = isCoupleish(personData)
-      let monthly: number
-      if (couple) {
-        monthly =
-          age >= 25
-            ? rates.universal_credit.standard_allowance_couple_25_plus_monthly
-            : rates.universal_credit.standard_allowance_couple_under_25_monthly
-      } else {
-        monthly =
-          age >= 25
-            ? rates.universal_credit.standard_allowance_single_25_plus_monthly
-            : rates.universal_credit.standard_allowance_single_under_25_monthly
-      }
-      // Add child elements
-      const numChildren = personData.children.length
-      if (numChildren >= 1) monthly += rates.universal_credit.child_element_first_monthly
-      if (numChildren >= 2)
-        monthly += (numChildren - 1) * rates.universal_credit.child_element_subsequent_monthly
-      // Add carer element
-      if (personData.is_carer && (personData.carer_hours_per_week ?? 0) >= 35)
-        monthly += rates.universal_credit.carer_element_monthly
+    case 'universal_credit':
+      return estimateUniversalCredit(personData)
 
-      // Health element. Only paid after a Work Capability Assessment finds limited
-      // capability for work and work-related activity, which we cannot know, so it
-      // only raises the top of the range. New claims from April 2026 get the lower
-      // rate unless the condition is severe or lifelong.
-      let healthElement = 0
-      if (
-        personData.employment_status === 'sick_disabled' ||
-        (personData.has_disability_or_health_condition && personData.needs_help_with_daily_living)
+    case 'scottish_child_payment': {
+      const eligible = personData.children.filter((c) => c.age < 16).length
+      const annual = Math.round(rates.scottish_child_payment_weekly * 52 * eligible)
+      return { low: annual, high: annual }
+    }
+
+    case 'best_start_foods': {
+      const weekly = personData.children.reduce(
+        (sum, c) => sum + (c.age < 1 ? rates.best_start_foods_under_1_weekly : c.age < 3 ? rates.best_start_foods_1_to_3_weekly : 0),
+        personData.is_pregnant ? rates.best_start_foods_pregnancy_weekly : 0,
       )
-        healthElement = rates.universal_credit.lcwra_element_new_claim_monthly
+      return { low: Math.round(weekly * 52), high: Math.round(weekly * 52) }
+    }
 
-      return {
-        low: Math.round(monthly * 6), // Partial year / tapered
-        high: Math.round((monthly + healthElement) * 12),
-      }
+    case 'school_essentials_grant_wales': {
+      const annual = personData.children
+        .filter((c) => c.age >= 4 && c.age <= 16)
+        .reduce((sum, c) => sum + (c.age === 11 ? rates.wales_school_essentials_grant_year_7 : rates.wales_school_essentials_grant), 0)
+      return { low: annual, high: annual }
+    }
+
+    case 'welsh_government_fuel_support':
+      return { low: rates.wales_household_energy_payment, high: rates.wales_household_energy_payment }
+
+    case 'school_clothing_grant_scotland': {
+      const eligible = personData.children.filter((c) => c.age >= 4 && c.age <= 18).length
+      return { low: rates.school_clothing_grant_scotland_min * eligible, high: 200 * eligible }
     }
 
     case 'marriage_allowance':
       return {
         low: rates.marriage_allowance.annual_value,
-        high: rates.marriage_allowance.annual_value + rates.marriage_allowance.max_backdate_value,
+        high: rates.marriage_allowance.annual_value,
       }
 
     case 'warm_home_discount':
@@ -150,20 +142,18 @@ function specificEstimate(id: string, personData: PersonData): ValueRange | null
         high: (rates.pip.daily_living_enhanced_weekly + rates.pip.mobility_enhanced_weekly) * 52,
       }
 
-    case 'healthy_start':
-      return {
-        low: Math.round(rates.healthy_start.weekly * 52),
-        // Babies under 1 get the higher weekly amount
-        high: Math.round(
-          (personData.children.some((c) => c.age < 1) ? rates.healthy_start.weekly_under_1 : rates.healthy_start.weekly) * 52,
-        ),
-      }
+    case 'healthy_start': {
+      const weekly = personData.children.reduce(
+        (sum, c) => sum + (c.age < 1 ? rates.healthy_start.weekly_under_1 : c.age < 4 ? rates.healthy_start.weekly : 0),
+        personData.is_pregnant ? rates.healthy_start.weekly : 0,
+      )
+      return { low: Math.round(weekly * 52), high: Math.round(weekly * 52) }
+    }
 
-    case 'free_school_meals':
-      return {
-        low: rates.free_school_meals.estimated_annual_value,
-        high: rates.free_school_meals.estimated_annual_value * personData.children.length,
-      }
+    case 'free_school_meals': {
+      const annual = rates.free_school_meals.estimated_annual_value * childrenWithFreeMeals(personData).length
+      return { low: annual, high: annual }
+    }
 
     case 'free_nhs_prescriptions':
       // Average person gets ~12 prescriptions/year, £9.90 each
@@ -256,11 +246,11 @@ function specificEstimate(id: string, personData: PersonData): ValueRange | null
       }
     }
 
-    case 'winter_fuel_payment':
-      return {
-        low: rates.winter_fuel_payment_under_80,
-        high: rates.winter_fuel_payment_80_plus,
-      }
+    case 'winter_fuel_payment': {
+      // One amount per household
+      const amount = (personData.age ?? 0) >= 80 ? rates.winter_fuel_payment_80_plus : rates.winter_fuel_payment_under_80
+      return { low: amount, high: amount }
+    }
 
     case 'cold_weather_payment':
       return {

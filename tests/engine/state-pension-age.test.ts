@@ -127,8 +127,8 @@ describe('2026-27 rules in the bundle', () => {
     })
 
     it('keeps the earlier rule outside England', async () => {
-      const r = await results(person({ nation: 'wales', age: 35, employment_status: 'employed', income_band: 'under_25000', gross_annual_income: 20000, children: [child] }))
-      expect(r.get('free_school_meals')?.confidence).toBe('possible')
+      const r = await results(person({ nation: 'wales', age: 35, employment_status: 'employed', income_band: 'under_25000', gross_annual_income: 20000, children: [{ ...child, age: 13 }] }))
+      expect(r.has('free_school_meals')).toBe(false)
     })
   })
 

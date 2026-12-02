@@ -9,6 +9,7 @@ const NOT_RECURRING: Record<string, Exclude<ValueType, 'recurring'>> = {
   // Paid once, or for a limited event
   sure_start_maternity_grant: 'one_off',
   bereavement_support_payment: 'one_off',
+  welsh_government_fuel_support: 'one_off',
   best_start_grant: 'one_off',
   funeral_expenses_payment: 'one_off',
   funeral_support_payment: 'one_off',
@@ -17,7 +18,15 @@ const NOT_RECURRING: Record<string, Exclude<ValueType, 'recurring'>> = {
   section_75_claim: 'one_off',
   flight_compensation_uk261: 'one_off',
   delay_repay: 'one_off',
+  // Paid for a fixed number of weeks
+  maternity_allowance: 'time_limited',
   // Only worth something if a particular need arises
+  free_nhs_prescriptions: 'conditional',
+  free_nhs_dental: 'conditional',
+  free_nhs_sight_tests: 'conditional',
+  nhs_low_income_scheme: 'conditional',
+  maternity_exemption_cert: 'conditional',
+  prescription_prepayment_cert: 'conditional',
   court_fee_remission: 'conditional',
   nhs_travel_costs: 'conditional',
   nhs_optical_vouchers: 'conditional',

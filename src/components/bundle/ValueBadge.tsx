@@ -9,6 +9,7 @@ interface Props {
 const PERIOD_FOR: Record<string, string> = {
   recurring: '/year',
   one_off: ' one-off',
+  time_limited: ' over 39 weeks',
   conditional: ' if needed',
   loan: ' loan',
 }

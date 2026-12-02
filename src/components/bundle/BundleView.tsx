@@ -74,6 +74,7 @@ export function BundleView({ bundle }: Props) {
       <TotalValueBanner
         low={bundle.total_estimated_annual_value.low}
         high={bundle.total_estimated_annual_value.high}
+        excludesRent={bundle.excludes_rent}
       />
 
       {bundle.gateway_entitlements.length > 0 && (

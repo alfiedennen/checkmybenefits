@@ -322,7 +322,7 @@ describe('Group B: Entitlement Inclusion (Golden Personas)', () => {
     })
 
     it('healthy_start when pregnant low income', async () => {
-      const b = await buildBundle(makePerson({'age':28,'nation':'england','employment_status':'unemployed','income_band':'under_12570','housing_tenure':'rent_social','relationship_status':'single','children':[],'is_pregnant':true}), ['new_baby','struggling_financially'])
+      const b = await buildBundle(makePerson({'age':28,'nation':'england','employment_status':'unemployed','income_band':'under_7400','housing_tenure':'rent_social','relationship_status':'single','children':[],'is_pregnant':true}), ['new_baby','struggling_financially'])
       expect(getAllIds(b)).toContain('healthy_start')
     })
 
@@ -581,7 +581,7 @@ describe('Group C: Entitlement Exclusion', () => {
     })
 
     it('UC excluded for high income', async () => {
-      const b = await buildBundle(makePerson({'age':30,'nation':'england','employment_status':'employed','income_band':'over_100000','housing_tenure':'own_outright','relationship_status':'single','children':[]}), ['struggling_financially'])
+      const b = await buildBundle(makePerson({'age':30,'nation':'england','employment_status':'employed','income_band':'under_125140','housing_tenure':'own_outright','relationship_status':'single','children':[]}), ['struggling_financially'])
       expect(getAllIds(b)).not.toContain('universal_credit')
     })
 
