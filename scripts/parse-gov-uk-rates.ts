@@ -54,6 +54,35 @@ function getPartBody(data: GovUkContentResponse, slug?: string): string {
   return data.details.body ?? data.details.parts?.map(p => p.body).join('\n') ?? ''
 }
 
+/** Parse "1,234.50" style text into a number */
+function num(text: string): number {
+  return parseFloat(text.replace(/,/g, ''))
+}
+
+/**
+ * Text of the section under the first heading matching `heading`, up to the
+ * next heading of the same or higher level. Block elements are separated by
+ * newlines so patterns can be anchored to a single paragraph or list item.
+ */
+function sectionText(html: string, heading: RegExp): string {
+  const $ = cheerio.load(html)
+  const blocks = $('h2,h3,h4,p,li,td,th').toArray()
+  let level = 0
+  const out: string[] = []
+  for (const el of blocks) {
+    const tag = el.tagName.toLowerCase()
+    const text = $(el).text().replace(/\s+/g, ' ').trim()
+    const isHeading = /^h[2-4]$/.test(tag)
+    if (level === 0) {
+      if (isHeading && heading.test(text)) level = Number(tag[1])
+      continue
+    }
+    if (isHeading && Number(tag[1]) <= level) break
+    out.push(text)
+  }
+  return out.join('\n')
+}
+
 // ── Individual benefit parsers ──────────────────────────────────────────
 
 export async function parseAttendanceAllowance(): Promise<Record<string, number>> {
@@ -99,22 +128,23 @@ export async function parsePensionCredit(): Promise<Record<string, number>> {
   const rates: Record<string, number> = {}
 
   // PC rates are in prose: "your weekly income to £227.10 if you're single"
-  const singleMatch = text.match(/(?:income\s+to|topped\s+up\s+to)\s+£([\d,]+\.\d{2}).*?single/i)
-  if (singleMatch) rates.single_weekly = parseFloat(singleMatch[1].replace(/,/g, ''))
+  // Amounts may be whole pounds ("£238") so pence are optional. [^\n£]*? keeps
+  // the match inside one sentence so it cannot pair the wrong amount and label.
+  const singleMatch = text.match(/(?:income\s+to|topped\s+up\s+to)\s+£([\d,]+(?:\.\d{1,2})?)[^\n£]*?single/i)
+  if (singleMatch) rates.single_weekly = num(singleMatch[1])
 
-  const coupleMatch = text.match(/(?:income\s+to|topped\s+up\s+to)\s+£([\d,]+\.\d{2}).*?partner/i)
-    ?? text.match(/£([\d,]+\.\d{2}).*?(?:couple|partner)/i)
-  if (coupleMatch) rates.couple_weekly = parseFloat(coupleMatch[1].replace(/,/g, ''))
+  const coupleMatch = text.match(/(?:income\s+to|topped\s+up\s+to)\s+£([\d,]+(?:\.\d{1,2})?)[^\n£]*?(?:couple|partner)/i)
+  if (coupleMatch) rates.couple_weekly = num(coupleMatch[1])
 
   // Savings credit — "up to £17.30 Savings Credit a week if you're single.
   //   If you have a partner, you'll get up to £19.36 a week."
   const savingsSection = text.match(/Savings\s+Credit[\s\S]{0,500}/i)?.[0] ?? ''
-  const savSingleMatch = savingsSection.match(/£([\d,]+\.\d{2}).*?single/i)
+  const savSingleMatch = savingsSection.match(/£([\d,]+(?:\.\d{1,2})?)[^\n£]*?single/i)
   if (savSingleMatch) rates.savings_credit_single_max_weekly = parseFloat(savSingleMatch[1].replace(/,/g, ''))
 
   // Partner amount follows after the single amount — match "partner" near a £amount
-  const savCoupleMatch = savingsSection.match(/partner.*?£([\d,]+\.\d{2})/i)
-    ?? savingsSection.match(/£([\d,]+\.\d{2}).*?partner/i)
+  const savCoupleMatch = savingsSection.match(/partner[^\n£]*?£([\d,]+(?:\.\d{1,2})?)/i)
+    ?? savingsSection.match(/£([\d,]+(?:\.\d{1,2})?)[^\n£]*?partner/i)
   if (savCoupleMatch) {
     rates.savings_credit_couple_max_weekly = parseFloat(savCoupleMatch[1].replace(/,/g, ''))
   }
@@ -134,15 +164,14 @@ export async function parseCarersAllowance(): Promise<Record<string, number>> {
   const rates: Record<string, number> = {}
 
   // "£83.30 a week"
-  const weeklyMatch = text.match(/£([\d,]+\.\d{2})\s+a\s+week/i)
-  if (weeklyMatch) rates.weekly = parseFloat(weeklyMatch[1].replace(/,/g, ''))
+  const weeklyMatch = text.match(/could\s+get\s+£([\d,]+(?:\.\d{1,2})?)\s+a\s+week/i)
+    ?? text.match(/£([\d,]+(?:\.\d{1,2})?)\s+a\s+week/i)
+  if (weeklyMatch) rates.weekly = num(weeklyMatch[1])
 
-  // Earnings limit: "£196 or less a week"
-  const earningsMatch = text.match(/(?:earnings\s+are\s+)?£([\d,]+(?:\.\d{2})?)\s+(?:or\s+less\s+)?a?\s*week/i)
-  if (earningsMatch) {
-    const val = parseFloat(earningsMatch[1].replace(/,/g, ''))
-    if (val !== rates.weekly) rates.earnings_limit_weekly = val
-  }
+  // Earnings limit: "your earnings are £204 or less a week"
+  const earningsMatch = text.match(/earnings\s+are\s+£([\d,]+(?:\.\d{1,2})?)\s+or\s+less/i)
+    ?? text.match(/£([\d,]+(?:\.\d{1,2})?)\s+or\s+less\s+a\s+week/i)
+  if (earningsMatch) rates.earnings_limit_weekly = num(earningsMatch[1])
 
   return rates
 }
@@ -175,7 +204,8 @@ export async function parseChildBenefit(): Promise<Record<string, number>> {
     const hicbcText = cheerio.load(hicbcHtml).text()
     const thresholdMatch = hicbcText.match(/(?:adjusted\s+net\s+income\s+is\s+(?:over|more\s+than)\s+)?£([\d,]+)/i)
     if (thresholdMatch) rates.hicbc_threshold = parseFloat(thresholdMatch[1].replace(/,/g, ''))
-    const fullMatch = hicbcText.match(/£([\d,]+).*?(?:equal\s+to|100%|all\s+of)/i)
+    const fullMatch = hicbcText.match(/earn\s+over\s+£([\d,]+)[^\n£]*?(?:pay\s+it\s+all\s+back|all\s+of)/i)
+      ?? hicbcText.match(/£([\d,]+).*?(?:equal\s+to|100%|all\s+of)/i)
     if (fullMatch) {
       const val = parseFloat(fullMatch[1].replace(/,/g, ''))
       if (val > (rates.hicbc_threshold ?? 0)) rates.hicbc_full_clawback = val
@@ -263,29 +293,58 @@ export async function parseUniversalCredit(): Promise<Record<string, number>> {
       } else if (fullText.includes('higher amount')) {
         rates.disabled_child_higher_monthly = amounts[0] ?? amt
 
-      // LCWRA
+      // Health element (LCWRA). Older wording named it directly.
       } else if (fullText.includes('limited capability') && fullText.includes('work-related activity')) {
         rates.lcwra_element_monthly = amt
+      // From April 2026 there are two rates: the protected rate for severe or
+      // lifelong conditions (and existing claimants), and a lower rate for
+      // new claims where the condition is less severe or may improve.
+      } else if (fullText.includes('severe health condition') || fullText.includes('nearing the end of your life')) {
+        rates.lcwra_element_monthly = amt
+      } else if (fullText.includes('less severe') || fullText.includes('may improve')) {
+        rates.lcwra_element_new_claim_monthly = amt
       }
     })
   })
 
-  // Get full page text for prose-based matching
-  const allHtml = data.details.parts?.map(p => p.body).join('\n') ?? html
-  const allText = cheerio.load(allHtml).text()
   const text = $.text()
+  const AMOUNT = '£([\\d,]+(?:\\.\\d{1,2})?)'
 
-  // Carer element — may be in a different part of the page
-  const carerMatch = allText.match(/carer['s]*\s+element.*?£([\d,]+\.\d{2})/i)
-    ?? allText.match(/£([\d,]+\.\d{2}).*?carer/i)
-  if (carerMatch) rates.carer_element_monthly = parseFloat(carerMatch[1].replace(/,/g, ''))
+  // Child element. From April 2026 this is prose rather than a table:
+  //   "You'll get £303.94 a month for each child that lives with you."
+  //   "If your first child was born before 6 April 2017, you'll get an extra £47.94 a month"
+  const children = sectionText(html, /^if you have children/i)
+  const perChild = children.match(new RegExp(`${AMOUNT}\\s+a\\s+month\\s+for\\s+each\\s+child`, 'i'))
+  if (perChild) {
+    const each = num(perChild[1])
+    rates.child_element_subsequent_monthly = each
+    const firstExtra = children.match(new RegExp(`first\\s+child[^\\n£]*?extra\\s+${AMOUNT}`, 'i'))
+    // The "first child" rate is the higher one paid for a first child born before 6 April 2017.
+    rates.child_element_first_monthly = firstExtra
+      ? Math.round((each + num(firstExtra[1])) * 100) / 100
+      : each
+  }
 
-  // Childcare caps — in prose: "£1,031.88 for one child" / "£1,768.94 for two"
-  const childcare1Match = allText.match(/£([\d,]+\.\d{2}).*?(?:one child|1 child)/i)
-  if (childcare1Match) rates.childcare_one_child_max_monthly = parseFloat(childcare1Match[1].replace(/,/g, ''))
+  // Disabled child additions — list items: "£164.79 - the lower amount"
+  const disabledChild = sectionText(html, /^if your child has a disability/i)
+  const lowerChild = disabledChild.match(new RegExp(`${AMOUNT}[^\\n£]*?lower\\s+amount`, 'i'))
+  if (lowerChild) rates.disabled_child_lower_monthly = num(lowerChild[1])
+  const higherChild = disabledChild.match(new RegExp(`${AMOUNT}[^\\n£]*?higher\\s+amount`, 'i'))
+  if (higherChild) rates.disabled_child_higher_monthly = num(higherChild[1])
 
-  const childcare2Match = allText.match(/£([\d,]+\.\d{2}).*?(?:two|2|more)\s+child/i)
-  if (childcare2Match) rates.childcare_two_children_max_monthly = parseFloat(childcare2Match[1].replace(/,/g, ''))
+  // Carer element — "You'll get an extra monthly amount of £209.34."
+  const carer = sectionText(html, /^if you care for someone/i)
+  const carerMatch = carer.match(new RegExp(`extra\\s+monthly\\s+amount\\s+of\\s+${AMOUNT}`, 'i'))
+    ?? carer.match(new RegExp(AMOUNT))
+  if (carerMatch) rates.carer_element_monthly = num(carerMatch[1])
+
+  // Childcare caps — "£1,071.09 for one child" / "£1,836.16 for 2 or more children"
+  const childcare = sectionText(html, /^childcare costs/i)
+  const childcare1Match = childcare.match(new RegExp(`${AMOUNT}\\s+for\\s+(?:one|1)\\s+child`, 'i'))
+  if (childcare1Match) rates.childcare_one_child_max_monthly = num(childcare1Match[1])
+
+  const childcare2Match = childcare.match(new RegExp(`${AMOUNT}\\s+for\\s+(?:two|2)\\s+or\\s+more\\s+child`, 'i'))
+  if (childcare2Match) rates.childcare_two_children_max_monthly = num(childcare2Match[1])
 
   // Capital thresholds — "£16,000 or less" and "more than £6,000"
   // Also matches "between £6,000 and £16,000"
@@ -370,6 +429,21 @@ export async function parseBereavementSupport(): Promise<Record<string, number>>
       }
     }
   })
+
+  // Current layout is a pair of lists under the married/civil partner heading:
+  //   higher rate (with children): "a one-off payment of £3,500", "18 monthly payments of £350"
+  //   standard rate:               "a one-off payment of £2,500", "18 monthly payments of £100"
+  if (!rates.higher_lump_sum || !rates.standard_lump_sum) {
+    const married = sectionText(html, /married or in a registered civil partnership/i)
+    const lumps = [...married.matchAll(/one-off\s+payment\s+of\s+£([\d,]+(?:\.\d{1,2})?)/gi)].map(m => num(m[1]))
+    const monthlies = [...married.matchAll(/monthly\s+payments?\s+of\s+£([\d,]+(?:\.\d{1,2})?)/gi)].map(m => num(m[1]))
+    if (lumps.length >= 2 && monthlies.length >= 2) {
+      rates.higher_lump_sum = Math.max(...lumps)
+      rates.standard_lump_sum = Math.min(...lumps)
+      rates.higher_monthly = Math.max(...monthlies)
+      rates.standard_monthly = Math.min(...monthlies)
+    }
+  }
 
   // Duration
   const text = $.text()

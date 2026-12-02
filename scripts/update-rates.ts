@@ -9,15 +9,21 @@
  * Usage: npx tsx scripts/update-rates.ts
  *
  * Exit codes:
- *   0 — success (updated or no changes)
+ *   0 — success (updated or no changes), every expected value was found
  *   1 — validation errors (rates not written)
  *   2 — fetch/parse errors
+ *   3 — rates written (or unchanged) but needs a human look: some expected
+ *       values could not be read from GOV.UK, or the tax year label is behind
+ *
+ * A markdown summary is written to RATES_SUMMARY_PATH (if set) for use as a
+ * pull request body.
  */
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parseAllRates } from './parse-gov-uk-rates.js'
 import { validateRates } from './validate-rates.js'
+import { EXPECTED_KEYS, findMissingKeys, taxYearFor, compareTaxYears, sourceUrlFor } from './rate-update-helpers.js'
 
 const RATES_PATH = resolve(import.meta.dirname ?? '.', '../src/data/benefit-rates.json')
 
@@ -26,6 +32,11 @@ interface BenefitRatesFile {
   last_updated: string
   source: string
   rates: Record<string, unknown>
+}
+
+function writeSummary(lines: string[]) {
+  const path = process.env.RATES_SUMMARY_PATH
+  if (path) writeFileSync(path, lines.join('\n') + '\n', 'utf-8')
 }
 
 async function main() {
@@ -47,10 +58,10 @@ async function main() {
   // Merge parsed rates into the existing structure
   // We only update values we successfully parsed — missing values keep their old values
   const updatedRates = { ...currentRates } as Record<string, unknown>
+  const changes: string[] = []
 
   let changedCount = 0
   let unchangedCount = 0
-  let missingCount = 0
 
   for (const [benefit, parsedValues] of Object.entries(parsed)) {
     const existing = (currentRates as Record<string, Record<string, unknown>>)[benefit]
@@ -65,21 +76,13 @@ async function main() {
         if (typeof oldVal === 'number' && oldVal === newVal) {
           unchangedCount++
         } else if (typeof oldVal === 'number') {
-          console.log(`  ✓ ${benefit}.${key}: ${oldVal} → ${newVal}`)
+          changes.push(`${benefit}.${key}: ${oldVal} → ${newVal}`)
           changedCount++
         } else {
-          console.log(`  + ${benefit}.${key}: ${newVal} (new)`)
+          changes.push(`${benefit}.${key}: ${newVal} (new)`)
           changedCount++
         }
         updated[key] = newVal
-      }
-
-      // Count keys we didn't parse (keep old values)
-      for (const key of Object.keys(existing)) {
-        if (key === 'source') continue
-        if (!(key in parsedValues)) {
-          missingCount++
-        }
       }
 
       updatedRates[benefit] = updated
@@ -93,10 +96,10 @@ async function main() {
         if (typeof oldVal === 'number' && oldVal === newVal) {
           unchangedCount++
         } else if (typeof oldVal === 'number') {
-          console.log(`  ✓ ${key}: ${oldVal} → ${newVal}`)
+          changes.push(`${key}: ${oldVal} → ${newVal}`)
           changedCount++
         } else {
-          console.log(`  + ${key}: ${newVal} (new)`)
+          changes.push(`${key}: ${newVal} (new)`)
           changedCount++
         }
         updatedRates[key] = newVal
@@ -104,15 +107,63 @@ async function main() {
     }
   }
 
-  console.log(`\nParsed: ${changedCount} changed, ${unchangedCount} unchanged, ${missingCount} kept from existing\n`)
+  for (const c of changes) console.log(`  ✓ ${c}`)
 
-  if (changedCount === 0) {
+  // Values the parser is responsible for but could not find. These keep their
+  // old value, which is how rates went stale unnoticed before — so say so loudly.
+  const missing = findMissingKeys(parsed as unknown as Record<string, Record<string, number>>, EXPECTED_KEYS)
+
+  console.log(`\nParsed: ${changedCount} changed, ${unchangedCount} unchanged, ${missing.length} expected values not found\n`)
+
+  if (missing.length > 0) {
+    console.log('Could not read these values from GOV.UK (old values kept — check the page wording):')
+    for (const m of missing) console.log(`  ⚠ ${m}`)
+    console.log()
+  }
+
+  // Tax year label. Move it forward when we are in a newer tax year and the
+  // file has picked up that year's rates (now, or in a run shortly before April).
+  const today = new Date()
+  const currentTaxYear = taxYearFor(today)
+  const behind = compareTaxYears(currentFile.tax_year, currentTaxYear) < 0
+  const startYear = Number(currentTaxYear.slice(0, 4))
+  const updatedForNewYear = new Date(currentFile.last_updated) >= new Date(Date.UTC(startYear, 1, 1))
+  const bumpTaxYear = behind && (changedCount > 0 || updatedForNewYear)
+  const taxYearStuck = behind && !bumpTaxYear
+  const taxYear = bumpTaxYear ? currentTaxYear : currentFile.tax_year
+
+  if (taxYearStuck) {
+    console.log(`⚠ Rates are labelled ${currentFile.tax_year} but the current tax year is ${currentTaxYear} and no changed rates were found.\n`)
+  }
+
+  const needsAttention = missing.length > 0 || taxYearStuck
+
+  const summary = [
+    `Automated benefit rate update from GOV.UK (${today.toISOString().split('T')[0]}).`,
+    '',
+    `**Tax year:** ${taxYear}${bumpTaxYear ? ` (was ${currentFile.tax_year})` : ''}`,
+    '',
+    `### Changed (${changes.length})`,
+    ...(changes.length ? changes.map(c => `- ${c}`) : ['- none']),
+    '',
+    `### Expected values not found on GOV.UK (${missing.length})`,
+    ...(missing.length
+      ? ['These kept their old values. The page wording has probably changed and the parser needs updating:', ...missing.map(m => `- ${m}`)]
+      : ['- none']),
+    ...(taxYearStuck ? ['', `**Warning:** rates are labelled ${currentFile.tax_year} but the current tax year is ${currentTaxYear}.`] : []),
+    '',
+    'Values outside the automated set (NHS charges, devolved schemes, grants) are not checked by this job and need a manual review each April.',
+  ]
+
+  if (changedCount === 0 && !bumpTaxYear) {
     console.log('No rate changes detected. benefit-rates.json is up to date.')
+    writeSummary(summary)
+    if (needsAttention) process.exit(3)
     return
   }
 
   // Validate before writing
-  const validation = validateRates(updatedRates, currentRates as Record<string, unknown>, currentFile.tax_year)
+  const validation = validateRates(updatedRates, currentRates as Record<string, unknown>, taxYear)
 
   if (validation.warnings.length > 0) {
     console.log('Warnings:')
@@ -123,19 +174,27 @@ async function main() {
   if (!validation.valid) {
     console.error('Validation FAILED — rates not written:')
     for (const e of validation.errors) console.error(`  ✗ ${e}`)
+    writeSummary([...summary, '', '### Validation failed — rates not written', ...validation.errors.map(e => `- ${e}`)])
     process.exit(1)
   }
 
   // Write updated file
   const updatedFile: BenefitRatesFile = {
-    tax_year: currentFile.tax_year,
-    last_updated: new Date().toISOString().split('T')[0],
-    source: currentFile.source,
+    tax_year: taxYear,
+    last_updated: today.toISOString().split('T')[0],
+    source: bumpTaxYear ? sourceUrlFor(taxYear) : currentFile.source,
     rates: updatedRates,
   }
 
   writeFileSync(RATES_PATH, JSON.stringify(updatedFile, null, 2) + '\n', 'utf-8')
-  console.log(`✓ Updated benefit-rates.json (${changedCount} changes)`)
+  console.log(`✓ Updated benefit-rates.json (${changedCount} changes, tax year ${taxYear})`)
+
+  writeSummary([
+    ...summary,
+    ...(validation.warnings.length ? ['', '### Validation warnings', ...validation.warnings.map(w => `- ${w}`)] : []),
+  ])
+
+  if (needsAttention) process.exit(3)
 }
 
 main()
