@@ -59,217 +59,59 @@ describe('System Prompt — Scope boundary', () => {
   it('prohibits AI from listing benefit names in messages', () => {
     const prompt = promptFor('questions')
     expect(prompt).toMatch(/NEVER.*list.*benefits.*yourself/i)
-    expect(prompt).toMatch(/stage_transition.*complete/i)
   })
 })
 
-// ── Gate field alignment ────────────────────────────
+// ── The app asks the questions ──────────────────────
 
-describe('System Prompt — Gate field alignment', () => {
-  it('questions stage lists all 5 critical gate fields', () => {
-    const prompt = promptFor('questions')
-    expect(prompt).toContain('employment_status')
-    expect(prompt).toContain('income_band')
-    expect(prompt).toContain('housing_tenure')
-    expect(prompt).toContain('postcode')
-    expect(prompt).toMatch(/age.*must not be null/i)
+describe('System Prompt — The app asks the questions', () => {
+  it('forbids the model from asking anything', () => {
+    for (const stage of ['intake', 'questions', 'complete'] as const) {
+      expect(promptFor(stage)).toMatch(/do not ask/i)
+    }
   })
 
-  it('questions stage explicitly says do NOT complete if any gate field is missing', () => {
+  it('no longer tells the model to drive stages or pick questions', () => {
     const prompt = promptFor('questions')
-    // Must contain a clear prohibition on completing without all 4 fields
-    expect(prompt).toMatch(/(?:do NOT|MUST).*(?:complete|stage_transition)/i)
+    expect(prompt).not.toContain('stage_transition')
+    expect(prompt).not.toContain('quick_replies')
+    expect(prompt).not.toMatch(/QUESTION STRATEGY|COMPLETION GATE/)
   })
 
-  it('questions stage mentions postcode as a required field, not just recommended', () => {
-    const prompt = promptFor('questions')
-    // Postcode must appear in the COMPLETION GATE section, not just the RECOMMENDED section
-    const gateSection = prompt.match(/COMPLETION GATE.*?(?=STRONGLY RECOMMENDED)/s)?.[0] ?? ''
-    expect(gateSection).toContain('postcode')
+  it('tells the model what the app had just asked', () => {
+    const prompt = buildSystemPrompt('questions', createEmptyPerson(), [], 'How old is your parent?')
+    expect(prompt).toContain('The app had just asked: "How old is your parent?"')
   })
 
-  it('postcode is listed as the LAST field to ask for', () => {
-    const prompt = promptFor('questions')
-    expect(prompt).toMatch(/postcode.*last/i)
-  })
-
-  it('requires employment and housing BEFORE postcode in question order', () => {
-    const prompt = promptFor('questions')
-    expect(prompt).toMatch(/employment.*BEFORE.*postcode/is)
-    expect(prompt).toMatch(/housing.*BEFORE.*postcode/is)
+  it('after results, asks for short answers without naming benefits', () => {
+    const stageSection = promptFor('complete').match(/<stage_instructions>([\s\S]*?)<\/stage_instructions>/)?.[1] ?? ''
+    expect(stageSection).toMatch(/without naming benefits/i)
   })
 })
 
-// ── Premature completion guards ─────────────────────
+// ── Extraction ──────────────────────────────────────
 
-describe('System Prompt — Premature completion guards', () => {
-  it('questions stage warns against completing without postcode specifically', () => {
-    const prompt = promptFor('questions')
-    // The prompt should explicitly call out postcode as a common miss
-    expect(prompt).toMatch(/postcode/i)
-    // And it should be in a context that says "do not complete" or "must have"
-    expect(prompt).toMatch(/(?:do not|never|must not|cannot).*complete.*(?:without|missing|until)/is)
+describe('System Prompt — Extraction', () => {
+  it('describes the fields to extract', () => {
+    const prompt = promptFor('intake')
+    for (const field of ['employment_status', 'income_band', 'housing_tenure', 'postcode', 'children']) {
+      expect(prompt).toContain(field)
+    }
   })
 
-  it('questions stage includes explicit checklist before completing', () => {
-    const prompt = promptFor('questions')
-    // Should have a clear enumeration of fields to check before completing
-    expect(prompt).toContain('employment_status')
-    expect(prompt).toContain('income_band')
-    expect(prompt).toContain('housing_tenure')
-    expect(prompt).toContain('postcode')
+  it('tells the model never to guess', () => {
+    expect(promptFor('questions')).toMatch(/never guess/i)
   })
 
-  it('questions stage does NOT allow fabricating a postcode', () => {
-    const prompt = promptFor('questions')
-    // The AI should never default to a placeholder postcode
-    expect(prompt).toMatch(/do not.*(?:guess|fabricat|default|placeholder).*postcode/is)
-  })
-
-  it('questions stage accepts partial postcodes', () => {
-    const prompt = promptFor('questions')
-    expect(prompt).toMatch(/partial postcode/i)
-  })
-})
-
-// ── Current context injection ───────────────────────
-
-describe('System Prompt — Current context', () => {
-  it('shows collected fields in current_context', () => {
-    const prompt = promptFor('questions', {
-      employment_status: 'unemployed',
-      income_band: 'under_7400',
-    }, ['lost_job'])
-
+  it('shows what is already known and any situations', () => {
+    const prompt = promptFor('questions', { employment_status: 'unemployed', income_band: 'under_7400' }, ['bereavement'])
     expect(prompt).toContain('current_context')
-    expect(prompt).toContain('unemployed')
     expect(prompt).toContain('under_7400')
-    expect(prompt).toContain('lost_job')
-  })
-
-  it('shows null/missing fields so AI can see what to ask for', () => {
-    const prompt = promptFor('questions', {
-      employment_status: 'unemployed',
-      income_band: 'under_7400',
-      // housing_tenure and postcode missing
-    })
-
-    // The current context should show the full PersonData including null fields
-    // so the AI can see what's missing
-    expect(prompt).toContain('current_context')
-    expect(prompt).toContain('housing_tenure')
-    expect(prompt).toContain('postcode')
-  })
-
-  it('includes situation data when situations are classified', () => {
-    const prompt = promptFor('questions', {}, ['bereavement', 'ageing_parent'])
     expect(prompt).toContain('bereavement')
-    expect(prompt).toContain('ageing_parent')
   })
 
-  it('reminds AI not to re-ask about collected fields', () => {
-    const prompt = promptFor('questions', { postcode: 'E1 6AN' })
-    expect(prompt).toMatch(/do not re-?ask/i)
-  })
-})
-
-// ── Stage-specific instructions ─────────────────────
-
-describe('System Prompt — Stage instructions', () => {
-  it('intake stage instructs extraction of ALL available data', () => {
-    const prompt = promptFor('intake')
-    expect(prompt).toMatch(/extract.*everything/i)
-  })
-
-  it('questions stage instructs ONE question at a time', () => {
-    const prompt = promptFor('questions')
-    expect(prompt).toMatch(/one question/i)
-  })
-
-  it('complete stage instructions focus on results, not data collection', () => {
-    const prompt = promptFor('complete')
-    // The stage_instructions section for complete should mention results/entitlements
-    expect(prompt).toContain('found')
-    expect(prompt).toContain('entitlement')
-    // And should not mention gathering more data in the stage instructions
-    const stageSection = prompt.match(/<stage_instructions>([\s\S]*?)<\/stage_instructions>/)?.[1] ?? ''
-    expect(stageSection).not.toMatch(/ask.*postcode/i)
-    expect(stageSection).not.toMatch(/gather.*information/i)
-  })
-
-  it('questions stage has bereavement sensitivity instructions', () => {
-    const prompt = promptFor('questions')
-    expect(prompt).toMatch(/bereavement/i)
-    expect(prompt).toMatch(/empath/i)
-  })
-})
-
-// ── Scenario-specific regression tests ──────────────
-
-describe('System Prompt — Regression: MT07 Bereavement premature complete', () => {
-  /**
-   * MT07 failed because the AI completed after "we own our home" without
-   * having a postcode. The prompt must make it clear that even in emotional
-   * contexts, postcode is mandatory before completion.
-   */
-  it('prompt with missing postcode still shows postcode as required', () => {
-    const prompt = promptFor('questions', {
-      is_bereaved: true,
-      deceased_relationship: 'partner',
-      age: 68,
-      employment_status: 'retired',
-      income_band: 'under_12570',
-      housing_tenure: 'own_outright',
-      // NO postcode
-    }, ['bereavement'])
-
-    // The prompt should show postcode is still null/missing in current_context
-    expect(prompt).toContain('current_context')
-    // And the stage instructions should still say "do not complete without postcode"
-    expect(prompt).toMatch(/(?:do NOT|MUST).*(?:complete|stage_transition)/i)
-  })
-
-  it('sensitivity rules do NOT override gate requirements', () => {
-    const prompt = promptFor('questions')
-    // Sensitivity section should not suggest skipping required fields
-    // for emotional situations
-    expect(prompt).not.toMatch(/skip.*required.*bereavement/i)
-    expect(prompt).not.toMatch(/bereavement.*skip.*required/i)
-  })
-})
-
-describe('System Prompt — Regression: MT05 Carer premature complete', () => {
-  /**
-   * MT05 failed because the AI completed after "council house, £400"
-   * before getting the postcode. It even fabricated SW1A 1AA.
-   */
-  it('prompt with missing postcode after housing shows postcode still needed', () => {
-    const prompt = promptFor('questions', {
-      is_carer: true,
-      carer_hours_per_week: 40,
-      employment_status: 'unemployed',
-      income_band: 'under_7400',
-      housing_tenure: 'rent_social',
-      // NO postcode
-    }, ['ageing_parent'])
-
-    expect(prompt).toContain('current_context')
-    expect(prompt).toMatch(/(?:do NOT|MUST).*(?:complete|stage_transition)/i)
-  })
-})
-
-describe('System Prompt — Regression: MT03 child_benefit miss', () => {
-  /**
-   * MT03: "just had a baby" should trigger child_benefit, but AI set
-   * is_pregnant: false and expecting_first_child: false without populating
-   * the children array. The prompt should guide the AI to create a child
-   * entry for a baby that has already been born.
-   */
-  it('prompt mentions children array should include existing children', () => {
-    const prompt = promptFor('intake')
-    expect(prompt).toMatch(/children/i)
-    // Should instruct to populate children array, not just pregnancy fields
-    expect(prompt).toMatch(/ALL.*children/i)
+  it('asks for empathy in sensitive situations', () => {
+    expect(promptFor('questions')).toMatch(/bereavement[\s\S]*empathy/i)
   })
 })
 

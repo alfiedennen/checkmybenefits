@@ -82,11 +82,14 @@ export function readRentHelp(text: string): PersonData['rent_help'] | undefined 
 /** What the reply to a follow-up question tells us. */
 export function readFollowUpAnswer(id: FollowUpId, text: string, person: PersonData): Partial<PersonData> {
   switch (id) {
-    case 'existing_claims':
+    case 'existing_claims': {
+      const level = extractFromMessage(text).disability_benefit_received
       return {
+        ...(level ? { disability_benefit_received: level } : {}),
         claimed_benefits: mergeClaimedBenefits(person.claimed_benefits, extractClaimedBenefits(text, true)),
         claims_confirmed: true,
       }
+    }
     case 'rent_help': {
       const help = readRentHelp(text)
       return help ? { rent_help: help } : {}

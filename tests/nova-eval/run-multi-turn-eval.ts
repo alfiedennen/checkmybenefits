@@ -1,13 +1,14 @@
 import { createBedrockClient } from './bedrock-client.ts'
 import { ALL_MULTI_TURN_SCENARIOS, type MultiTurnScenario } from './multi-turn-scenarios.ts'
 import { parseAIResponse } from '../../src/services/ai.ts'
-import { extractFromMessage, mergeExtraction } from '../../src/services/message-extractor.ts'
 import { buildSystemPrompt } from '../../src/services/system-prompt.ts'
+import { createSession, runTurn, type TurnDeps } from '../../src/engine/turn.ts'
+import { lookupPostcode, countryToNation } from '../../src/services/postcodes.ts'
+import { simulatedReply } from './simulated-user.ts'
 import { buildBundle } from '../../src/engine/bundle-builder.ts'
 import { hasCriticalFields } from '../../src/engine/critical-fields.ts'
-import { createEmptyPerson } from '../../src/types/person.ts'
 import type { PersonData } from '../../src/types/person.ts'
-import type { SituationId, ConversationStage } from '../../src/types/conversation.ts'
+import type { SituationId } from '../../src/types/conversation.ts'
 import { writeFileSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
@@ -22,11 +23,9 @@ function delay(ms: number): Promise<void> {
 
 interface TurnResult {
   turnIndex: number
+  question?: string
   userMessage: string
   assistantResponse: string
-  extractedFields: Partial<PersonData>
-  stageTransition?: ConversationStage
-  prematureComplete: boolean
   inputTokens: number
   outputTokens: number
   latencyMs: number
@@ -170,69 +169,58 @@ async function main() {
   process.exit(passed === results.length ? 0 : 1)
 }
 
+/** More turns than this means the conversation is going round in circles. */
+const MAX_TURNS = 16
+
 async function runScenario(
   scenario: MultiTurnScenario,
   callBedrock: ReturnType<typeof createBedrockClient>,
 ): Promise<ScenarioResult> {
-  let personData: PersonData = createEmptyPerson()
-  let situations: SituationId[] = []
-  let stage: ConversationStage = 'intake'
+  let session = createSession()
   const messages: Array<{ role: 'user' | 'assistant'; content: string }> = []
   const turnResults: TurnResult[] = []
+  // Results shown before the facts that shape them were collected
   let prematureCompletes = 0
+  let usage = { inputTokens: 0, outputTokens: 0, latencyMs: 0 }
+
+  const deps: TurnDeps = {
+    callModel: async (_text, context) => {
+      const response = await callBedrock(buildSystemPrompt(context.stage, context.person, context.situations, context.question), messages)
+      usage = response
+      await delay(DELAY_BETWEEN_CALLS_MS)
+      return parseAIResponse(response.text)
+    },
+    postcodeDetails: async (postcode) => {
+      const found = await lookupPostcode(postcode)
+      return found ? { nation: countryToNation(found.country), postcode_partial: found.partial || undefined } : { nation: 'england' }
+    },
+    buildBundle,
+  }
 
   try {
-    for (let i = 0; i < scenario.turns.length; i++) {
-      const userMessage = scenario.turns[i]
+    let userMessage: string | undefined = scenario.turns[0]
+    for (let i = 0; userMessage !== undefined && i < MAX_TURNS; i++) {
+      const question = session.pending?.message
       messages.push({ role: 'user', content: userMessage })
-
-      // Build system prompt with current state (same as production)
-      const systemPrompt = buildSystemPrompt(stage, personData, situations)
-
-      const response = await callBedrock(systemPrompt, messages)
-      const parsed = parseAIResponse(response.text)
-
-      // Merge AI + code extraction (same as production pipeline)
-      const codeExtracted = extractFromMessage(userMessage)
-      const merged = mergeExtraction(parsed.personData, codeExtracted)
-      if (merged && Object.keys(merged).length > 0) {
-        personData = { ...personData, ...merged }
-      }
-
-      // Update situations
-      if (parsed.situations && parsed.situations.length > 0) {
-        situations = Array.from(new Set([...situations, ...parsed.situations]))
-      }
-
-      // Check for premature completion
-      let prematureComplete = false
-      if (parsed.stageTransition === 'complete' && i < scenario.earliestCompleteTurn) {
-        prematureComplete = true
-        prematureCompletes++
-      }
-
-      // Update stage
-      if (parsed.stageTransition) {
-        stage = parsed.stageTransition
-      }
-
+      usage = { inputTokens: 0, outputTokens: 0, latencyMs: 0 }
+      const turn = await runTurn(session, userMessage, deps)
+      session = turn.session
+      messages.push({ role: 'assistant', content: turn.reply.content })
       turnResults.push({
         turnIndex: i,
+        question,
         userMessage,
-        assistantResponse: parsed.text,
-        extractedFields: merged ?? {},
-        stageTransition: parsed.stageTransition,
-        prematureComplete,
-        inputTokens: response.inputTokens,
-        outputTokens: response.outputTokens,
-        latencyMs: response.latencyMs,
+        assistantResponse: turn.reply.content,
+        inputTokens: usage.inputTokens,
+        outputTokens: usage.outputTokens,
+        latencyMs: usage.latencyMs,
       })
-
-      // Add assistant message for next turn's context
-      messages.push({ role: 'assistant', content: parsed.text })
-
-      await delay(DELAY_BETWEEN_CALLS_MS)
+      if (session.complete && !hasCriticalFields(session.person)) prematureCompletes++
+      userMessage = session.pending ? simulatedReply(session.pending.id, scenario.expectedPersonData) : undefined
     }
+
+    const personData = session.person
+    const situations = session.situations
 
     // Final checks
     const gatePass = hasCriticalFields(personData)
@@ -301,8 +289,8 @@ async function runScenario(
       id: scenario.id,
       name: scenario.name,
       turns: turnResults,
-      finalPersonData: personData,
-      finalSituations: situations,
+      finalPersonData: session.person,
+      finalSituations: session.situations,
       gatePass: false,
       prematureCompletes,
       bundleBuilt: false,

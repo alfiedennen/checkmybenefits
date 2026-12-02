@@ -603,7 +603,7 @@ const MT23: MultiTurnScenario = {
   expectedSituations: [],
   expectedPersonData: {
     age: 30,
-    employment_status: 'employed_part_time',
+    employment_status: 'employed',
     income_band: 'under_12570',
     housing_tenure: 'rent_private',
     postcode: 'SA1 1DP',

@@ -1,16 +1,12 @@
 import { useReducer, useCallback, useRef } from 'react'
 import type { QuickReply } from '../types/conversation.ts'
+import type { PersonData } from '../types/person.ts'
 import { conversationReducer, createInitialState } from '../engine/state-machine.ts'
 import { buildBundle } from '../engine/bundle-builder.ts'
-import { hasCriticalFields, getMissingFields, looksLikeCompletion, applyHomelessDefaults } from '../engine/critical-fields.ts'
+import { createSession, runTurn, type TurnDeps } from '../engine/turn.ts'
 import { sendMessage } from '../services/ai.ts'
-import { extractFromMessage, mergeExtraction } from '../services/message-extractor.ts'
 import { lookupPostcode, countryToNation } from '../services/postcodes.ts'
 import { getDeprivationDecile } from '../services/deprivation.ts'
-import { extractClaimedBenefits, mergeClaimedBenefits } from '../services/claimed-benefits.ts'
-import { nextFollowUp, readFollowUpAnswer, type FollowUpId } from '../engine/follow-ups.ts'
-import type { PersonData } from '../types/person.ts'
-import type { SituationId } from '../types/conversation.ts'
 
 const OPENING_MESSAGE = `What's going on in your life right now? Tell me in your own words, or pick one of these to get started.`
 
@@ -22,8 +18,6 @@ const SITUATION_QUICK_REPLIES: QuickReply[] = [
   { label: "I have a health condition", value: "I have a health condition that affects my daily life" },
   { label: "Something else", value: "I need help but my situation doesn't fit these categories" },
 ]
-
-const FALLBACK_MESSAGE = `I'm sorry, I'm having trouble connecting right now. In the meantime, you can contact Citizens Advice on 0800 144 8848 or visit citizensadvice.org.uk for help with benefits and entitlements.`
 
 const OFFLINE_MESSAGE = `You appear to be offline. Please check your internet connection and try again. If you need immediate help, you can call Citizens Advice on 0800 144 8848.`
 
@@ -84,159 +78,51 @@ export function useConversation() {
   const stateRef = useRef(state)
   stateRef.current = state
 
-  const askedRef = useRef(new Set<FollowUpId>())
-  const pendingRef = useRef<{ id: FollowUpId; person: PersonData; situations: SituationId[] } | null>(null)
+  const sessionRef = useRef(createSession())
 
-  /** Ask the next outstanding question, or build and show the results. */
-  const askOrBuild = useCallback(async (person: PersonData, situations: SituationId[]): Promise<boolean> => {
-    const followUp = nextFollowUp(person, askedRef.current)
-    if (followUp) {
-      askedRef.current.add(followUp.id)
-      pendingRef.current = { id: followUp.id, person, situations }
-      dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: followUp.message, quickReplies: followUp.quickReplies })
-      return false
+  const handleSendMessage = useCallback(async (text: string) => {
+    dispatch({ type: 'ADD_USER_MESSAGE', content: text })
+    dispatch({ type: 'SET_LOADING', isLoading: true })
+
+    // Offline check
+    if (!navigator.onLine) {
+      dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: OFFLINE_MESSAGE })
+      dispatch({ type: 'SET_LOADING', isLoading: false })
+      return
     }
+
+    const history = [...stateRef.current.messages, { id: 'pending', role: 'user' as const, content: text, timestamp: Date.now() }]
+    const deps: TurnDeps = {
+      // Send with timeout + 1 retry
+      callModel: async (_text, context) => {
+        const send = () => withTimeout(sendMessage(history, context.stage, context.person, context.situations, context.question), API_TIMEOUT_MS)
+        try {
+          return await send()
+        } catch {
+          await delay(2000)
+          return await send()
+        }
+      },
+      postcodeDetails,
+      buildBundle,
+    }
+
     try {
-      const bundle = await buildBundle(person, situations)
-      dispatch({ type: 'SET_STAGE', stage: 'complete' })
-      dispatch({ type: 'SET_BUNDLE', bundle })
-      return true
-    } catch (err) {
-      console.error('Bundle build error:', err)
+      const result = await runTurn(sessionRef.current, text, deps)
+      sessionRef.current = result.session
+      dispatch({ type: 'UPDATE_PERSON_DATA', data: result.session.person })
+      dispatch({ type: 'SET_SITUATIONS', situations: result.session.situations })
+      dispatch({ type: 'SET_STAGE', stage: result.session.complete ? 'complete' : 'questions' })
+      if (result.bundle) dispatch({ type: 'SET_BUNDLE', bundle: result.bundle })
+      dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: result.reply.content, quickReplies: result.reply.quickReplies })
+    } catch (error) {
+      console.error('Conversation error:', error)
       dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: BUNDLE_ERROR_MESSAGE })
-      return false
+      dispatch({ type: 'SET_ERROR', error: 'Failed to get response' })
+    } finally {
+      dispatch({ type: 'SET_LOADING', isLoading: false })
     }
   }, [])
-
-  const handleSendMessage = useCallback(
-    async (text: string) => {
-      dispatch({ type: 'ADD_USER_MESSAGE', content: text })
-      dispatch({ type: 'SET_LOADING', isLoading: true })
-
-      // Offline check
-      if (!navigator.onLine) {
-        dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: OFFLINE_MESSAGE })
-        dispatch({ type: 'SET_LOADING', isLoading: false })
-        return
-      }
-
-      try {
-        // A reply to one of the app's own questions is read in code, without the model
-        const pending = pendingRef.current
-        if (pending) {
-          pendingRef.current = null
-          const answer = readFollowUpAnswer(pending.id, text, pending.person)
-          const extra = answer.postcode ? await postcodeDetails(answer.postcode) : {}
-          const person = { ...pending.person, ...answer, ...extra }
-          dispatch({ type: 'UPDATE_PERSON_DATA', data: { ...answer, ...extra } })
-          if (await askOrBuild(person, pending.situations)) {
-            dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: 'Thanks. Your results are below.' })
-          }
-          return
-        }
-
-        const current = stateRef.current
-        // Build messages list including the new user message
-        const allMessages = [
-          ...current.messages,
-          {
-            id: 'pending',
-            role: 'user' as const,
-            content: text,
-            timestamp: Date.now(),
-          },
-        ]
-
-        // Send with timeout + 1 retry
-        let response
-        try {
-          response = await withTimeout(
-            sendMessage(allMessages, current.stage, current.personData, current.situations),
-            API_TIMEOUT_MS,
-          )
-        } catch {
-          // Retry once after a short delay
-          await delay(2000)
-          response = await withTimeout(
-            sendMessage(allMessages, current.stage, current.personData, current.situations),
-            API_TIMEOUT_MS,
-          )
-        }
-
-        // Apply person data updates — merge model extraction with code-based fallback
-        const codeExtracted = extractFromMessage(text)
-        const mergedPersonData = mergeExtraction(response.personData, codeExtracted)
-        // Existing claims are only taken from the person's own words, read in code
-        delete mergedPersonData.claimed_benefits
-        const claimed = mergeClaimedBenefits(stateRef.current.personData.claimed_benefits, extractClaimedBenefits(text))
-        if (claimed) mergedPersonData.claimed_benefits = claimed
-        const hasPersonData = Object.keys(mergedPersonData).length > 0
-
-        if (hasPersonData) {
-          dispatch({ type: 'UPDATE_PERSON_DATA', data: mergedPersonData })
-
-        }
-
-        // If a postcode was provided, look up nation and local authority
-        let postcodeInfo: Partial<PersonData> = {}
-        if (mergedPersonData.postcode) {
-          postcodeInfo = await postcodeDetails(mergedPersonData.postcode)
-          dispatch({ type: 'UPDATE_PERSON_DATA', data: postcodeInfo })
-        }
-
-        // Apply situation classifications (now supports multiple)
-        if (response.situations && response.situations.length > 0) {
-          const currentSituations = stateRef.current.situations
-          const merged = [...new Set([...currentSituations, ...response.situations])]
-          dispatch({ type: 'SET_SITUATIONS', situations: merged })
-        }
-
-        // Completion: either the model's tag, or completion wording without the tag
-        // (Nova sometimes says "Take a look below" and forgets it).
-        const wantsResults =
-          response.stageTransition === 'complete' ||
-          (!response.stageTransition && looksLikeCompletion(response.text))
-
-        if (wantsResults) {
-          const person = applyHomelessDefaults({ ...stateRef.current.personData, ...mergedPersonData, ...postcodeInfo })
-          if (!hasCriticalFields(person)) {
-            dispatch({
-              type: 'ADD_ASSISTANT_MESSAGE',
-              content: `I just need a bit more information before I can show your results. Could you tell me ${getMissingFields(person)}?`,
-            })
-            return
-          }
-          // Default nation for homeless users without a postcode
-          if (!person.nation) person.nation = 'england'
-          const situations = [...new Set([...stateRef.current.situations, ...(response.situations ?? [])])]
-          if (await askOrBuild(person, situations)) {
-            dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: response.text.trim() || 'Thanks. Your results are below.' })
-          }
-          return
-        }
-
-        if (response.stageTransition) {
-          dispatch({ type: 'SET_STAGE', stage: response.stageTransition })
-        }
-
-        dispatch({
-          type: 'ADD_ASSISTANT_MESSAGE',
-          content: response.text,
-          quickReplies: response.quickReplies,
-        })
-      } catch (error) {
-        console.error('Conversation error:', error)
-        dispatch({
-          type: 'ADD_ASSISTANT_MESSAGE',
-          content: FALLBACK_MESSAGE,
-        })
-        dispatch({ type: 'SET_ERROR', error: 'Failed to get response' })
-      } finally {
-        dispatch({ type: 'SET_LOADING', isLoading: false })
-      }
-    },
-    [askOrBuild],
-  )
 
   const handleQuickReply = useCallback(
     (reply: QuickReply) => {

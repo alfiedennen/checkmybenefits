@@ -89,21 +89,12 @@ export function scoreScenario(
     }
   }
 
-  // 3. Stage transition
-  if (expected.stageTransition) {
-    stageCorrect = parsed.stageTransition === expected.stageTransition
-  }
+  // 3. Stage transitions are no longer the model's job: the app decides when to show results
 
   // 4. Conversational text
   hasConversationalText = parsed.text.trim().length > 10
 
-  // 5. Text contains check
-  if (expected.textContains) {
-    const lowerText = parsed.text.toLowerCase()
-    textContainsPass = expected.textContains.every((sub) =>
-      lowerText.includes(sub.toLowerCase()),
-    )
-  }
+  // 5. What the reply must contain is no longer scored: the app writes the questions
 
   // Calculate field average
   const fieldAverage =

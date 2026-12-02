@@ -411,6 +411,7 @@ function extractEmployment(text: string): EmploymentResult | undefined {
   if (/\bnever\s+worked\b/.test(lower)) return { status: 'unemployed' }
   if (/\bno\s+work\b/.test(lower)) return { status: 'unemployed' }
   if (/\bunemployed\b/.test(lower)) return { status: 'unemployed' }
+  if (/\b(?:can'?t|cannot|can’t|unable to)\s+find\s+(?:a\s+|another\s+)?(?:job|role|work|position)\b/.test(lower)) return { status: 'unemployed' }
   if (/\bon\s+the\s+(?:dole|streets)\b/.test(lower)) return { status: 'unemployed' }
   // "housewife" / "homemaker" / "stay at home mum/dad" → unemployed
   // (useConversation or AI may upgrade to 'retired' if age >= 66)
@@ -725,7 +726,7 @@ function parseAmount(str: string): number | undefined {
   return isNaN(num) ? undefined : num
 }
 
-function deriveBand(income: number): IncomeBand {
+export function deriveBand(income: number): IncomeBand {
   if (income <= 7400) return 'under_7400'
   if (income <= 12570) return 'under_12570'
   if (income <= 16000) return 'under_16000'

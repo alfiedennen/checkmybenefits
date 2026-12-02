@@ -4,7 +4,7 @@ A conversational web app that helps UK citizens discover what benefits and suppo
 
 **Live:** [checkmybenefits.uk](https://checkmybenefits.uk)
 
-**Status:** V1.0 — 76 entitlements across England, Wales and Scotland. 48 eligibility rules. 585 deterministic tests + 105 single-turn + 23 multi-turn AI evals. Precise Council Tax Reduction calculations via MissingBenefit MCP server. Auto-updating benefit rates. Bedrock Guardrails for content safety.
+**Status:** V1.0 — 76 entitlements across England, Wales and Scotland. 48 eligibility rules. 592 deterministic tests + 105 single-turn + 23 multi-turn AI evals. Precise Council Tax Reduction calculations via MissingBenefit MCP server. Auto-updating benefit rates. Bedrock Guardrails for content safety.
 
 ## What It Does
 
@@ -170,7 +170,7 @@ npm run dev:full
 | `npm run dev:full` | Both dev server + API proxy |
 | `npm run build` | TypeScript compile + Vite production build |
 | `npm run preview` | Preview production build locally |
-| `npm test` | Run unit tests (Vitest, 585 tests) |
+| `npm test` | Run unit tests (Vitest, 592 tests) |
 | `npm run test:watch` | Watch mode tests |
 | `npm run eval` | Run 105 single-turn AI eval scenarios (requires Bedrock) |
 | `npm run eval:multi-turn` | Run 23 multi-turn AI eval scenarios (requires Bedrock) |
@@ -221,7 +221,9 @@ src/
 │   ├── cascade-resolver.ts     # Groups entitlements by gateway dependency
 │   ├── conflict-resolver.ts    # Resolves mutually exclusive entitlements
 │   ├── value-estimator.ts      # Calculates estimated annual values from benefit rates
-│   ├── critical-fields.ts      # Gate check: 5 required fields before bundle build
+│   ├── turn.ts                 # One conversation turn: understand, then ask or build results
+│   ├── questions.ts            # Which question to ask next, and how to read the reply
+│   ├── critical-fields.ts      # Required-field checks
 │   └── state-machine.ts        # Conversation state reducer
 │
 ├── services/
@@ -312,24 +314,16 @@ lambda/
 
 ### Conversation Flow
 
-The LLM handles situation classification and natural conversation. The system prompt instructs it to output structured XML tags alongside its conversational response:
+The app decides what to ask; the model only understands what people say.
 
-```xml
-<situation>ageing_parent, lost_job</situation>
-<person_data>{"relationship_status": "couple_married", "employment_status": "unemployed"}</person_data>
-<stage_transition>questions</stage_transition>
-<quick_replies>[{"label": "Just me", "value": "Just me"}]</quick_replies>
-```
+1. The person describes their situation in their own words.
+2. The model classifies it, extracts data into XML tags and acknowledges it in a sentence or two. Code-based extraction (`message-extractor.ts`) runs alongside it, and data the person's words do not support is dropped.
+3. The question planner (`engine/questions.ts`) asks the next fact an eligibility rule needs, skipping anything already known. Each question has its own reader for replies; short answers do not call the model at all.
+4. An unanswered question is asked once more, then dropped.
+5. When nothing is left to ask, the results are built. If the model cannot be reached, the questions and results still work.
 
-The parser (`ai.ts`) extracts these tags via regex. A code-based fallback (`message-extractor.ts`) catches fields the LLM misses using deterministic pattern matching.
+`engine/turn.ts` runs one turn and is shared by the app, the tests and the multi-turn eval.
 
-### Conversation Stages
-
-| Stage | What happens |
-|-------|-------------|
-| `intake` | User describes situation. LLM classifies it and extracts initial data. |
-| `questions` | LLM asks targeted follow-ups for missing fields (4–6 questions max). |
-| `complete` | Enough data collected. Engine builds the entitlement bundle. |
 
 ### Entitlement Engine Pipeline
 
@@ -387,7 +381,7 @@ The project has four test layers providing comprehensive coverage of both the de
 
 | Layer | Count | What it tests | Runs |
 |-------|-------|---------------|------|
-| Deterministic tests (Vitest) | 585 | Engine, extraction, postcodes, CTR enrichment, prompt guardrails, entitlement matrix | Every push |
+| Deterministic tests (Vitest) | 592 | Engine, extraction, postcodes, CTR enrichment, prompt guardrails, entitlement matrix | Every push |
 | Single-turn AI evals | 105 | LLM extraction quality across 21 categories | Weekly + manual |
 | Multi-turn AI evals | 23 | Full AI conversation management (field collection, gate compliance) | Weekly + manual |
 | MB comparison eval | 23 | Our engine vs MissingBenefit MCP server agreement on entitlements | Weekly + manual |
@@ -405,17 +399,15 @@ The project has four test layers providing comprehensive coverage of both the de
 | Avg AI eval latency | 750ms |
 | Est. cost per conversation | ~$0.001 |
 
-### Completion Gate
+### Before Results Are Shown
 
-The system uses a dual-layer gate to prevent premature results:
+The question planner asks for age, household, work, income, housing and postcode (not needed if homeless), plus any follow-ups that apply, and asks what the person already receives.
 
-1. **AI-level gate** — System prompt requires 5 fields (age, employment_status, income_band, housing_tenure, postcode) before transitioning to complete
-2. **Code-level gate** — `critical-fields.ts` blocks the `complete` transition if any field is missing, regardless of what the AI says
 
 ### Running Tests
 
 ```bash
-npm test                  # 585 deterministic tests (Vitest)
+npm test                  # 592 deterministic tests (Vitest)
 npm run eval              # 105 single-turn AI eval scenarios (requires Bedrock)
 npm run eval:multi-turn   # 23 multi-turn AI eval scenarios (requires Bedrock)
 npm run eval:mb-comparison # MissingBenefit comparison eval (requires API key)
