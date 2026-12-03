@@ -10,6 +10,7 @@ import type { PersonData, ChildData, IncomeBand } from '../types/person.ts'
 import type { QuickReply, SituationId } from '../types/conversation.ts'
 import { extractFromMessage, deriveBand } from '../services/message-extractor.ts'
 import { affirms } from '../services/negation.ts'
+import { ownWords } from '../services/clauses.ts'
 import { pensionAgeStatus } from './state-pension-age.ts'
 import { nextFollowUp, readFollowUpAnswer, type FollowUpId } from './follow-ups.ts'
 
@@ -355,7 +356,8 @@ export function readAnswer(id: QuestionId, text: string, person: PersonData, sit
       return children.length > 0 ? { children, children_confirmed: true, has_children_without_ages: false } : {}
     }
     case 'employment': {
-      const status = readEmployment(text)
+      // "My husband works but I stopped": only their own words say what they do
+      const status = readEmployment(ownWords(text))
       return status ? { employment_status: status } : {}
     }
     case 'income':

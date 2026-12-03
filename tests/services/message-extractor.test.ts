@@ -94,7 +94,7 @@ describe('extractFromMessage', () => {
     })
 
     it('extracts "fifty grand"', () => {
-      const result = extractFromMessage('I was earning about fifty grand')
+      const result = extractFromMessage("I'm earning about fifty grand")
       expect(result.gross_annual_income).toBe(50000)
     })
 
@@ -578,7 +578,7 @@ describe('extractFromMessage', () => {
       expect(result.housing_tenure).toBe('own_outright')
       expect(result.postcode).toBe('B15 1TJ')
       expect(result.household_capital).toBe(8000)
-      expect(result.has_disability_or_health_condition).toBe(true) // dementia mention
+      expect(result.has_disability_or_health_condition).toBeUndefined() // the dementia is the husband's
       // Note: "help him with washing, dressing" doesn't match "need help with" pattern
       // The extractor looks for "I need help with" not "I help him with"
     })
