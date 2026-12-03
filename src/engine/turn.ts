@@ -9,7 +9,9 @@ import type { ConversationStage, QuickReply, SituationId } from '../types/conver
 import type { EntitlementBundle } from '../types/entitlements.ts'
 import type { AIResponse } from '../services/ai.ts'
 import { createEmptyPerson } from '../types/person.ts'
-import { extractFromMessage, mergeExtraction } from '../services/message-extractor.ts'
+import { extractFromMessage, mergeExtraction, CHILD_MINDING } from '../services/message-extractor.ts'
+import { onlyAboutOthers, ownWords } from '../services/clauses.ts'
+import { readMoney, isOneOf } from '../services/money.ts'
 import { extractClaimedBenefits, mergeClaimedBenefits } from '../services/claimed-benefits.ts'
 import { affirms } from '../services/negation.ts'
 import { applyHomelessDefaults, looksLikeCompletion } from './critical-fields.ts'
@@ -92,7 +94,52 @@ export function trustedModelData(data: Partial<PersonData> | undefined, text: st
   if (result.cared_for_person && (!result.cared_for_person.age || !CARED_FOR_WORDS.test(text))) delete result.cared_for_person
   if (result.age !== undefined && VAGUE_AGE.test(text) && !DECADE.test(text)) delete result.age
   if (result.children && !NUMBER_WORDS.test(text) && !/\b(?:baby|newborn)\b/i.test(text)) delete result.children
+  dropOthersFacts(result, text)
+  dropMisreadMoney(result, text, fromCode)
   return result
+}
+
+const WORK_WORDS = /\b(?:work\w*|job|employed|unemployed|redundan\w*|student|studying|retired|earn\w*)\b/i
+const PREGNANCY_WORDS = /\b(?:pregnan\w*|expecting)\b/i
+const CONDITION_WORDS = /\b(?:health|disab\w*|condition|ill|illness|depress\w*|anxiety|dementia|cancer|autis\w*|adhd|diabet\w*|epilep\w*|arthritis|stroke|sclerosis|pip|dla)\b/i
+const REDUNDANCY_WORDS = /\b(?:redundant|redundancy(?!\s+(?:money|pay\w*|package))|laid off|lost (?:his|her|their|my|me) job)\b/i
+/** They describe their own work in words we don't list: "I am a bus driver" */
+const OWN_ROLE = /\bi(?:'m| am| work as)\s+an?\s+\w+|\bi (?:do|drive|clean|teach|run)\b|\bmy (?:job|post|role)\b/i
+
+/** Someone else's job, pregnancy or health is not theirs */
+function dropOthersFacts(result: Partial<PersonData>, text: string): void {
+  if (onlyAboutOthers(text, WORK_WORDS) && !OWN_ROLE.test(ownWords(text))) delete result.employment_status
+  if (result.is_pregnant && onlyAboutOthers(text, PREGNANCY_WORDS, true)) {
+    delete result.is_pregnant
+    delete result.expecting_first_child
+  }
+  if (onlyAboutOthers(text, CONDITION_WORDS)) {
+    delete result.has_disability_or_health_condition
+    delete result.disability_benefit_received
+    delete result.has_medical_exemption
+  }
+  if (result.recently_redundant && (onlyAboutOthers(text, REDUNDANCY_WORDS) || (REDUNDANCY_WORDS.test(text) && !affirms(text, REDUNDANCY_WORDS)))) {
+    delete result.recently_redundant
+  }
+  const minding = new RegExp(CHILD_MINDING.source, 'i')
+  if (result.is_carer && minding.test(text) && !CARED_FOR_WORDS.test(text.replace(CHILD_MINDING, ' '))) delete result.is_carer
+}
+
+/** A debt, a past wage or a benefit is not pay; a wage is not rent */
+function dropMisreadMoney(result: Partial<PersonData>, text: string, fromCode: Partial<PersonData>): void {
+  const money = readMoney(text)
+  const misread = (value: number | undefined, code: number | undefined, not: number[]) =>
+    value !== undefined && (code === undefined || Math.abs(code - value) >= 1) && isOneOf(value, not)
+
+  // Where code has done the sum, its answer stands
+  if (money.income !== undefined || misread(result.gross_annual_income, fromCode.gross_annual_income, money.notIncome)) {
+    delete result.gross_annual_income
+    delete result.income_band
+  }
+  if (money.housing !== undefined || money.unknownShare || misread(result.monthly_housing_cost, fromCode.monthly_housing_cost, money.notHousing)) {
+    delete result.monthly_housing_cost
+  }
+  if (misread(result.household_capital, fromCode.household_capital, money.notSavings)) delete result.household_capital
 }
 
 /** The model may acknowledge what was said; it may not ask questions or name results. */
