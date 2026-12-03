@@ -132,9 +132,9 @@ describe('who the council tax lookup answers', () => {
   it('takes only what CloudFront passed on, once the secret is set', async () => {
     vi.stubEnv('EDGE_SECRET', 'shared-with-cloudfront')
     expect((await handler({ headers: { origin: 'https://checkmybenefits.uk' }, body })).statusCode).toBe(403)
-    expect((await handler({ headers: { 'x-edge-secret': 'guess' }, body })).statusCode).toBe(403)
+    expect((await handler({ headers: { 'x-origin-verify': 'guess' }, body })).statusCode).toBe(403)
     expect(fetch).not.toHaveBeenCalled()
-    expect((await handler({ headers: { 'x-edge-secret': 'shared-with-cloudfront', origin: 'https://checkmybenefits.uk' }, body })).statusCode).not.toBe(403)
+    expect((await handler({ headers: { 'x-origin-verify': 'shared-with-cloudfront', origin: 'https://checkmybenefits.uk' }, body })).statusCode).not.toBe(403)
   })
 
   it('refuses a request far larger than the app sends', async () => {

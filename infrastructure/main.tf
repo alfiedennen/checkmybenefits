@@ -632,7 +632,7 @@ resource "aws_cloudfront_distribution" "main" {
     # The functions answer only requests carrying this, so the gateway's own
     # address is no way round CloudFront: lambda/chat/limit.mjs
     custom_header {
-      name  = "X-Edge-Secret"
+      name  = "X-Origin-Verify"
       value = random_password.edge.result
     }
 

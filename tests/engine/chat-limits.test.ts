@@ -72,7 +72,7 @@ describe('who the chat service answers', () => {
     expect(allowedFrom(from({ origin: SITE_ORIGINS[0] }), { edgeSecret })).toBe(false)
     expect(allowedFrom(from({ [EDGE_HEADER]: 'guess' }), { edgeSecret })).toBe(false)
     expect(allowedFrom(from({ [EDGE_HEADER]: edgeSecret, origin: SITE_ORIGINS[0] }), { edgeSecret })).toBe(true)
-    expect(allowedFrom(from({ 'X-Edge-Secret': edgeSecret }), { edgeSecret })).toBe(true)
+    expect(allowedFrom(from({ 'X-Origin-Verify': edgeSecret }), { edgeSecret })).toBe(true)
     expect(allowedFrom(from({ [EDGE_HEADER]: edgeSecret, origin: 'https://example.com' }), { edgeSecret })).toBe(false)
   })
 })
