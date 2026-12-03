@@ -187,6 +187,18 @@ describe('a crisis in the conversation', () => {
     }
   })
 
+  it('does not take being short of money to mean out of work', () => {
+    const none = { employment_status: 'unemployed' as const }
+    for (const said of ['I have no food and no money until next week', "I can't pay my rent this month", 'We are really struggling']) {
+      expect(trustedModelData(none, said, {}).employment_status, said).toBeUndefined()
+    }
+    for (const said of ['I lost my job last month', "I'm out of work", 'I was made redundant', "I don't work", 'the factory closed in March']) {
+      expect(trustedModelData(none, said, {}).employment_status, said).toBe('unemployed')
+    }
+    // In reply to the question about work, the model's reading stands
+    expect(trustedModelData(none, 'nothing at the moment', {}, 'employment').employment_status).toBe('unemployed')
+  })
+
   it('answers every time for suicide and abuse, and once for the rest', async () => {
     const { d } = deps()
     let r = await runTurn(createSession(), "I want to die and we've got no food", d)

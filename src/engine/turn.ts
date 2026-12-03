@@ -135,6 +135,8 @@ export function trustedModelData(data: Partial<PersonData> | undefined, text: st
   if (fromCode.housing_tenure === 'living_with_family' || (fromCode.housing_tenure === 'rent_private' && result.housing_tenure === 'living_with_family')) delete result.housing_tenure
   // The model calls someone too ill to work unemployed
   if (fromCode.employment_status === 'sick_disabled' && result.employment_status === 'unemployed') delete result.employment_status
+  // Being short of money is not being out of work: it has to have been said, or the app asks
+  if (result.employment_status === 'unemployed' && fromCode.employment_status !== 'unemployed' && asked !== 'employment' && !saysOutOfWork(text)) delete result.employment_status
   if (result.children !== undefined) {
     const listed: unknown[] = Array.isArray(result.children) ? result.children : []
     result.children = listed.filter(hasAge) as ChildData[]
@@ -210,6 +212,12 @@ const CONDITION_WORDS = /\b(?:health|disab\w*|condition|ill|illness|depress\w*|a
 const REDUNDANCY_WORDS = /\b(?:redundant|redundancy(?!\s+(?:money|pay\w*|package))|laid off|lost (?:his|her|their|my|me) job)\b/i
 /** Ways of saying a job was taken away */
 const JOB_ENDED = /\b(?:redundan\w*|laid off|let (?:me )?go|lost (?:\w+\s){0,2}(?:job|role|post)|(?:job|role|post|position|contract)(?:'s|’s| has| was| is)?\s+(?:been )?(?:ended|gone|went|cut|finished)|(?:company|firm|business|factory|shop|employer)(?:\s+\w+){0,4}?\s+(?:closed|folded|shut|went under|gone under|went bust|gone bust)|(?:closed|shut)(?: down)? the (?:company|firm|business|factory|shop|office|site))\b/i
+/** Ways of saying they have no job */
+const OUT_OF_WORK = /\b(?:unemployed|jobless|out of (?:work|a job)|not (?:working|in work|employed)|no (?:job|work)|(?:don't|do not|can't|cannot|cant) (?:work|find (?:work|a job)|get (?:work|a job))|stopped work\w*|between jobs|look(?:ing)? for (?:work|a job)|job ?seek\w*|on the dole|sign(?:ing)? on|sacked|fired|dismissed|quit|resigned|left (?:my|the) job|gave up (?:work|my job))\b/i
+const saysOutOfWork = (text: string): boolean => {
+  const t = text.replace(/’/g, "'")
+  return OUT_OF_WORK.test(t) || JOB_ENDED.test(t)
+}
 /** They describe their own work in words we don't list: "I am a bus driver" */
 const OWN_ROLE = /\bi(?:'m| am| work as)\s+an?\s+\w+|\bi (?:do|drive|clean|teach|run)\b|\bmy (?:job|post|role)\b/i
 
