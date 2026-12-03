@@ -338,6 +338,7 @@ function readEmployment(text: string): PersonData['employment_status'] | undefin
 
 function readHousing(text: string): PersonData['housing_tenure'] | undefined {
   const t = text.toLowerCase()
+  if (extractFromMessage(text).housing_tenure === 'living_with_family') return 'living_with_family'
   if (/\bno fixed\b|\bhomeless\b|\bsofa\b|\brough\b/.test(t)) return 'homeless'
   if (/\bcouncil\b|\bhousing association\b|\bsocial\b/.test(t)) return 'rent_social'
   if (/\bmortgage\b/.test(t)) return 'mortgage'

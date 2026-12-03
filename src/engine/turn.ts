@@ -122,6 +122,8 @@ export function trustedModelData(data: Partial<PersonData> | undefined, text: st
   if (fromCode.employment_status === 'employed' && result.employment_status === 'unemployed') delete result.employment_status
   // "My dad owns the house and I pay him rent" is not owning it
   if (result.housing_tenure === 'own_outright' && /\brent\b/i.test(text) && !/\b(?:i|we)\s+own\b/i.test(text)) delete result.housing_tenure
+  // Paying a parent they live with is not a private tenancy, nor is an absent parent's house "living with family"
+  if (fromCode.housing_tenure === 'living_with_family' || (fromCode.housing_tenure === 'rent_private' && result.housing_tenure === 'living_with_family')) delete result.housing_tenure
   // The model calls someone too ill to work unemployed
   if (fromCode.employment_status === 'sick_disabled' && result.employment_status === 'unemployed') delete result.employment_status
   if (result.children !== undefined) {
