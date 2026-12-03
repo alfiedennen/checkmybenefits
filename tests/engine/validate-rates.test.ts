@@ -32,14 +32,16 @@ describe('validateRates', () => {
     expect(result.warnings.some(w => w.includes('changed by'))).toBe(true)
   })
 
-  it('fails on >50% change', () => {
-    const newRates = {
-      ...baseRates,
-      attendance_allowance: { lower_weekly: 200.0, higher_weekly: 110.4, source: 'gov.uk' },
-    }
-    const result = validateRates(newRates, baseRates, '2025-26')
+  it('leaves out a change of more than 15%, which is likelier a misread than a rise', () => {
+    const changed = (lower_weekly: number) => validateRates(
+      { ...baseRates, attendance_allowance: { lower_weekly, higher_weekly: 110.4, source: 'gov.uk' } }, baseRates, '2025-26')
+    // The largest recent rise, 10.1% in April 2023, is taken
+    expect(changed(73.9 * 1.101).valid).toBe(true)
+    const result = changed(73.9 * 1.16)
     expect(result.valid).toBe(false)
-    expect(result.errors.some(e => e.includes('exceeds 50%'))).toBe(true)
+    expect(result.rejected).toEqual(['attendance_allowance.lower_weekly'])
+    expect(result.errors.some(e => e.includes('more than 15%'))).toBe(true)
+    expect(changed(73.9 * 0.84).valid).toBe(false)
   })
 
   it('fails on zero value', () => {

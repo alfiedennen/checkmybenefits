@@ -3,6 +3,7 @@ import { createEmptyPerson } from '../../src/types/person.ts'
 import { CONSUMER_RIGHTS } from '../../src/engine/value-types.ts'
 import { describe, expect, it } from 'vitest'
 import sources from '../../scripts/rate-sources.json'
+import handChecks from '../../scripts/hand-checks.json'
 import { applyFigures, fetchPage, readFigure, readSources, textOf } from '../../scripts/sourced-rates.ts'
 import { findings, fingerprint, pagesOf, report } from '../../scripts/page-check-helpers.ts'
 import { EXPECTED_KEYS, nextTaxYear } from '../../scripts/rate-update-helpers.ts'
@@ -15,20 +16,8 @@ import type { CheckedEntry } from '../../scripts/page-check-helpers.ts'
 
 const entries = data.entitlements as unknown as CheckedEntry[]
 
-/** Figures no page states as such: worked out from a published one, or fixed by the scheme */
-const BY_HAND = new Set([
-  'tax_reliefs.married_couples_saving_min',
-  'tax_reliefs.married_couples_saving_max',
-  'contributory_benefits.esa_support_weekly',
-  'marriage_allowance.backdate_years',
-  'marriage_allowance.max_backdate_value',
-  // Pence in the pound, written as words on the page
-  'universal_credit.earnings_taper',
-  // Our own estimates, which no page publishes
-  'free_school_meals.estimated_annual_value',
-  'free_childcare_hourly_rate',
-  'nhs_sight_test_cost',
-])
+/** Figures no page states as such: worked out from a published one, fixed by the scheme, or our own estimates */
+const BY_HAND = new Set(handChecks.items.flatMap((i) => i.figures ?? []))
 
 describe('figures keep themselves current', () => {
   it('every figure is re-read by the updater or is listed as worked by hand', () => {
@@ -72,14 +61,16 @@ describe('figures keep themselves current', () => {
   it('moves the year label only for the annual rates', () => {
     const may = new Date(Date.UTC(2027, 4, 1))
     expect(nextTaxYear('2026-27', '2026-12-02', 0, may)).toMatchObject({ taxYear: '2026-27', stuck: true })
-    expect(nextTaxYear('2026-27', '2026-12-02', 3, may)).toMatchObject({ taxYear: '2027-28', bumped: true })
+    // A few benefits changing in May is not the uprating
+    expect(nextTaxYear('2026-27', '2026-12-02', 3, may)).toMatchObject({ taxYear: '2026-27', stuck: true })
+    expect(nextTaxYear('2026-27', '2026-12-02', 4, may)).toMatchObject({ taxYear: '2027-28', bumped: true })
     expect(nextTaxYear('2026-27', '2027-03-10', 0, may)).toMatchObject({ bumped: true })
   })
 
   it('reads a figure out of a page and applies a change', async () => {
     const page = async () => ({ text: textOf('<table><tr><td>25 or over</td><td>up to £1,234.50</td></tr></table>') })
     const found = await readSources({ 'a.b': { url: 'https://x', match: String.raw`25 or over up to £\s?([\d,.]+)` } }, page)
-    expect(found).toEqual({ found: { 'a.b': 1234.5 }, missing: [] })
+    expect(found).toEqual({ found: { 'a.b': 1234.5 }, missing: [], alsoFits: {} })
     expect(applyFigures({ a: { b: 1000 } }, found.found).changes).toEqual(['a.b: 1000 → 1234.5'])
     expect(readFigure('nothing here', String.raw`£(\d+)`)).toBeUndefined()
   })

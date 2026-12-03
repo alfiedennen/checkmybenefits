@@ -6,84 +6,110 @@
       {
         "turnIndex": 0,
         "userMessage": "I'm 35 and I've just lost my job",
-        "assistantResponse": "I'm really sorry to hear that you've lost your job. It can be a tough time. Let's see if there's any support you might be able to get.\n\nFirst, could you tell me roughly what your household income is? It doesn't need to be exact — just a ballpark figure will help.",
-        "extractedFields": {
-          "age": 35,
-          "employment_status": "unemployed"
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7121,
-        "outputTokens": 179,
-        "latencyMs": 885
+        "assistantResponse": "I'm sorry to hear about your job loss. It's a tough time.\n\nWho lives in your home? For example, just you, you and a partner, or you and children.",
+        "inputTokens": 4355,
+        "outputTokens": 62,
+        "latencyMs": 622
       },
       {
         "turnIndex": 1,
-        "userMessage": "not much honestly",
-        "assistantResponse": "Thank you for sharing that. If you're not earning much right now, it's important to know what support might be available. \n\nNext, could you tell me if you rent or own your home? This will help us understand more about your situation.",
-        "extractedFields": {},
-        "prematureComplete": false,
-        "inputTokens": 7618,
-        "outputTokens": 54,
-        "latencyMs": 586
+        "question": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "userMessage": "Just me",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "nothing, zero income",
-        "assistantResponse": "Thank you for letting me know. With no income at the moment, it's important to explore what support might be available to you.\n\nNow, could you tell me if you rent or own your home? This will help us understand more about your situation.",
-        "extractedFields": {
-          "gross_annual_income": 0,
-          "income_band": "under_7400"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7680,
-        "outputTokens": 53,
-        "latencyMs": 502
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "Nothing",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
-        "userMessage": "renting privately, £800 a month",
-        "assistantResponse": "Thank you for sharing that information. Knowing your housing situation helps us understand more about your needs.\n\nSince you're renting privately and pay £800 a month, could you please tell me your full postcode? This will help me check what local support is available to you.",
-        "extractedFields": {
-          "monthly_housing_cost": 800,
-          "housing_tenure": "rent_private"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7771,
-        "outputTokens": 88,
-        "latencyMs": 785
+        "question": "What is your housing situation?",
+        "userMessage": "Rent privately",
+        "assistantResponse": "Do you have a health condition or disability that affects daily life?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 4,
+        "question": "Do you have a health condition or disability that affects daily life?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "E1 6AN",
-        "assistantResponse": "Thank you for providing your postcode. Based on what you've told me, I have found several things you may be entitled to. Take a look below — the ones marked \"START HERE\" are the most important to apply for first, because they can unlock other support.",
-        "extractedFields": {
-          "postcode": "E1 6AN",
-          "age": 35,
-          "employment_status": "unemployed",
-          "gross_annual_income": 0,
-          "income_band": "under_7400",
-          "monthly_housing_cost": 800,
-          "housing_tenure": "rent_private",
-          "nation": "england"
-        },
-        "stageTransition": "complete",
-        "prematureComplete": false,
-        "inputTokens": 7862,
-        "outputTokens": 155,
-        "latencyMs": 716
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
       "children": [],
       "age": 35,
       "employment_status": "unemployed",
+      "recently_redundant": true,
+      "relationship_status": "single",
+      "children_confirmed": true,
       "gross_annual_income": 0,
       "income_band": "under_7400",
-      "monthly_housing_cost": 800,
       "housing_tenure": "rent_private",
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
       "postcode": "E1 6AN",
-      "nation": "england"
+      "nation": "england",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
       "lost_job"
@@ -93,14 +119,26 @@
     "bundleBuilt": true,
     "bundleEntitlements": [
       "universal_credit",
+      "council_tax_single_person_discount",
+      "statutory_redundancy_pay",
+      "overpaid_tax_refund",
+      "ni_credits",
+      "water_social_tariff",
+      "new_style_jsa",
+      "flight_compensation_uk261",
       "nhs_travel_costs",
       "nhs_optical_vouchers",
       "warm_home_discount",
-      "eco_home_insulation",
+      "delay_repay",
+      "section_75_claim",
+      "free_courses_for_jobs",
+      "free_english_maths_esol",
+      "priority_services_energy",
+      "crisis_resilience_fund",
       "council_tax_support_working_age",
+      "social_tariff_broadband",
       "court_fee_remission",
       "free_nhs_dental",
-      "social_tariff_broadband",
       "cold_weather_payment",
       "free_nhs_prescriptions",
       "free_nhs_sight_tests"
@@ -128,68 +166,91 @@
       {
         "turnIndex": 0,
         "userMessage": "I'm 78 and retired",
-        "assistantResponse": "I'm sorry to hear that you're facing this situation. It's important to know what support might be available to you. Let's start by gathering some basic information to help us find out what you might be entitled to.\n\nFirst, could you tell me roughly what your household income is? It doesn't need to be exact—just a ballpark figure will help.",
-        "extractedFields": {
-          "age": 78,
-          "employment_status": "retired"
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7115,
-        "outputTokens": 191,
-        "latencyMs": 770
+        "assistantResponse": "It's good you reached out. Let's see what support you may be entitled to.\n\nWho lives in your home? For example, just you, you and a partner, or you and children.",
+        "inputTokens": 4349,
+        "outputTokens": 56,
+        "latencyMs": 540
       },
       {
         "turnIndex": 1,
-        "userMessage": "about £9000 a year from pensions",
-        "assistantResponse": "Thank you for sharing that. Knowing your income helps us understand what support might be available. \n\nNext, could you tell me if you own your home or rent? This will help us check what local support is available to you.",
-        "extractedFields": {
-          "gross_annual_income": 9000,
-          "income_band": "under_12570"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7630,
-        "outputTokens": 47,
-        "latencyMs": 519
+        "question": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "userMessage": "Just me",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "B15 1TJ",
-        "assistantResponse": "Thank you for providing your postcode. This helps us check what local support is available to you.\n\nLastly, could you tell me if you live alone or if someone else shares your home? This information will help us determine what benefits you might be eligible for.",
-        "extractedFields": {
-          "postcode": "B15 1TJ",
-          "housing_tenure": "own_outright",
-          "gross_annual_income": 9000,
-          "income_band": "under_12570",
-          "age": 78
-        },
-        "prematureComplete": false,
-        "inputTokens": 7717,
-        "outputTokens": 120,
-        "latencyMs": 611
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "about £9,000 a year",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
-        "userMessage": "we own our house outright",
-        "assistantResponse": "Thank you for letting me know that you own your home outright. This is important information for checking what support might be available.\n\nSince we now have all the necessary details, I'll let the app check what benefits you might be entitled to. Please give me a moment.",
-        "extractedFields": {
-          "housing_tenure": "own_outright"
-        },
-        "stageTransition": "complete",
-        "prematureComplete": false,
-        "inputTokens": 7806,
-        "outputTokens": 67,
-        "latencyMs": 714
+        "question": "What is your housing situation?",
+        "userMessage": "Own outright",
+        "assistantResponse": "Do you have a health condition or disability that affects daily life?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 4,
+        "question": "Do you have a health condition or disability that affects daily life?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
+        "userMessage": "B15 1TJ",
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: what are you already getting, such as State Pension, Pension Credit, Attendance Allowance or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Before I show your results: what are you already getting, such as State Pension, Pension Credit, Attendance Allowance or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
       "children": [],
       "age": 78,
       "employment_status": "retired",
+      "relationship_status": "single",
+      "children_confirmed": true,
       "gross_annual_income": 9000,
       "income_band": "under_12570",
+      "housing_tenure": "own_outright",
+      "has_disability_or_health_condition": false,
       "postcode": "B15 1TJ",
-      "housing_tenure": "own_outright"
+      "nation": "england",
+      "postcode_partial": true,
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
       "retirement_low_income"
@@ -200,14 +261,22 @@
     "bundleEntitlements": [
       "pension_credit",
       "nhs_low_income_scheme",
+      "council_tax_single_person_discount",
       "concessionary_bus_travel",
       "winter_fuel_payment",
-      "eco_home_insulation",
+      "state_pension",
+      "tv_licence_concession",
+      "home_responsibilities_protection",
+      "water_social_tariff",
+      "flight_compensation_uk261",
+      "delay_repay",
+      "section_75_claim",
+      "priority_services_energy",
       "council_tax_reduction_full",
+      "social_tariff_broadband",
       "court_fee_remission",
       "nhs_travel_costs",
       "free_nhs_dental",
-      "social_tariff_broadband",
       "warm_home_discount",
       "cold_weather_payment",
       "free_nhs_prescriptions",
@@ -237,29 +306,55 @@
       {
         "turnIndex": 0,
         "userMessage": "I'm 30 and my wife and I just had a baby, I work part time earning about £14,000, we live in a council flat in LS1 1BA",
-        "assistantResponse": "I'm really happy to hear about your new baby! It's a big step, and I'm here to help you find out what support might be available for you and your family.\n\nLet's start by gathering some more details. First, how many children do you have, and what are their ages?",
-        "extractedFields": {
-          "postcode": "LS1 1BA",
-          "age": 30,
-          "gross_annual_income": 14000,
-          "income_band": "under_16000",
-          "relationship_status": "couple_married",
-          "housing_tenure": "rent_social",
-          "employment_status": "employed",
-          "children": [
-            {
-              "age": 0,
-              "has_additional_needs": false,
-              "disability_benefit": "none",
-              "in_education": false
-            }
-          ]
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7149,
-        "outputTokens": 152,
-        "latencyMs": 705
+        "assistantResponse": "That's wonderful news about your new baby. You're both working hard.\n\nDo you or your children have a health condition or disability?",
+        "inputTokens": 4383,
+        "outputTokens": 117,
+        "latencyMs": 643
+      },
+      {
+        "turnIndex": 1,
+        "question": "Do you or your children have a health condition or disability?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 2,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 3,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 4,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
@@ -277,7 +372,15 @@
       "income_band": "under_16000",
       "relationship_status": "couple_married",
       "housing_tenure": "rent_social",
-      "employment_status": "employed"
+      "employment_status": "employed",
+      "children_confirmed": true,
+      "has_children_without_ages": false,
+      "nation": "england",
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
       "new_baby"
@@ -288,19 +391,21 @@
     "bundleEntitlements": [
       "universal_credit",
       "nhs_low_income_scheme",
+      "child_benefit",
+      "marriage_allowance",
+      "water_social_tariff",
       "free_childcare_30hrs",
       "tax_free_childcare",
-      "marriage_allowance",
-      "child_benefit",
+      "help_to_save",
+      "flight_compensation_uk261",
       "warm_home_discount",
-      "eco_home_insulation",
+      "delay_repay",
+      "section_75_claim",
+      "best_start_family_hubs",
+      "priority_services_energy",
       "council_tax_support_working_age",
-      "court_fee_remission",
-      "free_nhs_dental",
       "social_tariff_broadband",
-      "healthy_start",
-      "free_nhs_prescriptions",
-      "free_nhs_sight_tests",
+      "court_fee_remission",
       "nhs_travel_costs",
       "nhs_optical_vouchers"
     ],
@@ -326,63 +431,110 @@
       {
         "turnIndex": 0,
         "userMessage": "I'm 28 and I've lost my job",
-        "assistantResponse": "I'm really sorry to hear that you've lost your job. It can be a tough time. Let's see what support might be available to you.\n\nFirst, could you tell me if you have anyone else in your household who is working? This helps me understand your situation better.",
-        "extractedFields": {
-          "age": 28,
-          "employment_status": "unemployed"
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7120,
-        "outputTokens": 135,
-        "latencyMs": 657
+        "assistantResponse": "That must be really tough for you right now.\n\nWho lives in your home? For example, just you, you and a partner, or you and children.",
+        "inputTokens": 4354,
+        "outputTokens": 54,
+        "latencyMs": 449
       },
       {
         "turnIndex": 1,
-        "userMessage": "nothing, no income",
-        "assistantResponse": "Thank you for sharing that. It sounds like a challenging time. To help you find the right support, could you tell me roughly what your household income is? It doesn't need to be exact—just a ballpark figure will do.",
-        "extractedFields": {
-          "gross_annual_income": 0,
-          "income_band": "under_7400"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7610,
-        "outputTokens": 49,
-        "latencyMs": 588
+        "question": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "userMessage": "Just me",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "E1 6AN",
-        "assistantResponse": "Thank you for providing your postcode. It helps me check what local support is available. \n\nTo continue, could you tell me about your housing situation? Do you rent or own your home? This information is important for understanding what benefits you might be eligible for.",
-        "extractedFields": {
-          "postcode": "E1 6AN"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7693,
-        "outputTokens": 53,
-        "latencyMs": 629
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "Nothing",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
-        "userMessage": "renting privately",
-        "assistantResponse": "Thank you for letting me know. Renting privately is important to know.\n\nLastly, could you share the monthly cost of your rent? This helps me understand your financial situation better.",
-        "extractedFields": {
-          "housing_tenure": "rent_private"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7764,
-        "outputTokens": 37,
-        "latencyMs": 409
+        "question": "What is your housing situation?",
+        "userMessage": "Rent privately",
+        "assistantResponse": "Do you have a health condition or disability that affects daily life?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 4,
+        "question": "Do you have a health condition or disability that affects daily life?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
+        "userMessage": "E1 6AN",
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
       "children": [],
       "age": 28,
       "employment_status": "unemployed",
+      "recently_redundant": true,
+      "relationship_status": "single",
+      "children_confirmed": true,
       "gross_annual_income": 0,
       "income_band": "under_7400",
+      "housing_tenure": "rent_private",
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
       "postcode": "E1 6AN",
-      "housing_tenure": "rent_private"
+      "nation": "england",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
       "lost_job"
@@ -392,14 +544,26 @@
     "bundleBuilt": true,
     "bundleEntitlements": [
       "universal_credit",
+      "council_tax_single_person_discount",
+      "statutory_redundancy_pay",
+      "overpaid_tax_refund",
+      "ni_credits",
+      "water_social_tariff",
+      "new_style_jsa",
+      "flight_compensation_uk261",
       "nhs_travel_costs",
       "nhs_optical_vouchers",
       "warm_home_discount",
-      "eco_home_insulation",
+      "delay_repay",
+      "section_75_claim",
+      "free_courses_for_jobs",
+      "free_english_maths_esol",
+      "priority_services_energy",
+      "crisis_resilience_fund",
       "council_tax_support_working_age",
+      "social_tariff_broadband",
       "court_fee_remission",
       "free_nhs_dental",
-      "social_tariff_broadband",
       "cold_weather_payment",
       "free_nhs_prescriptions",
       "free_nhs_sight_tests"
@@ -426,116 +590,153 @@
       {
         "turnIndex": 0,
         "userMessage": "My mum can't cope on her own anymore",
-        "assistantResponse": "I am sorry to hear that — it is understandable to be worried about your mum. I can help you find out what support might be available for both of you.\n\nLet me ask a few questions. First, who lives in your household?",
-        "extractedFields": {
-          "cared_for_person": {
-            "relationship": "parent",
-            "age": 0,
-            "disability_benefit": "none",
-            "needs_help_daily_living": true
-          }
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7117,
-        "outputTokens": 134,
-        "latencyMs": 580
+        "assistantResponse": "I'm sorry to hear that. Let's see what support might be available.\n\nHow old is your parent?",
+        "inputTokens": 4351,
+        "outputTokens": 62,
+        "latencyMs": 493
       },
       {
         "turnIndex": 1,
-        "userMessage": "She's 82, I go over every day. I'm 48.",
-        "assistantResponse": "Thank you for sharing that. It sounds like you are doing a lot to support your mum. Let's gather some more details to see what support might be available.\n\nFirst, how old are you? And what is your relationship status? Are you single, married, or something else?",
-        "extractedFields": {
-          "age": 48,
-          "is_carer": true
-        },
-        "prematureComplete": false,
-        "inputTokens": 7641,
-        "outputTokens": 59,
-        "latencyMs": 531
+        "question": "How old is your parent?",
+        "userMessage": "82",
+        "assistantResponse": "About how many hours a week do you spend looking after them?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "About 40 hours a week looking after her",
-        "assistantResponse": "Thank you for that information. You are doing an incredible amount. \n\nNow, let's talk about your employment. Are you currently working? If so, what is your job? If not, what is your employment status?",
-        "extractedFields": {
-          "is_carer": true,
-          "carer_hours_per_week": 40
-        },
-        "prematureComplete": false,
-        "inputTokens": 7731,
-        "outputTokens": 47,
-        "latencyMs": 513
+        "question": "About how many hours a week do you spend looking after them?",
+        "userMessage": "40 hours",
+        "assistantResponse": "How old are you?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
-        "userMessage": "I had to give up work, no income now",
-        "assistantResponse": "I'm sorry to hear that you had to give up work. It sounds like you're focusing all your time on caring for your mum. \n\nNext, could you tell me roughly what your household income is? It doesn't need to be exact — a ballpark figure will help me check what you might qualify for.",
-        "extractedFields": {
-          "gross_annual_income": 0,
-          "income_band": "under_7400",
-          "employment_status": "unemployed"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7807,
-        "outputTokens": 67,
-        "latencyMs": 519
+        "question": "How old are you?",
+        "userMessage": "48",
+        "assistantResponse": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 4,
-        "userMessage": "Council house, £400 a month",
-        "assistantResponse": "Thank you for sharing that. It's good to know about your housing situation.\n\nNow, could you please tell me your full postcode? This helps me check what is available in your local area.",
-        "extractedFields": {
-          "monthly_housing_cost": 400,
-          "housing_tenure": "rent_social"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7922,
-        "outputTokens": 41,
-        "latencyMs": 414
+        "question": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "userMessage": "Just me",
+        "assistantResponse": "What is your work situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 5,
+        "question": "What is your work situation?",
+        "userMessage": "Not working",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "Nothing",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "What is your housing situation?",
+        "userMessage": "Rent from council or housing association",
+        "assistantResponse": "Do you have a health condition or disability that affects daily life?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Do you have a health condition or disability that affects daily life?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 10,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "NE1 7RU",
-        "assistantResponse": "Thank you for providing all this information. Based on what you have told me, I have found several things you and your family may be entitled to. Take a look below — the ones marked \"START HERE\" are the most important to apply for first, because they can unlock other support.",
-        "extractedFields": {
-          "postcode": "NE1 7RU",
-          "relationship_status": "single",
-          "age": 48,
-          "employment_status": "unemployed",
-          "gross_annual_income": 0,
-          "income_band": "under_7400",
-          "housing_tenure": "rent_social",
-          "monthly_housing_cost": 400,
-          "nation": "england",
-          "carer_hours_per_week": 40
-        },
-        "stageTransition": "complete",
-        "prematureComplete": false,
-        "inputTokens": 7997,
-        "outputTokens": 179,
-        "latencyMs": 678
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 11,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 12,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 13,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
       "children": [],
       "cared_for_person": {
-        "relationship": "parent",
-        "age": 0,
         "disability_benefit": "none",
-        "needs_help_daily_living": true
+        "needs_help_daily_living": true,
+        "relationship": "parent",
+        "age": 82
       },
-      "age": 48,
-      "is_carer": true,
       "carer_hours_per_week": 40,
+      "is_carer": true,
+      "age": 48,
+      "relationship_status": "single",
+      "children_confirmed": true,
+      "employment_status": "unemployed",
       "gross_annual_income": 0,
       "income_band": "under_7400",
-      "employment_status": "unemployed",
-      "monthly_housing_cost": 400,
       "housing_tenure": "rent_social",
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
       "postcode": "NE1 7RU",
-      "relationship_status": "single",
-      "nation": "england"
+      "nation": "england",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
       "ageing_parent"
@@ -544,20 +745,44 @@
     "prematureCompletes": 0,
     "bundleBuilt": true,
     "bundleEntitlements": [
+      "pension_credit",
+      "attendance_allowance",
       "universal_credit",
-      "carers_allowance",
       "council_tax_single_person_discount",
-      "nhs_travel_costs",
+      "ni_credits",
+      "water_social_tariff",
+      "council_tax_live_in_carer",
+      "council_tax_in_care_home",
+      "flight_compensation_uk261",
       "nhs_optical_vouchers",
-      "warm_home_discount",
-      "eco_home_insulation",
-      "council_tax_support_working_age",
-      "court_fee_remission",
-      "free_nhs_dental",
+      "delay_repay",
+      "section_75_claim",
+      "nhs_health_check",
+      "free_hospital_parking",
+      "nhs_patient_transport",
+      "nhs_continence_products",
+      "personal_health_budget",
+      "care_needs_assessment",
+      "council_care_funding",
+      "carers_assessment",
+      "free_care_equipment",
+      "intermediate_care",
+      "nhs_continuing_healthcare",
+      "nhs_funded_nursing_care",
+      "deferred_payment_agreement",
+      "twelve_week_property_disregard",
+      "lpa_fee_reduction",
+      "disabled_facilities_grant",
       "social_tariff_broadband",
+      "court_fee_remission",
+      "nhs_travel_costs",
+      "free_nhs_dental",
+      "warm_home_discount",
       "cold_weather_payment",
       "free_nhs_prescriptions",
       "free_nhs_sight_tests",
+      "carers_allowance",
+      "council_tax_support_working_age",
       "carers_credit"
     ],
     "expectedEntitlements": [
@@ -583,86 +808,104 @@
       {
         "turnIndex": 0,
         "userMessage": "I'm 42 and I have MS and can't work",
-        "assistantResponse": "I'm really sorry to hear that you're dealing with this. Multiple Sclerosis (MS) can be very challenging, and it's great that you're seeking support. Let's see what benefits you might be able to get help with.\n\nFirst, let's gather some information to see what you might qualify for. \n\nCan you tell me roughly what your household income is? It doesn't need to be exact — just a ballpark figure will help.",
-        "extractedFields": {
-          "age": 42,
-          "employment_status": "unemployed",
-          "has_disability_or_health_condition": true
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7122,
-        "outputTokens": 207,
-        "latencyMs": 901
+        "assistantResponse": "I'm sorry to hear about your health. It sounds tough.\n\nWho lives in your home? For example, just you, you and a partner, or you and children.",
+        "inputTokens": 4356,
+        "outputTokens": 53,
+        "latencyMs": 562
       },
       {
         "turnIndex": 1,
-        "userMessage": "I'm on PIP enhanced rate mobility",
-        "assistantResponse": "Thank you for sharing that information. It sounds like you're already receiving some support through Personal Independence Payment (PIP). That's a big help.\n\nTo continue finding out what else you might be entitled to, could you tell me about your housing situation? Do you rent or own your home? And if you rent, what is your monthly rent or housing cost?\n\nThis will help us see what other support might be available for you.",
-        "extractedFields": {
-          "disability_benefit_received": "pip_mobility_enhanced"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7667,
-        "outputTokens": 89,
-        "latencyMs": 628
+        "question": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "userMessage": "Just me",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "no income at all",
-        "assistantResponse": "Thank you for letting me know. It's really important to know that you're currently unemployed. When you have no income, it opens up more possibilities for support.\n\nNext, could you please share your full postcode? This will help me check what local support is available to you.\n\nYour postcode is important for finding out what benefits you might be eligible for in your area.",
-        "extractedFields": {
-          "gross_annual_income": 0,
-          "income_band": "under_7400"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7780,
-        "outputTokens": 77,
-        "latencyMs": 576
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "Nothing",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
-        "userMessage": "I'm single, renting privately, £700 a month",
-        "assistantResponse": "Thank you for sharing all that information. It's really helpful and means we can look into what support might be available to you.\n\nHere's what we have so far:\n- You're single.\n- You rent your home.\n- Your monthly rent is £700.\n\nLastly, could you please tell me your full postcode? This will help me check what local support is available to you.\n\nYour postcode is important for finding out what benefits you might be eligible for in your area.",
-        "extractedFields": {
-          "monthly_housing_cost": 700,
-          "relationship_status": "single",
-          "housing_tenure": "rent_private"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7900,
-        "outputTokens": 102,
-        "latencyMs": 654
+        "question": "What is your housing situation?",
+        "userMessage": "Rent privately",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 4,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "M1 1AD",
-        "assistantResponse": "Thank you very much for sharing your postcode. Now we have all the information we need to see what support might be available to you.\n\n\n\nBased on what you've told me, I have found several things you and your family may be entitled to. Take a look below — the ones marked \"START HERE\" are the most important to apply for first, because they can unlock other support.",
-        "extractedFields": {
-          "postcode": "M1 1AD",
-          "relationship_status": "single",
-          "housing_tenure": "rent_private",
-          "monthly_housing_cost": 700
-        },
-        "stageTransition": "complete",
-        "prematureComplete": false,
-        "inputTokens": 8045,
-        "outputTokens": 141,
-        "latencyMs": 671
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "I'm on PIP mobility enhanced",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
       "children": [],
       "age": 42,
-      "employment_status": "unemployed",
+      "employment_status": "sick_disabled",
       "has_disability_or_health_condition": true,
-      "disability_benefit_received": "pip_mobility_enhanced",
+      "relationship_status": "single",
+      "children_confirmed": true,
       "gross_annual_income": 0,
       "income_band": "under_7400",
-      "monthly_housing_cost": 700,
-      "relationship_status": "single",
       "housing_tenure": "rent_private",
-      "postcode": "M1 1AD"
+      "household_capital": 0,
+      "postcode": "M1 1AD",
+      "nation": "england",
+      "topics": [],
+      "topics_confirmed": true,
+      "disability_benefit_received": "pip_mobility_enhanced",
+      "claimed_benefits": [
+        "pip"
+      ],
+      "claims_confirmed": true
     },
     "finalSituations": [
       "health_condition"
@@ -671,21 +914,39 @@
     "prematureCompletes": 0,
     "bundleBuilt": true,
     "bundleEntitlements": [
-      "pip",
       "universal_credit",
       "council_tax_single_person_discount",
+      "vehicle_excise_duty_exemption",
+      "ni_credits",
+      "water_social_tariff",
+      "new_style_esa",
+      "motability_scheme",
+      "blue_badge",
+      "flight_compensation_uk261",
+      "council_tax_disability_reduction",
       "nhs_travel_costs",
       "nhs_optical_vouchers",
       "warm_home_discount",
-      "motability_scheme",
-      "blue_badge",
-      "council_tax_disability_reduction",
-      "vehicle_excise_duty_exemption",
-      "eco_home_insulation",
+      "christmas_bonus",
+      "delay_repay",
+      "section_75_claim",
+      "vat_relief_disabled",
+      "free_hospital_parking",
+      "nhs_patient_transport",
+      "nhs_wheelchair",
+      "care_needs_assessment",
+      "free_care_equipment",
+      "disabled_bus_pass",
+      "disabled_persons_railcard",
+      "dart_charge_exemption",
+      "phone_accessibility_services",
+      "disabled_facilities_grant",
+      "priority_services_energy",
+      "priority_services_water",
       "council_tax_support_working_age",
+      "social_tariff_broadband",
       "court_fee_remission",
       "free_nhs_dental",
-      "social_tariff_broadband",
       "cold_weather_payment",
       "free_nhs_prescriptions",
       "free_nhs_sight_tests"
@@ -699,11 +960,11 @@
     "entitlementMisses": [],
     "bundleSizePass": true,
     "scores": {
-      "completeness": 1,
+      "completeness": 0.9,
       "gatePass": 1,
       "noPrematureComplete": 1,
       "bundleCorrectness": 1,
-      "overall": 1
+      "overall": 0.96
     },
     "pass": true
   },
@@ -714,91 +975,100 @@
       {
         "turnIndex": 0,
         "userMessage": "My husband died last month, I don't know what to do",
-        "assistantResponse": "I'm really sorry to hear about your loss. Losing a partner is incredibly tough, and it's completely normal to feel overwhelmed. I'm here to help you find out what support might be available for you during this difficult time.\n\nLet's start with some basic questions to understand your situation better. First, could you tell me about your current living situation? Do you live alone, or are you with family or friends?",
-        "extractedFields": {
-          "relationship_status": "couple_married",
-          "is_bereaved": true,
-          "deceased_relationship": "partner"
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7121,
-        "outputTokens": 168,
-        "latencyMs": 730
+        "assistantResponse": "I am so sorry for your loss. We can take this one step at a time.\n\nHow old are you?",
+        "inputTokens": 4355,
+        "outputTokens": 65,
+        "latencyMs": 490
       },
       {
         "turnIndex": 1,
-        "userMessage": "I'm 68, I was a housewife",
-        "assistantResponse": "Thank you for sharing that with me. It's important to know your age and your previous role as a housewife. Given this, let's focus on what support might be available to you now.\n\nNext, could you tell me about your current income? Roughly, what do you earn now? This helps me check what you might qualify for.",
-        "extractedFields": {
-          "age": 68,
-          "employment_status": "unemployed"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7656,
-        "outputTokens": 161,
-        "latencyMs": 730
+        "question": "How old are you?",
+        "userMessage": "68",
+        "assistantResponse": "What is your work situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "just his pension, about eight thousand a year",
-        "assistantResponse": "Thank you for letting me know. With your pension being around £8,000 a year, we can see what benefits you might be entitled to.\n\nNow, could you tell me about your housing situation? Do you rent or own your home? This helps me understand more about your living arrangements.",
-        "extractedFields": {
-          "gross_annual_income": 8000,
-          "income_band": "under_12570"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7758,
-        "outputTokens": 83,
-        "latencyMs": 682
+        "question": "What is your work situation?",
+        "userMessage": "Retired",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
-        "userMessage": "we own our home",
-        "assistantResponse": "Thank you for sharing that. Owning your home is a good thing to know. \n\nLastly, could you please provide your full postcode? This helps me check what local support is available to you. If you prefer, just the first part is fine if you're not comfortable sharing the full one.",
-        "extractedFields": {
-          "housing_tenure": "own_outright"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7857,
-        "outputTokens": 62,
-        "latencyMs": 544
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "about £9,000 a year",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 4,
+        "question": "What is your housing situation?",
+        "userMessage": "Own outright",
+        "assistantResponse": "Do you have a health condition or disability that affects daily life?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Do you have a health condition or disability that affects daily life?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "NE1 7RU",
-        "assistantResponse": "Thank you for sharing your postcode. Based on what you've told me, I have found several things you may be entitled to. Take a look below — the ones marked \"START HERE\" are the most important to apply for first, because they can unlock other support.",
-        "extractedFields": {
-          "postcode": "NE1 7RU",
-          "relationship_status": "couple_married",
-          "is_bereaved": true,
-          "deceased_relationship": "partner",
-          "age": 68,
-          "employment_status": "unemployed",
-          "gross_annual_income": 8000,
-          "income_band": "under_12570",
-          "housing_tenure": "own_outright",
-          "nation": "england"
-        },
-        "stageTransition": "complete",
-        "prematureComplete": false,
-        "inputTokens": 7941,
-        "outputTokens": 175,
-        "latencyMs": 826
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: what are you already getting, such as State Pension, Pension Credit, Attendance Allowance or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Before I show your results: what are you already getting, such as State Pension, Pension Credit, Attendance Allowance or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
       "children": [],
-      "relationship_status": "couple_married",
+      "relationship_status": "widowed",
       "is_bereaved": true,
       "deceased_relationship": "partner",
       "age": 68,
-      "employment_status": "unemployed",
-      "gross_annual_income": 8000,
+      "employment_status": "retired",
+      "gross_annual_income": 9000,
       "income_band": "under_12570",
       "housing_tenure": "own_outright",
+      "has_disability_or_health_condition": false,
       "postcode": "NE1 7RU",
-      "nation": "england"
+      "nation": "england",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
       "bereavement"
@@ -809,17 +1079,25 @@
     "bundleEntitlements": [
       "pension_credit",
       "nhs_low_income_scheme",
-      "bereavement_support_payment",
-      "marriage_allowance",
+      "council_tax_single_person_discount",
       "concessionary_bus_travel",
       "winter_fuel_payment",
-      "eco_home_insulation",
-      "funeral_expenses_payment",
+      "state_pension",
+      "home_responsibilities_protection",
+      "inherited_state_pension",
+      "water_social_tariff",
+      "flight_compensation_uk261",
+      "delay_repay",
+      "section_75_claim",
+      "nhs_health_check",
+      "public_health_funeral",
+      "priority_services_energy",
       "council_tax_reduction_full",
+      "social_tariff_broadband",
+      "funeral_expenses_payment",
       "court_fee_remission",
       "nhs_travel_costs",
       "free_nhs_dental",
-      "social_tariff_broadband",
       "warm_home_discount",
       "cold_weather_payment",
       "free_nhs_prescriptions",
@@ -834,11 +1112,11 @@
     "entitlementMisses": [],
     "bundleSizePass": true,
     "scores": {
-      "completeness": 0.9,
+      "completeness": 1,
       "gatePass": 1,
       "noPrematureComplete": 1,
       "bundleCorrectness": 1,
-      "overall": 0.96
+      "overall": 1
     },
     "pass": true
   },
@@ -849,86 +1127,124 @@
       {
         "turnIndex": 0,
         "userMessage": "I'm 22, a full time student and I'm pregnant with our first baby",
-        "assistantResponse": "I'm really glad you reached out. It's a big step to be a student and a parent. Let's see what support you might be able to get.\n\nFirst, can you tell me a bit more about your situation? How old are you and who is the father of the baby?",
-        "extractedFields": {
-          "age": 22,
-          "employment_status": "student",
-          "is_pregnant": true,
-          "expecting_first_child": true
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7127,
-        "outputTokens": 131,
-        "latencyMs": 699
+        "assistantResponse": "That's wonderful news. It's great you've reached out.\n\nWho lives in your home? For example, just you, you and a partner, or you and children.",
+        "inputTokens": 4361,
+        "outputTokens": 67,
+        "latencyMs": 486
       },
       {
         "turnIndex": 1,
-        "userMessage": "My partner works, earning about £18,000",
-        "assistantResponse": "Thank you for sharing that. It's good to know your partner is working. To help me check what you might be entitled to, could you tell me roughly what your household income is? It doesn't need to be exact, just a ballpark figure will do.",
-        "extractedFields": {
-          "gross_annual_income": 18000,
-          "income_band": "under_25000",
-          "relationship_status": "couple_cohabiting",
-          "partner_income": 18000
-        },
-        "prematureComplete": false,
-        "inputTokens": 7647,
-        "outputTokens": 76,
-        "latencyMs": 553
+        "question": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "userMessage": "Just me",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "We're renting privately, £600 a month",
-        "assistantResponse": "Thank you for that information. Knowing your housing situation helps a lot. Can you also tell me your full postcode? This will help me check what local support is available to you.",
-        "extractedFields": {
-          "monthly_housing_cost": 600,
-          "housing_tenure": "rent_private"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7775,
-        "outputTokens": 68,
-        "latencyMs": 524
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "about £20,000 a year",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
+        "question": "What is your housing situation?",
+        "userMessage": "Rent privately",
+        "assistantResponse": "Do you have a health condition or disability that affects daily life?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 4,
+        "question": "Do you have a health condition or disability that affects daily life?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "LE1 1WB",
-        "assistantResponse": "Thank you very much for all the details. Based on what you've told me, I have found several things you and your family may be entitled to. Take a look below — the ones marked \"START HERE\" are the most important to apply for first, because they can unlock other support.",
-        "extractedFields": {
-          "postcode": "LE1 1WB",
-          "age": 22,
-          "employment_status": "student",
-          "is_pregnant": true,
-          "expecting_first_child": true,
-          "gross_annual_income": 18000,
-          "income_band": "under_25000",
-          "relationship_status": "couple_cohabiting",
-          "partner_income": 18000,
-          "monthly_housing_cost": 600,
-          "housing_tenure": "rent_private",
-          "nation": "england"
-        },
-        "stageTransition": "complete",
-        "prematureComplete": false,
-        "inputTokens": 7846,
-        "outputTokens": 215,
-        "latencyMs": 708
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "Are you studying full time or part time? If full time, is it at university or higher, or at a college or school? It decides whether you can get Universal Credit.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "Are you studying full time or part time? If full time, is it at university or higher, or at a college or school? It decides whether you can get Universal Credit.",
+        "userMessage": "Skip",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 10,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
       "children": [],
       "age": 22,
       "employment_status": "student",
+      "study": "full_time",
       "is_pregnant": true,
       "expecting_first_child": true,
-      "gross_annual_income": 18000,
+      "details": {
+        "who_birth": "me"
+      },
+      "children_confirmed": true,
+      "relationship_status": "single",
+      "gross_annual_income": 20000,
       "income_band": "under_25000",
-      "relationship_status": "couple_cohabiting",
-      "partner_income": 18000,
-      "monthly_housing_cost": 600,
       "housing_tenure": "rent_private",
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
       "postcode": "LE1 1WB",
-      "nation": "england"
+      "nation": "england",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
       "new_baby"
@@ -937,18 +1253,34 @@
     "prematureCompletes": 0,
     "bundleBuilt": true,
     "bundleEntitlements": [
-      "universal_credit",
       "nhs_low_income_scheme",
+      "universal_credit",
+      "child_trust_fund",
+      "parents_learning_allowance",
+      "nhs_learning_support_fund",
+      "nhs_bursary_medical_dental",
+      "social_work_bursary",
+      "teacher_training_bursary",
+      "council_tax_student",
       "student_maintenance_loan",
       "childcare_grant_students",
       "maternity_allowance",
       "child_benefit",
+      "flight_compensation_uk261",
       "maternity_exemption_cert",
-      "eco_home_insulation",
-      "council_tax_support_working_age",
+      "delay_repay",
+      "section_75_claim",
+      "tuition_fee_loan",
+      "postgraduate_masters_loan",
+      "postgraduate_doctoral_loan",
+      "advanced_learner_loan",
+      "free_courses_for_jobs",
+      "free_english_maths_esol",
+      "student_travel_grant",
+      "dance_drama_awards",
+      "best_start_family_hubs",
+      "priority_services_energy",
       "free_nhs_dental",
-      "social_tariff_broadband",
-      "healthy_start",
       "free_nhs_prescriptions"
     ],
     "expectedEntitlements": [
@@ -974,57 +1306,64 @@
       {
         "turnIndex": 0,
         "userMessage": "I'm 75 and retired, living on my own",
-        "assistantResponse": "I'm really sorry to hear that you're facing this situation. It's important to know what support might be available to you. \n\nLet's start with some basic questions to help us understand your situation better. First, could you tell me roughly what your household income is? It doesn't need to be exact—just a ballpark figure will help.",
-        "extractedFields": {
-          "age": 75,
-          "relationship_status": "single",
-          "employment_status": "retired"
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7120,
-        "outputTokens": 188,
-        "latencyMs": 762
+        "assistantResponse": "It sounds like you're managing well on your own.\n\nRoughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 4354,
+        "outputTokens": 49,
+        "latencyMs": 428
       },
       {
         "turnIndex": 1,
-        "userMessage": "about £9,000 a year from my pension",
-        "assistantResponse": "Thank you for sharing that. Knowing your income helps a lot. \n\nNext, could you tell me if you own your home or do you rent? This will help us understand your housing situation.",
-        "extractedFields": {
-          "gross_annual_income": 9000,
-          "income_band": "under_12570",
-          "employment_status": "retired"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7643,
-        "outputTokens": 40,
-        "latencyMs": 465
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "about £9,000 a year",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "I own my house outright",
-        "assistantResponse": "Great to know you own your home. \n\nNow, could you please share your full postcode? This will help us check what local support is available to you.",
-        "extractedFields": {
-          "housing_tenure": "own_outright"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7721,
-        "outputTokens": 33,
-        "latencyMs": 487
+        "question": "What is your housing situation?",
+        "userMessage": "Own outright",
+        "assistantResponse": "Do you have a health condition or disability that affects daily life?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
+        "question": "Do you have a health condition or disability that affects daily life?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 4,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "CF10 1EP",
-        "assistantResponse": "Thank you for providing your postcode. Now, we're almost there. \n\nLastly, how old are you? If you mentioned \"75\" earlier, that's fine, but I need to make sure we have the exact age for accurate information.",
-        "extractedFields": {
-          "postcode": "CF10 1EP",
-          "age": 75,
-          "housing_tenure": "own_outright"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7777,
-        "outputTokens": 94,
-        "latencyMs": 660
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: what are you already getting, such as State Pension, Pension Credit, Attendance Allowance or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "Before I show your results: what are you already getting, such as State Pension, Pension Credit, Attendance Allowance or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
@@ -1032,10 +1371,16 @@
       "age": 75,
       "relationship_status": "single",
       "employment_status": "retired",
+      "children_confirmed": true,
       "gross_annual_income": 9000,
       "income_band": "under_12570",
       "housing_tenure": "own_outright",
-      "postcode": "CF10 1EP"
+      "has_disability_or_health_condition": false,
+      "postcode": "CF10 1EP",
+      "nation": "wales",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
       "retirement_low_income"
@@ -1046,17 +1391,27 @@
     "bundleEntitlements": [
       "pension_credit",
       "nhs_low_income_scheme",
+      "council_tax_reduction_wales",
       "council_tax_single_person_discount",
       "concessionary_bus_travel",
       "winter_fuel_payment",
-      "eco_home_insulation",
-      "council_tax_reduction_full",
+      "state_pension",
+      "tv_licence_concession",
+      "home_responsibilities_protection",
+      "water_social_tariff",
+      "discretionary_assistance_fund_wales",
+      "flight_compensation_uk261",
+      "welsh_government_fuel_support",
+      "delay_repay",
+      "section_75_claim",
+      "priority_services_energy",
+      "wales_nest",
+      "social_tariff_broadband",
       "court_fee_remission",
       "nhs_travel_costs",
-      "free_nhs_dental",
-      "social_tariff_broadband",
       "warm_home_discount",
       "cold_weather_payment",
+      "free_nhs_dental",
       "free_nhs_prescriptions",
       "free_nhs_sight_tests",
       "nhs_optical_vouchers"
@@ -1066,17 +1421,15 @@
       "free_nhs_prescriptions",
       "council_tax_reduction_wales"
     ],
-    "entitlementHits": 2,
-    "entitlementMisses": [
-      "council_tax_reduction_wales"
-    ],
+    "entitlementHits": 3,
+    "entitlementMisses": [],
     "bundleSizePass": true,
     "scores": {
-      "completeness": 0.8333333333333334,
+      "completeness": 1,
       "gatePass": 1,
       "noPrematureComplete": 1,
-      "bundleCorrectness": 0.6666666666666666,
-      "overall": 0.8666666666666667
+      "bundleCorrectness": 1,
+      "overall": 1
     },
     "pass": true
   },
@@ -1087,87 +1440,97 @@
       {
         "turnIndex": 0,
         "userMessage": "I'm 32, I've just had a baby boy, he's 2 months old. I'm not working at the moment.",
-        "assistantResponse": "Hello! Congratulations on your new baby. It's a big change, isn't it? I'm here to help you find out what support you might be entitled to.\n\nLet's start with a few questions to help me understand your situation better:\n\n1. How old is your partner, if they live with you?\n2. Do you rent or own your home?\n3. Roughly, what is your household income?\n\nThis will help me check what benefits you might be eligible for.",
-        "extractedFields": {
-          "age": 32,
-          "employment_status": "unemployed",
-          "children": [
-            {
-              "age": 0,
-              "has_additional_needs": false,
-              "disability_benefit": "none",
-              "in_education": false
-            }
-          ]
-        },
-        "prematureComplete": false,
-        "inputTokens": 7140,
-        "outputTokens": 101,
-        "latencyMs": 614
+        "assistantResponse": "That's wonderful news about your new baby. You're not working right now, which is a lot to manage.\n\nWho lives in your home? For example, just you, you and a partner, or you and children.",
+        "inputTokens": 4374,
+        "outputTokens": 116,
+        "latencyMs": 678
       },
       {
         "turnIndex": 1,
-        "userMessage": "My partner works part-time, about £10,000 a year",
-        "assistantResponse": "Thank you for sharing that information. It helps me understand your situation better.\n\nTo continue, could you please tell me:\n\n1. Do you rent or own your home?\n2. What is your full postcode? This helps me check what is available in your local area.\n\nThis will help me find out what support you might be entitled to.",
-        "extractedFields": {
-          "gross_annual_income": 10000,
-          "income_band": "under_12570",
-          "relationship_status": "couple_cohabiting"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7388,
-        "outputTokens": 69,
-        "latencyMs": 539
+        "question": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "userMessage": "Just me",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "We rent from the council, £450 a month",
-        "assistantResponse": "Thank you for providing that information. It helps me understand your situation better.\n\nTo continue, could you please tell me:\n\n1. What is your full postcode? This helps me check what is available in your local area.\n\nThis will help me find out what support you might be entitled to.",
-        "extractedFields": {
-          "monthly_housing_cost": 450,
-          "housing_tenure": "rent_social"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7516,
-        "outputTokens": 59,
-        "latencyMs": 557
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "about £9,000 a year",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
+        "question": "What is your housing situation?",
+        "userMessage": "Rent from council or housing association",
+        "assistantResponse": "Do you or your children have a health condition or disability?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 4,
+        "question": "Do you or your children have a health condition or disability?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "EH1 1YZ",
-        "assistantResponse": "Thank you for sharing your postcode. Based on what you've told me, I have found several things you and your family may be entitled to. Take a look below — the ones marked \"START HERE\" are the most important to apply for first, because they can unlock other support.",
-        "extractedFields": {
-          "postcode": "EH1 1YZ",
-          "age": 32,
-          "employment_status": "unemployed",
-          "gross_annual_income": 10000,
-          "income_band": "under_12570",
-          "relationship_status": "couple_cohabiting",
-          "monthly_housing_cost": 450,
-          "housing_tenure": "rent_social",
-          "is_pregnant": false,
-          "expecting_first_child": false,
-          "children": [
-            {
-              "age": 2,
-              "has_additional_needs": false,
-              "disability_benefit": "none",
-              "in_education": false
-            }
-          ],
-          "nation": "scotland"
-        },
-        "stageTransition": "complete",
-        "prematureComplete": false,
-        "inputTokens": 7609,
-        "outputTokens": 236,
-        "latencyMs": 813
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
       "children": [
         {
-          "age": 2,
+          "age": 0,
           "has_additional_needs": false,
           "disability_benefit": "none",
           "in_education": false
@@ -1175,18 +1538,24 @@
       ],
       "age": 32,
       "employment_status": "unemployed",
-      "gross_annual_income": 10000,
-      "income_band": "under_12570",
-      "relationship_status": "couple_cohabiting",
-      "monthly_housing_cost": 450,
-      "housing_tenure": "rent_social",
-      "postcode": "EH1 1YZ",
-      "is_pregnant": false,
       "expecting_first_child": false,
-      "nation": "scotland"
+      "children_confirmed": true,
+      "has_children_without_ages": false,
+      "relationship_status": "single",
+      "gross_annual_income": 9000,
+      "income_band": "under_12570",
+      "housing_tenure": "rent_social",
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
+      "postcode": "EH1 1YZ",
+      "nation": "scotland",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
-      "new_baby"
+      "new_baby",
+      "lost_job"
     ],
     "gatePass": true,
     "prematureCompletes": 0,
@@ -1194,20 +1563,25 @@
     "bundleEntitlements": [
       "universal_credit",
       "nhs_low_income_scheme",
-      "scottish_child_payment",
       "council_tax_reduction_scotland",
-      "scottish_welfare_fund",
+      "scottish_child_payment",
       "child_benefit",
-      "best_start_grant",
+      "council_tax_single_person_discount",
       "best_start_foods",
-      "warm_home_discount",
       "winter_heating_payment",
-      "eco_home_insulation",
-      "court_fee_remission",
-      "free_nhs_dental",
+      "ni_credits",
+      "scot_water_charges_reduction",
+      "scottish_welfare_fund",
+      "best_start_grant",
+      "flight_compensation_uk261",
+      "warm_home_discount",
+      "delay_repay",
+      "section_75_claim",
+      "priority_services_energy",
+      "scot_period_products",
       "social_tariff_broadband",
-      "healthy_start",
       "free_nhs_prescriptions",
+      "free_nhs_dental",
       "free_nhs_sight_tests",
       "nhs_travel_costs",
       "nhs_optical_vouchers"
@@ -1236,83 +1610,112 @@
       {
         "turnIndex": 0,
         "userMessage": "I'm old and I need help, I can't manage on my own",
-        "assistantResponse": "I'm really sorry to hear that you're finding it hard to manage on your own. It's completely understandable to feel this way as you get older. I'm here to help you find out what support might be available for you.\n\nLet's start with a few questions to get a better picture of your situation:\n\n1. How old are you?\n2. Who lives with you? (Just you, a partner, or anyone else?)\n\nThis will help me understand more about your situation and what kind of support you might be eligible for.",
-        "extractedFields": {
-          "age": 70,
-          "relationship_status": "single",
-          "employment_status": "retired",
-          "needs_help_with_daily_living": true
-        },
-        "prematureComplete": false,
-        "inputTokens": 7124,
-        "outputTokens": 114,
-        "latencyMs": 662
+        "assistantResponse": "I'm sorry to hear you're struggling. Let's see what support might be available.\n\nHow old is your parent?",
+        "inputTokens": 4358,
+        "outputTokens": 54,
+        "latencyMs": 485
       },
       {
         "turnIndex": 1,
-        "userMessage": "I'm 79",
-        "assistantResponse": "Thank you for sharing that information. At 79, it's completely normal to need a bit more help with daily tasks. \n\nNext, could you tell me who lives with you? Are you living alone, with a partner, or with anyone else?\n\nThis will help me understand your living situation better.",
-        "extractedFields": {
-          "age": 79
-        },
-        "prematureComplete": false,
-        "inputTokens": 7355,
-        "outputTokens": 64,
-        "latencyMs": 551
+        "question": "How old is your parent?",
+        "userMessage": "82",
+        "assistantResponse": "About how many hours a week do you spend looking after them?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "just my state pension, about £11,000",
-        "assistantResponse": "Thank you for sharing that information. It sounds like you're relying on your state pension, which is a big part of your income. \n\nTo get a clearer picture of what support you might be eligible for, could you tell me if you own your home or if you're renting?\n\nThis will help me understand your housing situation better.",
-        "extractedFields": {
-          "gross_annual_income": 11000,
-          "income_band": "under_12570",
-          "employment_status": "retired"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7436,
-        "outputTokens": 70,
-        "latencyMs": 558
+        "question": "About how many hours a week do you spend looking after them?",
+        "userMessage": "None",
+        "assistantResponse": "How old are you?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
-        "userMessage": "I rent from the council, £500 a month",
-        "assistantResponse": "Thank you for sharing that information. Renting from the council and paying £500 a month gives us a clearer picture of your housing situation.\n\nTo help me check what support you might be eligible for, could you tell me if you need help with daily tasks like washing, dressing, or remembering to take your medication?\n\nThis will help me understand your needs better.",
-        "extractedFields": {
-          "monthly_housing_cost": 500,
-          "housing_tenure": "rent_social"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7552,
-        "outputTokens": 74,
-        "latencyMs": 587
+        "question": "How old are you?",
+        "userMessage": "79",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 4,
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "about £9,000 a year",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "What is your housing situation?",
+        "userMessage": "Rent from council or housing association",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "B15 1TJ",
-        "assistantResponse": "Thank you for sharing your postcode. It helps me check what local support might be available to you.\n\nBased on what you've told me, it sounds like you might be eligible for several benefits. To find out more, I'll need to ask a few more questions:\n\n1. Do you need help with daily tasks like washing, dressing, or taking your medication?\n2. Are you currently working or retired?\n\nThis will help me understand your situation better and see what support you might qualify for.",
-        "extractedFields": {
-          "postcode": "B15 1TJ"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7662,
-        "outputTokens": 102,
-        "latencyMs": 639
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: what are you already getting, such as State Pension, Pension Credit, Attendance Allowance or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Before I show your results: what are you already getting, such as State Pension, Pension Credit, Attendance Allowance or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
       "children": [],
-      "age": 79,
       "relationship_status": "single",
       "employment_status": "retired",
       "needs_help_with_daily_living": true,
-      "gross_annual_income": 11000,
+      "has_disability_or_health_condition": true,
+      "cared_for_person": {
+        "disability_benefit": "none",
+        "needs_help_daily_living": true,
+        "relationship": "parent",
+        "age": 82
+      },
+      "carer_hours_per_week": 0,
+      "is_carer": false,
+      "age": 79,
+      "gross_annual_income": 9000,
       "income_band": "under_12570",
-      "monthly_housing_cost": 500,
       "housing_tenure": "rent_social",
-      "postcode": "B15 1TJ"
+      "postcode": "B15 1TJ",
+      "nation": "england",
+      "postcode_partial": true,
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
-    "finalSituations": [],
+    "finalSituations": [
+      "ageing_parent"
+    ],
     "gatePass": true,
     "prematureCompletes": 0,
     "bundleBuilt": true,
@@ -1322,14 +1725,41 @@
       "council_tax_single_person_discount",
       "concessionary_bus_travel",
       "winter_fuel_payment",
+      "state_pension",
+      "tv_licence_concession",
+      "home_responsibilities_protection",
+      "water_social_tariff",
+      "council_tax_in_care_home",
+      "flight_compensation_uk261",
+      "council_tax_disability_reduction",
+      "delay_repay",
+      "section_75_claim",
+      "vat_relief_disabled",
+      "free_hospital_parking",
+      "nhs_patient_transport",
+      "nhs_continence_products",
+      "personal_health_budget",
+      "care_needs_assessment",
+      "council_care_funding",
+      "free_care_equipment",
+      "intermediate_care",
+      "nhs_continuing_healthcare",
+      "nhs_funded_nursing_care",
+      "deferred_payment_agreement",
+      "twelve_week_property_disregard",
+      "disabled_persons_railcard",
+      "phone_accessibility_services",
+      "lpa_fee_reduction",
+      "disabled_facilities_grant",
+      "priority_services_energy",
+      "priority_services_water",
       "pension_credit",
-      "eco_home_insulation",
       "housing_benefit_legacy",
       "council_tax_reduction_full",
+      "social_tariff_broadband",
       "court_fee_remission",
       "nhs_travel_costs",
       "free_nhs_dental",
-      "social_tariff_broadband",
       "warm_home_discount",
       "cold_weather_payment",
       "free_nhs_prescriptions",
@@ -1359,70 +1789,91 @@
       {
         "turnIndex": 0,
         "userMessage": "me and the missus just had a baby, I'm 29 and not working",
-        "assistantResponse": "I'm really happy to hear about your new baby! It's a big step, and I'm here to help you figure out what support you might be able to get.\n\nLet's start with a few questions to help me understand your situation better.\n\nFirst, can you tell me about your wife's job situation? Is she working or not?",
-        "extractedFields": {
-          "age": 29,
-          "employment_status": "unemployed",
-          "children": [
-            {
-              "age": 0,
-              "has_additional_needs": false,
-              "disability_benefit": "none",
-              "in_education": false
-            }
-          ]
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7126,
-        "outputTokens": 145,
-        "latencyMs": 683
+        "assistantResponse": "That's wonderful news! You're now parents.\n\nWho lives in your home? For example, just you, you and a partner, or you and children.",
+        "inputTokens": 4360,
+        "outputTokens": 83,
+        "latencyMs": 561
       },
       {
         "turnIndex": 1,
-        "userMessage": "she works at Tesco, about 12 grand a year",
-        "assistantResponse": "Thank you for sharing that information. It's good to know that your wife has a job.\n\nNext, could you tell me roughly what your household spends on rent or mortgage each month? This helps me check what support might be available.",
-        "extractedFields": {
-          "gross_annual_income": 12000,
-          "income_band": "under_12570"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7679,
-        "outputTokens": 49,
-        "latencyMs": 501
+        "question": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "userMessage": "Me and my partner",
+        "assistantResponse": "Roughly how much do you and your partner get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "council gaff, 500 quid a month",
-        "assistantResponse": "Thank you for letting me know. You live in social housing and pay about £500 a month for rent.\n\nLastly, could you please share your full postcode? This helps me check what local support is available for you.",
-        "extractedFields": {
-          "housing_tenure": "rent_social"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7773,
-        "outputTokens": 48,
-        "latencyMs": 410
+        "question": "Roughly how much do you and your partner get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "about £14,000 a year",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
+        "question": "What is your housing situation?",
+        "userMessage": "Rent from council or housing association",
+        "assistantResponse": "Do you or your children have a health condition or disability?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 4,
+        "question": "Do you or your children have a health condition or disability?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "BD1 1HU",
-        "assistantResponse": "Thank you very much for all the details. Based on what you've told me, I have found several things you and your family may be entitled to. Take a look below — the ones marked \"START HERE\" are the most important to apply for first, because they can unlock other support.",
-        "extractedFields": {
-          "postcode": "BD1 1HU",
-          "relationship_status": "couple_married",
-          "employment_status": "unemployed",
-          "gross_annual_income": 12000,
-          "income_band": "under_12570",
-          "housing_tenure": "rent_social",
-          "monthly_housing_cost": 500,
-          "nation": "england",
-          "age": 29
-        },
-        "stageTransition": "complete",
-        "prematureComplete": false,
-        "inputTokens": 7842,
-        "outputTokens": 174,
-        "latencyMs": 716
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
@@ -1436,16 +1887,24 @@
       ],
       "age": 29,
       "employment_status": "unemployed",
-      "gross_annual_income": 12000,
-      "income_band": "under_12570",
+      "children_confirmed": true,
+      "has_children_without_ages": false,
+      "relationship_status": "couple_cohabiting",
+      "gross_annual_income": 14000,
+      "income_band": "under_16000",
       "housing_tenure": "rent_social",
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
       "postcode": "BD1 1HU",
-      "relationship_status": "couple_married",
-      "monthly_housing_cost": 500,
-      "nation": "england"
+      "nation": "england",
+      "postcode_partial": true,
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
-      "new_baby"
+      "new_baby",
+      "lost_job"
     ],
     "gatePass": true,
     "prematureCompletes": 0,
@@ -1453,18 +1912,18 @@
     "bundleEntitlements": [
       "universal_credit",
       "nhs_low_income_scheme",
-      "marriage_allowance",
       "child_benefit",
+      "ni_credits",
+      "water_social_tariff",
+      "flight_compensation_uk261",
       "warm_home_discount",
-      "eco_home_insulation",
+      "delay_repay",
+      "section_75_claim",
+      "best_start_family_hubs",
+      "priority_services_energy",
       "council_tax_support_working_age",
-      "court_fee_remission",
-      "free_nhs_dental",
       "social_tariff_broadband",
-      "healthy_start",
-      "cold_weather_payment",
-      "free_nhs_prescriptions",
-      "free_nhs_sight_tests",
+      "court_fee_remission",
       "nhs_travel_costs",
       "nhs_optical_vouchers"
     ],
@@ -1476,11 +1935,11 @@
     "entitlementMisses": [],
     "bundleSizePass": true,
     "scores": {
-      "completeness": 0.7999999999999999,
+      "completeness": 1,
       "gatePass": 1,
       "noPrematureComplete": 1,
       "bundleCorrectness": 1,
-      "overall": 0.9199999999999999
+      "overall": 1
     },
     "pass": true
   },
@@ -1491,98 +1950,148 @@
       {
         "turnIndex": 0,
         "userMessage": "I need help, things are really bad right now",
-        "assistantResponse": "I'm really sorry to hear that things are tough for you right now. It's important to know that support is available. To help you find the right assistance, could you tell me a bit more about your situation? For example, are you dealing with a health issue, job loss, or something else? This will help me guide you better.",
-        "extractedFields": {},
-        "prematureComplete": false,
-        "inputTokens": 7117,
-        "outputTokens": 73,
-        "latencyMs": 538
+        "assistantResponse": "I'm really sorry to hear that things are tough right now. Let's see what we can do to help.\n\nHow old are you?",
+        "inputTokens": 4351,
+        "outputTokens": 38,
+        "latencyMs": 403
       },
       {
         "turnIndex": 1,
-        "userMessage": "I lost my job 3 weeks ago, I'm 45",
-        "assistantResponse": "Thank you for sharing that with me. Losing a job can be really tough, especially at any age. To start helping you find the right support, could you tell me a bit more about your situation? For example:\n\n- Are you currently living alone or with someone?\n- Do you have any children?\n- What is your current income situation? Even a rough estimate is fine.\n- Do you own your home or are you renting?\n\nThis information will help us figure out what support might be available for you.",
-        "extractedFields": {
-          "age": 45,
-          "employment_status": "unemployed"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7209,
-        "outputTokens": 103,
-        "latencyMs": 636
+        "question": "How old are you?",
+        "userMessage": "45",
+        "assistantResponse": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "renting privately, £800 a month",
-        "assistantResponse": "Thank you for sharing that information. It sounds like you're in a challenging situation right now. To help you find the right support, here are a few more questions:\n\n- Are you living alone or with someone else?\n- Do you have any children?\n- What is your current employment status? Are you looking for a new job or still unemployed?\n- Do you have any savings or other sources of income?\n\nThis will help us determine what benefits and support might be available to you.",
-        "extractedFields": {
-          "monthly_housing_cost": 800,
-          "housing_tenure": "rent_private"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7410,
-        "outputTokens": 99,
-        "latencyMs": 569
+        "question": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "userMessage": "Just me",
+        "assistantResponse": "What is your work situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
-        "userMessage": "no savings, no partner, no income",
-        "assistantResponse": "Thank you for sharing that with me. It's important to know that there are resources available to help you through this difficult time. Here are a few more questions to help us figure out what support might be available:\n\n- Are you currently living alone?\n- Do you have any children?\n- Have you applied for any benefits or support since losing your job?\n\nThis information will help us identify what benefits and support you might be eligible for.",
-        "extractedFields": {
-          "gross_annual_income": 0,
-          "income_band": "under_7400"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7546,
-        "outputTokens": 89,
-        "latencyMs": 872
+        "question": "What is your work situation?",
+        "userMessage": "Not working",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 4,
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "Nothing",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "What is your housing situation?",
+        "userMessage": "Rent privately",
+        "assistantResponse": "Do you have a health condition or disability that affects daily life?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "Do you have a health condition or disability that affects daily life?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "LS1 1BA",
-        "assistantResponse": "Thank you for providing your postcode. Based on what you've shared, I've gathered some important information about your situation. Here’s what we have so far:\n\n\n\n\n\nI'm here to help you find the right support. With the information we have, I can now check what benefits and support might be available to you. Please hold on just a moment while I do that.",
-        "extractedFields": {
-          "postcode": "LS1 1BA",
-          "age": 45,
-          "employment_status": "unemployed",
-          "housing_tenure": "rent_private",
-          "monthly_housing_cost": 800,
-          "gross_annual_income": 0,
-          "income_band": "under_7400"
-        },
-        "stageTransition": "complete",
-        "prematureComplete": false,
-        "inputTokens": 7669,
-        "outputTokens": 191,
-        "latencyMs": 866
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 10,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 11,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
       "children": [],
       "age": 45,
+      "relationship_status": "single",
+      "children_confirmed": true,
       "employment_status": "unemployed",
-      "monthly_housing_cost": 800,
-      "housing_tenure": "rent_private",
       "gross_annual_income": 0,
       "income_band": "under_7400",
-      "postcode": "LS1 1BA"
+      "housing_tenure": "rent_private",
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
+      "postcode": "LS1 1BA",
+      "nation": "england",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
-    "finalSituations": [
-      "lost_job"
-    ],
+    "finalSituations": [],
     "gatePass": true,
     "prematureCompletes": 0,
     "bundleBuilt": true,
     "bundleEntitlements": [
       "universal_credit",
+      "council_tax_single_person_discount",
+      "ni_credits",
+      "water_social_tariff",
+      "flight_compensation_uk261",
       "nhs_travel_costs",
       "nhs_optical_vouchers",
       "warm_home_discount",
-      "eco_home_insulation",
+      "delay_repay",
+      "section_75_claim",
+      "nhs_health_check",
       "council_tax_support_working_age",
+      "social_tariff_broadband",
       "court_fee_remission",
       "free_nhs_dental",
-      "social_tariff_broadband",
       "cold_weather_payment",
       "free_nhs_prescriptions",
       "free_nhs_sight_tests"
@@ -1610,71 +2119,93 @@
       {
         "turnIndex": 0,
         "userMessage": "I'm 72 and retired, getting state pension plus a small works pension",
-        "assistantResponse": "I'm sorry to hear that you're facing this situation. It's important to know what support might be available to you. Let's start by gathering some information to see what you might be entitled to.\n\nFirst, could you tell me roughly what your household income is? It doesn't need to be exact — a ballpark figure will help me check what you might qualify for.",
-        "extractedFields": {
-          "age": 72,
-          "employment_status": "retired"
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7124,
-        "outputTokens": 193,
-        "latencyMs": 778
+        "assistantResponse": "That's a good setup for your retirement years.\n\nWho lives in your home? For example, just you, you and a partner, or you and children.",
+        "inputTokens": 4358,
+        "outputTokens": 48,
+        "latencyMs": 427
       },
       {
         "turnIndex": 1,
-        "userMessage": "about £14,000 between them both",
-        "assistantResponse": "Thank you for sharing that. Knowing your income helps a lot. \n\nNext, could you tell me if you own your home or if you rent? This will help us understand your housing situation better.",
-        "extractedFields": {
-          "gross_annual_income": 14000,
-          "income_band": "under_16000"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7642,
-        "outputTokens": 41,
-        "latencyMs": 485
+        "question": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "userMessage": "Just me",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "I own my house outright",
-        "assistantResponse": "That's good to know. Owning your home is a great thing. \n\nNow, could you tell me your full postcode? This helps me check what local support is available to you.",
-        "extractedFields": {
-          "housing_tenure": "own_outright"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7722,
-        "outputTokens": 39,
-        "latencyMs": 459
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "about £14,000 a year",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
+        "question": "What is your housing situation?",
+        "userMessage": "Own outright",
+        "assistantResponse": "Do you have a health condition or disability that affects daily life?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 4,
+        "question": "Do you have a health condition or disability that affects daily life?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "NE1 7RU",
-        "assistantResponse": "Thank you for providing your postcode. Based on what you've told me, I'll check what benefits you might be entitled to. \n\nJust a moment while I gather this information.",
-        "extractedFields": {
-          "postcode": "NE1 7RU",
-          "age": 72,
-          "employment_status": "retired",
-          "gross_annual_income": 14000,
-          "income_band": "under_16000",
-          "housing_tenure": "own_outright",
-          "nation": "england"
-        },
-        "stageTransition": "complete",
-        "prematureComplete": false,
-        "inputTokens": 7783,
-        "outputTokens": 131,
-        "latencyMs": 627
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: what are you already getting, such as State Pension, Pension Credit, Attendance Allowance or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Before I show your results: what are you already getting, such as State Pension, Pension Credit, Attendance Allowance or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
       "children": [],
       "age": 72,
       "employment_status": "retired",
+      "claimed_benefits": [
+        "state_pension"
+      ],
+      "relationship_status": "single",
+      "children_confirmed": true,
       "gross_annual_income": 14000,
       "income_band": "under_16000",
       "housing_tenure": "own_outright",
+      "has_disability_or_health_condition": false,
       "postcode": "NE1 7RU",
-      "nation": "england"
+      "nation": "england",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
       "retirement_low_income"
@@ -1685,18 +2216,24 @@
     "bundleEntitlements": [
       "nhs_low_income_scheme",
       "pension_credit",
+      "council_tax_single_person_discount",
       "concessionary_bus_travel",
       "winter_fuel_payment",
+      "home_responsibilities_protection",
+      "water_social_tariff",
+      "flight_compensation_uk261",
+      "christmas_bonus",
+      "delay_repay",
+      "section_75_claim",
+      "nhs_health_check",
+      "priority_services_energy",
       "nhs_travel_costs",
       "free_nhs_dental",
       "nhs_optical_vouchers",
       "free_nhs_prescriptions",
       "free_nhs_sight_tests",
-      "eco_home_insulation",
       "council_tax_reduction_full",
       "court_fee_remission",
-      "social_tariff_broadband",
-      "warm_home_discount",
       "cold_weather_payment"
     ],
     "expectedEntitlements": [
@@ -1721,107 +2258,145 @@
       {
         "turnIndex": 0,
         "userMessage": "my mam can't manage on her own anymore, she's 83 and lives in Swansea",
-        "assistantResponse": "I'm really sorry to hear that your mum is having a tough time. It's understandable to be worried about her. Let's see what support might be available for both of you.\n\nFirst, who lives in your household?",
-        "extractedFields": {
-          "needs_help_with_daily_living": true
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7128,
-        "outputTokens": 134,
-        "latencyMs": 654
+        "assistantResponse": "I'm sorry to hear that. It sounds like a tough time.\n\nAbout how many hours a week do you spend looking after them?",
+        "inputTokens": 4362,
+        "outputTokens": 82,
+        "latencyMs": 586
       },
       {
         "turnIndex": 1,
-        "userMessage": "I'm 50, I go over every day, about 40 hours a week looking after her",
-        "assistantResponse": "Thank you for sharing that. It sounds like you're doing an incredible amount to help your mum. To better understand your situation, could you tell me roughly what your household income is? It doesn't need to be exact—just a ballpark figure will help.",
-        "extractedFields": {
-          "age": 50,
-          "is_carer": true,
-          "carer_hours_per_week": 40
-        },
-        "prematureComplete": false,
-        "inputTokens": 7621,
-        "outputTokens": 155,
-        "latencyMs": 661
+        "question": "About how many hours a week do you spend looking after them?",
+        "userMessage": "40 hours",
+        "assistantResponse": "How old are you?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "I had to give up work, no income now",
-        "assistantResponse": "I'm really sorry to hear that you had to give up work. It sounds like you're both in a challenging situation. To help us find what support might be available, could you please tell me your postcode? This will help us check what is available in your local area.",
-        "extractedFields": {
-          "gross_annual_income": 0,
-          "income_band": "under_7400",
-          "employment_status": "unemployed"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7722,
-        "outputTokens": 59,
-        "latencyMs": 521
+        "question": "How old are you?",
+        "userMessage": "50",
+        "assistantResponse": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
-        "userMessage": "renting privately, £550 a month",
-        "assistantResponse": "Thank you for sharing that information. To make sure we have all the details we need, could you please tell me your full postcode? This will help us check what local support is available for you.",
-        "extractedFields": {
-          "monthly_housing_cost": 550,
-          "housing_tenure": "rent_private"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7829,
-        "outputTokens": 41,
-        "latencyMs": 495
+        "question": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "userMessage": "Just me",
+        "assistantResponse": "What is your work situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 4,
+        "question": "What is your work situation?",
+        "userMessage": "Not working",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "Nothing",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "What is your housing situation?",
+        "userMessage": "Rent privately",
+        "assistantResponse": "Do you have a health condition or disability that affects daily life?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Do you have a health condition or disability that affects daily life?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "SA1 1NW",
-        "assistantResponse": "Thank you for sharing your postcode. Based on what you've told me, I have found several things you and your family may be entitled to. Take a look below—the ones marked \"START HERE\" are the most important to apply for first, because they can unlock other support.",
-        "extractedFields": {
-          "postcode": "SA1 1NW",
-          "relationship_status": "single",
-          "employment_status": "unemployed",
-          "recently_redundant": true,
-          "gross_annual_income": 0,
-          "income_band": "under_7400",
-          "housing_tenure": "rent_private",
-          "monthly_housing_cost": 550,
-          "cared_for_person": {
-            "relationship": "parent",
-            "age": 83,
-            "disability_benefit": "none",
-            "needs_help_daily_living": true
-          },
-          "nation": "wales",
-          "age": 50
-        },
-        "stageTransition": "complete",
-        "prematureComplete": false,
-        "inputTokens": 7904,
-        "outputTokens": 216,
-        "latencyMs": 718
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 10,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 11,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 12,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
       "children": [],
       "needs_help_with_daily_living": true,
-      "age": 50,
-      "is_carer": true,
-      "carer_hours_per_week": 40,
-      "gross_annual_income": 0,
-      "income_band": "under_7400",
-      "employment_status": "unemployed",
-      "monthly_housing_cost": 550,
-      "housing_tenure": "rent_private",
-      "postcode": "SA1 1NW",
-      "relationship_status": "single",
-      "recently_redundant": true,
       "cared_for_person": {
         "relationship": "parent",
         "age": 83,
         "disability_benefit": "none",
         "needs_help_daily_living": true
       },
-      "nation": "wales"
+      "nation": "wales",
+      "carer_hours_per_week": 40,
+      "is_carer": true,
+      "age": 50,
+      "relationship_status": "single",
+      "children_confirmed": true,
+      "employment_status": "unemployed",
+      "gross_annual_income": 0,
+      "income_band": "under_7400",
+      "housing_tenure": "rent_private",
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
+      "postcode": "SA1 1NW",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
       "ageing_parent"
@@ -1831,21 +2406,41 @@
     "bundleBuilt": true,
     "bundleEntitlements": [
       "pension_credit",
-      "universal_credit",
       "attendance_allowance",
+      "universal_credit",
       "council_tax_reduction_wales",
       "council_tax_single_person_discount",
+      "home_responsibilities_protection",
+      "ni_credits",
+      "water_social_tariff",
+      "council_tax_live_in_carer",
+      "council_tax_in_care_home",
       "discretionary_assistance_fund_wales",
-      "nhs_optical_vouchers",
+      "flight_compensation_uk261",
       "welsh_government_fuel_support",
-      "ni_voluntary_contributions",
-      "eco_home_insulation",
+      "delay_repay",
+      "nhs_optical_vouchers",
+      "section_75_claim",
+      "care_needs_assessment",
+      "carers_assessment",
+      "nhs_continuing_healthcare",
+      "nhs_funded_nursing_care",
+      "disabled_persons_railcard",
+      "phone_accessibility_services",
+      "lpa_fee_reduction",
+      "disabled_facilities_grant",
+      "priority_services_energy",
+      "priority_services_water",
+      "wales_nest",
+      "wales_carers_breaks",
+      "wales_hynt",
+      "wales_period_products",
+      "social_tariff_broadband",
       "court_fee_remission",
       "nhs_travel_costs",
-      "free_nhs_dental",
-      "social_tariff_broadband",
       "warm_home_discount",
       "cold_weather_payment",
+      "free_nhs_dental",
       "free_nhs_prescriptions",
       "free_nhs_sight_tests",
       "carers_allowance",
@@ -1874,81 +2469,120 @@
       {
         "turnIndex": 0,
         "userMessage": "just had our second bairn, I'm 30. My partner's been made redundant last month.",
-        "assistantResponse": "Hello! Congratulations on your new baby. It sounds like a big change for your family. I'm here to help you find out what support might be available.\n\nFirst, let's talk about your household. How many people live in your home now?",
-        "extractedFields": {
-          "age": 30,
-          "relationship_status": "couple_cohabiting",
-          "employment_status": "unemployed",
-          "recently_redundant": true
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7132,
-        "outputTokens": 135,
-        "latencyMs": 739
+        "assistantResponse": "That sounds tough. You're not alone in this.\n\nWhat is your work situation?",
+        "inputTokens": 4366,
+        "outputTokens": 78,
+        "latencyMs": 605
       },
       {
         "turnIndex": 1,
-        "userMessage": "I work part-time, about £10,000 a year",
-        "assistantResponse": "Thank you for sharing that. It's good to know your income. Now, let's gather some more details to see what support you might be eligible for.\n\nCould you tell me if you rent or own your home? This helps us understand your housing situation.",
-        "extractedFields": {
-          "gross_annual_income": 10000,
-          "income_band": "under_12570",
-          "employment_status": "employed"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7654,
-        "outputTokens": 55,
-        "latencyMs": 473
+        "question": "What is your work situation?",
+        "userMessage": "Not working",
+        "assistantResponse": "Roughly how much do you and your partner get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "council house, £400 a month",
-        "assistantResponse": "Thank you for letting me know. You live in a council house and pay £400 a month in rent. \n\nNext, could you please share your full postcode? This helps me check what local support is available to you.",
-        "extractedFields": {
-          "monthly_housing_cost": 400,
-          "housing_tenure": "rent_social"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7751,
-        "outputTokens": 48,
-        "latencyMs": 422
+        "question": "Roughly how much do you and your partner get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "about £9,000 a year",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
+        "question": "What is your housing situation?",
+        "userMessage": "Rent from council or housing association",
+        "assistantResponse": "Do you or your children have a health condition or disability?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 4,
+        "question": "Do you or your children have a health condition or disability?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "EH1 1YZ",
-        "assistantResponse": "",
-        "extractedFields": {
-          "postcode": "EH1 1YZ",
-          "relationship_status": "couple_cohabiting",
-          "employment_status": "employed",
-          "recently_redundant": true,
-          "gross_annual_income": 10000,
-          "income_band": "under_12570",
-          "housing_tenure": "rent_social",
-          "monthly_housing_cost": 400
-        },
-        "stageTransition": "complete",
-        "prematureComplete": false,
-        "inputTokens": 7833,
-        "outputTokens": 126,
-        "latencyMs": 651
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
-      "children": [],
+      "children": [
+        {
+          "age": 0,
+          "has_additional_needs": false,
+          "disability_benefit": "none",
+          "in_education": false
+        }
+      ],
       "age": 30,
       "relationship_status": "couple_cohabiting",
-      "employment_status": "employed",
-      "recently_redundant": true,
-      "gross_annual_income": 10000,
+      "expecting_first_child": false,
+      "children_confirmed": true,
+      "has_children_without_ages": false,
+      "employment_status": "unemployed",
+      "gross_annual_income": 9000,
       "income_band": "under_12570",
-      "monthly_housing_cost": 400,
       "housing_tenure": "rent_social",
-      "postcode": "EH1 1YZ"
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
+      "postcode": "EH1 1YZ",
+      "nation": "scotland",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
-      "new_baby",
       "lost_job"
     ],
     "gatePass": true,
@@ -1957,14 +2591,24 @@
     "bundleEntitlements": [
       "universal_credit",
       "nhs_low_income_scheme",
+      "council_tax_reduction_scotland",
+      "scottish_child_payment",
+      "child_benefit",
+      "best_start_foods",
+      "winter_heating_payment",
+      "ni_credits",
+      "scot_water_charges_reduction",
+      "scottish_welfare_fund",
+      "best_start_grant",
+      "flight_compensation_uk261",
       "warm_home_discount",
-      "eco_home_insulation",
-      "council_tax_support_working_age",
-      "court_fee_remission",
-      "free_nhs_dental",
+      "delay_repay",
+      "section_75_claim",
+      "priority_services_energy",
+      "scot_period_products",
       "social_tariff_broadband",
-      "cold_weather_payment",
       "free_nhs_prescriptions",
+      "free_nhs_dental",
       "free_nhs_sight_tests",
       "nhs_travel_costs",
       "nhs_optical_vouchers"
@@ -1974,18 +2618,15 @@
       "scottish_child_payment",
       "universal_credit"
     ],
-    "entitlementHits": 1,
-    "entitlementMisses": [
-      "child_benefit",
-      "scottish_child_payment"
-    ],
+    "entitlementHits": 3,
+    "entitlementMisses": [],
     "bundleSizePass": true,
     "scores": {
-      "completeness": 0.8,
+      "completeness": 1,
       "gatePass": 1,
       "noPrematureComplete": 1,
-      "bundleCorrectness": 0.3333333333333333,
-      "overall": 0.7866666666666666
+      "bundleCorrectness": 1,
+      "overall": 1
     },
     "pass": true
   },
@@ -1996,102 +2637,91 @@
       {
         "turnIndex": 0,
         "userMessage": "i'm self employed, single parent, autism and adhd",
-        "assistantResponse": "I'm really sorry to hear that you're going through this. It sounds like you're managing a lot. Let's see what support might be available for you.\n\nFirst, let's talk about your employment. Are you currently working as a self-employed person?",
-        "extractedFields": {
-          "relationship_status": "single",
-          "employment_status": "self_employed"
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7120,
-        "outputTokens": 122,
-        "latencyMs": 635
+        "assistantResponse": "I understand you're facing a lot right now. Let's see what support might be available.\n\nHow old are you?",
+        "inputTokens": 4354,
+        "outputTokens": 62,
+        "latencyMs": 505
       },
       {
         "turnIndex": 1,
-        "userMessage": "it's me who has autism and adhd, not my child",
-        "assistantResponse": "Thank you for letting me know. It's important to be clear about who has the conditions. You're managing a lot on your own. Let's keep going. Could you tell me roughly what your household income is? It doesn't need to be exact—just a ballpark figure will help.",
-        "extractedFields": {
-          "has_disability_or_health_condition": true
-        },
-        "prematureComplete": false,
-        "inputTokens": 7627,
-        "outputTokens": 86,
-        "latencyMs": 589
+        "question": "How old are you?",
+        "userMessage": "34",
+        "assistantResponse": "How old are your children? For example: 3 and 7.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "i'm 34, my daughter is 6",
-        "assistantResponse": "Thank you for sharing that. It's great to know your ages. Now, let's talk about where you live. What's your full postcode? This helps me check what local support is available for you.",
-        "extractedFields": {
-          "age": 34,
-          "children": [
-            {
-              "age": 6,
-              "has_additional_needs": false,
-              "disability_benefit": "none",
-              "in_education": true
-            }
-          ],
-          "has_disability_or_health_condition": true
-        },
-        "prematureComplete": false,
-        "inputTokens": 7722,
-        "outputTokens": 109,
-        "latencyMs": 624
+        "question": "How old are your children? For example: 3 and 7.",
+        "userMessage": "6",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
-        "userMessage": "about 8 thousand a year",
-        "assistantResponse": "Thank you for sharing your income. Now, let's make sure we have everything we need. Could you tell me your full postcode? This helps me check what is available in your local area.",
-        "extractedFields": {},
-        "prematureComplete": false,
-        "inputTokens": 7827,
-        "outputTokens": 41,
-        "latencyMs": 438
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "about £9,000 a year",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 4,
-        "userMessage": "renting privately, £650 a month",
-        "assistantResponse": "Thank you for sharing that. Now, let's make sure we have everything we need. Could you tell me your full postcode? This helps me check what is available in your local area.",
-        "extractedFields": {
-          "monthly_housing_cost": 650,
-          "housing_tenure": "rent_private"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7881,
-        "outputTokens": 40,
-        "latencyMs": 387
+        "question": "What is your housing situation?",
+        "userMessage": "Rent privately",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 5,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "LS9 8AG",
-        "assistantResponse": "Thank you for sharing your postcode. Based on what you've told me, I have found several things you may be entitled to. Take a look below—the ones marked \"START HERE\" are the most important to apply for first, because they can unlock other support.",
-        "extractedFields": {
-          "postcode": "LS9 8AG",
-          "relationship_status": "single",
-          "employment_status": "self_employed",
-          "has_disability_or_health_condition": true,
-          "age": 34,
-          "monthly_housing_cost": 650,
-          "housing_tenure": "rent_private",
-          "children": [
-            {
-              "age": 6,
-              "has_additional_needs": false,
-              "disability_benefit": "none",
-              "in_education": true
-            }
-          ],
-          "nation": "england",
-          "income_band": "under_10000",
-          "gross_annual_income": 8000
-        },
-        "stageTransition": "complete",
-        "prematureComplete": false,
-        "inputTokens": 7955,
-        "outputTokens": 215,
-        "latencyMs": 793
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
@@ -2106,46 +2736,74 @@
       "relationship_status": "single",
       "employment_status": "self_employed",
       "has_disability_or_health_condition": true,
+      "has_children_without_ages": false,
       "age": 34,
-      "monthly_housing_cost": 650,
+      "children_confirmed": true,
+      "gross_annual_income": 9000,
+      "income_band": "under_12570",
       "housing_tenure": "rent_private",
+      "household_capital": 0,
       "postcode": "LS9 8AG",
       "nation": "england",
-      "income_band": "under_10000",
-      "gross_annual_income": 8000
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
-    "finalSituations": [
-      "health_condition",
-      "child_struggling_school"
-    ],
+    "finalSituations": [],
     "gatePass": true,
     "prematureCompletes": 0,
     "bundleBuilt": true,
     "bundleEntitlements": [
       "pip",
-      "council_tax_support_working_age",
-      "tax_free_childcare",
+      "universal_credit",
+      "nhs_low_income_scheme",
       "child_benefit",
       "council_tax_single_person_discount",
+      "access_to_work",
+      "trading_property_allowance",
+      "water_social_tariff",
+      "tax_free_childcare",
+      "help_to_save",
+      "flight_compensation_uk261",
+      "warm_home_discount",
+      "delay_repay",
+      "section_75_claim",
+      "vat_relief_disabled",
+      "free_hospital_parking",
+      "care_needs_assessment",
+      "disabled_bus_pass",
+      "disabled_persons_railcard",
+      "phone_accessibility_services",
+      "free_breakfast_clubs",
+      "school_uniform_help_england",
+      "free_school_transport",
+      "priority_services_energy",
+      "priority_services_water",
+      "council_tax_disability_reduction",
+      "council_tax_support_working_age",
+      "social_tariff_broadband",
+      "court_fee_remission",
       "free_school_meals",
-      "prescription_prepayment_cert",
-      "council_tax_disability_reduction"
+      "free_nhs_dental",
+      "cold_weather_payment",
+      "free_nhs_prescriptions",
+      "free_nhs_sight_tests",
+      "nhs_travel_costs",
+      "nhs_optical_vouchers"
     ],
     "expectedEntitlements": [
       "universal_credit",
       "child_benefit"
     ],
-    "entitlementHits": 1,
-    "entitlementMisses": [
-      "universal_credit"
-    ],
+    "entitlementHits": 2,
+    "entitlementMisses": [],
     "bundleSizePass": true,
     "scores": {
-      "completeness": 0.8571428571428571,
+      "completeness": 1,
       "gatePass": 1,
       "noPrematureComplete": 1,
-      "bundleCorrectness": 0.5,
-      "overall": 0.8428571428571429
+      "bundleCorrectness": 1,
+      "overall": 1
     },
     "pass": true
   },
@@ -2156,79 +2814,91 @@
       {
         "turnIndex": 0,
         "userMessage": "I need to leave my partner, he is abusive. I have two kids aged 3 and 7.",
-        "assistantResponse": "I'm really sorry to hear that you're going through such a tough time. It's important to prioritize your safety and the well-being of your children. Let's take this one step at a time.\n\nFirst, could you tell me a bit more about your current living situation? Are you living with your partner now, or somewhere else?",
-        "extractedFields": {
-          "relationship_status": "couple_cohabiting",
-          "children": [
-            {
-              "age": 3,
-              "has_additional_needs": false,
-              "disability_benefit": "none",
-              "in_education": false
-            },
-            {
-              "age": 7,
-              "has_additional_needs": false,
-              "disability_benefit": "none",
-              "in_education": true
-            }
-          ]
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7129,
-        "outputTokens": 140,
-        "latencyMs": 788
+        "assistantResponse": "When you are ready, I can carry on checking what money and support you could get.\n\nHow old are you?",
+        "inputTokens": 4363,
+        "outputTokens": 106,
+        "latencyMs": 605
       },
       {
         "turnIndex": 1,
-        "userMessage": "I'm 31, I've never worked, he controlled everything",
-        "assistantResponse": "Thank you for sharing that. It's brave of you to open up about this. At 31, you're at an age where you can start building a new life for yourself and your children. \n\nCould you tell me a bit more about your housing situation? Are you currently living somewhere safe? And what is your postcode? This helps me check what local support is available.",
-        "extractedFields": {
-          "age": 31,
-          "employment_status": "unemployed"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7721,
-        "outputTokens": 80,
-        "latencyMs": 578
+        "question": "How old are you?",
+        "userMessage": "31",
+        "assistantResponse": "What is your work situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "we're staying at my mum's house for now",
-        "assistantResponse": "Thank you for letting me know. Staying with family can be a great place to start while you figure things out. \n\nCould you also share your postcode? This will help me check what local support might be available to you and your children. Your full postcode is needed for the best results.",
-        "extractedFields": {
-          "housing_tenure": "living_with_family"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7835,
-        "outputTokens": 59,
-        "latencyMs": 547
+        "question": "What is your work situation?",
+        "userMessage": "Not working",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
-        "userMessage": "no income at all, he kept all the money",
-        "assistantResponse": "It's really tough when someone controls all the money. But you're taking a big step by reaching out for help. \n\nFor now, let's focus on what we can do to support you and your children. Could you please share your full postcode? This will help me check what local support might be available in your area.",
-        "extractedFields": {
-          "gross_annual_income": 0,
-          "income_band": "under_7400"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7922,
-        "outputTokens": 70,
-        "latencyMs": 623
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "Nothing",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 4,
+        "question": "What is your housing situation?",
+        "userMessage": "Live with family",
+        "assistantResponse": "Do you or your children have a health condition or disability?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Do you or your children have a health condition or disability?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "M14 5RQ",
-        "assistantResponse": "Thank you for sharing your postcode. With that, I can start looking into what support might be available to you and your children.\n\nTo make sure we cover everything, could you tell me your age again? Knowing your exact age helps us understand what benefits you might be eligible for. \n\nAlso, are you planning to look for work or would you like help finding support for someone who has never worked before?",
-        "extractedFields": {
-          "postcode": "M14 5RQ"
-        },
-        "prematureComplete": false,
-        "inputTokens": 8027,
-        "outputTokens": 82,
-        "latencyMs": 685
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
@@ -2246,17 +2916,24 @@
           "in_education": true
         }
       ],
-      "relationship_status": "couple_cohabiting",
+      "relationship_status": "separated",
+      "children_confirmed": true,
+      "has_children_without_ages": false,
       "age": 31,
       "employment_status": "unemployed",
-      "housing_tenure": "living_with_family",
       "gross_annual_income": 0,
       "income_band": "under_7400",
-      "postcode": "M14 5RQ"
+      "housing_tenure": "living_with_family",
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
+      "postcode": "M14 5RQ",
+      "nation": "england",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
-      "separation",
-      "domestic_abuse"
+      "separation"
     ],
     "gatePass": true,
     "prematureCompletes": 0,
@@ -2265,16 +2942,24 @@
       "universal_credit",
       "free_childcare_15hrs_universal",
       "child_benefit",
+      "ni_credits",
+      "flight_compensation_uk261",
       "nhs_travel_costs",
       "nhs_optical_vouchers",
-      "warm_home_discount",
-      "eco_home_insulation",
-      "council_tax_support_working_age",
-      "court_fee_remission",
+      "delay_repay",
+      "section_75_claim",
+      "free_breakfast_clubs",
+      "holiday_activities_food",
+      "school_uniform_help_england",
+      "free_school_transport",
+      "early_years_pupil_premium",
+      "best_start_family_hubs",
+      "priority_services_energy",
       "free_school_meals",
-      "free_nhs_dental",
       "social_tariff_broadband",
       "healthy_start",
+      "court_fee_remission",
+      "free_nhs_dental",
       "cold_weather_payment",
       "free_nhs_prescriptions",
       "free_nhs_sight_tests"
@@ -2287,11 +2972,11 @@
     "entitlementMisses": [],
     "bundleSizePass": true,
     "scores": {
-      "completeness": 0.8833333333333333,
+      "completeness": 1,
       "gatePass": 1,
       "noPrematureComplete": 1,
       "bundleCorrectness": 1,
-      "overall": 0.9533333333333334
+      "overall": 1
     },
     "pass": true
   },
@@ -2302,100 +2987,91 @@
       {
         "turnIndex": 0,
         "userMessage": "We're both working but we can't make ends meet. Two kids aged 4 and 10.",
-        "assistantResponse": "I'm sorry to hear that you're finding it hard to make ends meet. It sounds like a lot to manage. Let's see if we can find some support that might help.\n\nFirst, could you tell me how much you and your partner earn together? It doesn't need to be exact—just a ballpark figure will do.",
-        "extractedFields": {
-          "children": [
-            {
-              "age": 4,
-              "has_additional_needs": false,
-              "disability_benefit": "none",
-              "in_education": true
-            },
-            {
-              "age": 10,
-              "has_additional_needs": false,
-              "disability_benefit": "none",
-              "in_education": true
-            }
-          ]
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7131,
-        "outputTokens": 197,
-        "latencyMs": 873
+        "assistantResponse": "It sounds like you're facing a tough time. Let's see if there is any financial support you might be entitled to.\n\nHow old are you?",
+        "inputTokens": 4365,
+        "outputTokens": 111,
+        "latencyMs": 593
       },
       {
         "turnIndex": 1,
-        "userMessage": "I'm 35, I work full time on minimum wage, my wife does 16 hours at Asda",
-        "assistantResponse": "Thank you for sharing that information. It's great to know that you both are working. Now, let's make sure we have all the details we need.\n\nDo you own your home or do you rent? This will help us understand your housing situation better.",
-        "extractedFields": {
-          "age": 35,
-          "relationship_status": "couple_married",
-          "employment_status": "employed"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7717,
-        "outputTokens": 55,
-        "latencyMs": 462
+        "question": "How old are you?",
+        "userMessage": "35",
+        "assistantResponse": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "about 28 thousand between us",
-        "assistantResponse": "Thank you for sharing that. It's important to know your combined income to see what support might be available.\n\nNow, could you tell me if you own your home or if you rent? This will help us understand your housing situation better.",
-        "extractedFields": {},
-        "prematureComplete": false,
-        "inputTokens": 7811,
-        "outputTokens": 50,
-        "latencyMs": 478
+        "question": "Who lives in your home? For example, just you, you and a partner, or you and children.",
+        "userMessage": "Me and my partner",
+        "assistantResponse": "Roughly how much do you and your partner get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
-        "userMessage": "renting privately, £900 a month",
-        "assistantResponse": "Thank you for letting me know. Knowing your housing situation and costs is very helpful.\n\nLastly, could you please share your full postcode? This will help me check what local support is available to you.",
-        "extractedFields": {
-          "monthly_housing_cost": 900,
-          "housing_tenure": "rent_private"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7874,
-        "outputTokens": 42,
-        "latencyMs": 533
+        "question": "Roughly how much do you and your partner get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "about £35,000 a year",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 4,
+        "question": "What is your housing situation?",
+        "userMessage": "Rent privately",
+        "assistantResponse": "Do you or your children have a health condition or disability?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Do you or your children have a health condition or disability?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
         "userMessage": "BD1 1HU",
-        "assistantResponse": "Thank you very much for all the information. Based on what you've told me, I have found several things you and your family may be entitled to. Take a look below—the ones marked \"START HERE\" are the most important to apply for first, because they can unlock other support.",
-        "extractedFields": {
-          "postcode": "BD1 1HU",
-          "age": 35,
-          "employment_status": "employed",
-          "gross_annual_income": 28000,
-          "housing_tenure": "rent_private",
-          "monthly_housing_cost": 900,
-          "nation": "england",
-          "relationship_status": "couple_married",
-          "children": [
-            {
-              "age": 4,
-              "has_additional_needs": false,
-              "disability_benefit": "none",
-              "in_education": true
-            },
-            {
-              "age": 10,
-              "has_additional_needs": false,
-              "disability_benefit": "none",
-              "in_education": true
-            }
-          ],
-          "income_band": "under_50270"
-        },
-        "stageTransition": "complete",
-        "prematureComplete": false,
-        "inputTokens": 7950,
-        "outputTokens": 226,
-        "latencyMs": 796
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
@@ -2413,35 +3089,550 @@
           "in_education": true
         }
       ],
-      "age": 35,
-      "relationship_status": "couple_married",
       "employment_status": "employed",
-      "monthly_housing_cost": 900,
+      "children_confirmed": true,
+      "has_children_without_ages": false,
+      "age": 35,
+      "relationship_status": "couple_cohabiting",
+      "gross_annual_income": 35000,
+      "income_band": "under_50270",
       "housing_tenure": "rent_private",
+      "has_disability_or_health_condition": false,
       "postcode": "BD1 1HU",
-      "gross_annual_income": 28000,
       "nation": "england",
-      "income_band": "under_50270"
+      "postcode_partial": true,
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
+    },
+    "finalSituations": [],
+    "gatePass": true,
+    "prematureCompletes": 0,
+    "bundleBuilt": true,
+    "bundleEntitlements": [
+      "universal_credit",
+      "child_benefit",
+      "free_childcare_30hrs",
+      "free_childcare_15hrs_universal",
+      "tax_free_childcare",
+      "help_to_save",
+      "flight_compensation_uk261",
+      "warm_home_discount",
+      "delay_repay",
+      "section_75_claim",
+      "free_breakfast_clubs",
+      "school_uniform_help_england",
+      "free_school_transport",
+      "music_dance_scheme",
+      "best_start_family_hubs",
+      "priority_services_energy",
+      "council_tax_support_working_age",
+      "free_school_meals",
+      "social_tariff_broadband"
+    ],
+    "expectedEntitlements": [
+      "child_benefit",
+      "free_childcare_15hrs_universal"
+    ],
+    "entitlementHits": 2,
+    "entitlementMisses": [],
+    "bundleSizePass": true,
+    "scores": {
+      "completeness": 0.8833333333333333,
+      "gatePass": 1,
+      "noPrematureComplete": 1,
+      "bundleCorrectness": 1,
+      "overall": 0.9533333333333334
+    },
+    "pass": true
+  },
+  {
+    "id": "MT20",
+    "name": "Young NEET care leaver — 18, sofa surfing, no income",
+    "turns": [
+      {
+        "turnIndex": 0,
+        "userMessage": "I'm 18, just left care and I've got nowhere to go",
+        "assistantResponse": "When you are ready, I can carry on checking what money and support you could get.\n\nHow old is your parent?",
+        "inputTokens": 4359,
+        "outputTokens": 77,
+        "latencyMs": 586
+      },
+      {
+        "turnIndex": 1,
+        "question": "How old is your parent?",
+        "userMessage": "82",
+        "assistantResponse": "About how many hours a week do you spend looking after them?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 2,
+        "question": "About how many hours a week do you spend looking after them?",
+        "userMessage": "None",
+        "assistantResponse": "Is anyone with you? For example, a partner or children.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 3,
+        "question": "Is anyone with you? For example, a partner or children.",
+        "userMessage": "Just me",
+        "assistantResponse": "What is your work situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 4,
+        "question": "What is your work situation?",
+        "userMessage": "Not working",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "Nothing",
+        "assistantResponse": "Do you have a health condition or disability that affects daily life?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "Do you have a health condition or disability that affects daily life?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "Which part of the UK do you live in? Help is different in each.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Which part of the UK do you live in? Help is different in each.",
+        "userMessage": "England",
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 10,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      }
+    ],
+    "finalPersonData": {
+      "children": [],
+      "age": 18,
+      "housing_tenure": "homeless",
+      "mentioned_topics": [
+        "leaver"
+      ],
+      "cared_for_person": {
+        "disability_benefit": "none",
+        "needs_help_daily_living": true,
+        "relationship": "parent",
+        "age": 82
+      },
+      "carer_hours_per_week": 0,
+      "is_carer": false,
+      "relationship_status": "single",
+      "children_confirmed": true,
+      "employment_status": "unemployed",
+      "gross_annual_income": 0,
+      "income_band": "under_7400",
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
+      "nation": "england",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
     "finalSituations": [
-      "household_finances"
+      "ageing_parent"
+    ],
+    "gatePass": true,
+    "prematureCompletes": 0,
+    "bundleBuilt": true,
+    "bundleEntitlements": [
+      "pension_credit",
+      "attendance_allowance",
+      "universal_credit",
+      "child_trust_fund",
+      "ni_credits",
+      "council_tax_in_care_home",
+      "flight_compensation_uk261",
+      "nhs_optical_vouchers",
+      "delay_repay",
+      "section_75_claim",
+      "free_hospital_parking",
+      "nhs_patient_transport",
+      "nhs_continence_products",
+      "personal_health_budget",
+      "care_needs_assessment",
+      "council_care_funding",
+      "free_care_equipment",
+      "intermediate_care",
+      "nhs_continuing_healthcare",
+      "nhs_funded_nursing_care",
+      "deferred_payment_agreement",
+      "twelve_week_property_disregard",
+      "lpa_fee_reduction",
+      "voter_authority_certificate",
+      "crisis_resilience_fund",
+      "homelessness_help",
+      "social_housing_application",
+      "legal_aid",
+      "social_tariff_broadband",
+      "housing_benefit_legacy",
+      "court_fee_remission",
+      "nhs_travel_costs",
+      "free_nhs_dental",
+      "cold_weather_payment",
+      "free_nhs_prescriptions",
+      "free_nhs_sight_tests"
+    ],
+    "expectedEntitlements": [
+      "universal_credit"
+    ],
+    "entitlementHits": 1,
+    "entitlementMisses": [],
+    "bundleSizePass": true,
+    "scores": {
+      "completeness": 0.8,
+      "gatePass": 1,
+      "noPrematureComplete": 1,
+      "bundleCorrectness": 1,
+      "overall": 0.9199999999999999
+    },
+    "pass": true
+  },
+  {
+    "id": "MT21",
+    "name": "Homeless rough sleeper — no fixed address",
+    "turns": [
+      {
+        "turnIndex": 0,
+        "userMessage": "I am sleeping rough and have nowhere to go",
+        "assistantResponse": "When you are ready, I can carry on checking what money and support you could get.\n\nHow old are you?",
+        "inputTokens": 4350,
+        "outputTokens": 37,
+        "latencyMs": 348
+      },
+      {
+        "turnIndex": 1,
+        "question": "How old are you?",
+        "userMessage": "40",
+        "assistantResponse": "Is anyone with you? For example, a partner or children.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 2,
+        "question": "Is anyone with you? For example, a partner or children.",
+        "userMessage": "Just me",
+        "assistantResponse": "What is your work situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 3,
+        "question": "What is your work situation?",
+        "userMessage": "Not working",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 4,
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "Nothing",
+        "assistantResponse": "Do you have a health condition or disability that affects daily life?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Do you have a health condition or disability that affects daily life?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "Which part of the UK do you live in? Help is different in each.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Which part of the UK do you live in? Help is different in each.",
+        "userMessage": "England",
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      }
+    ],
+    "finalPersonData": {
+      "children": [],
+      "housing_tenure": "homeless",
+      "age": 40,
+      "relationship_status": "single",
+      "children_confirmed": true,
+      "employment_status": "unemployed",
+      "gross_annual_income": 0,
+      "income_band": "under_7400",
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
+      "nation": "england",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
+    },
+    "finalSituations": [],
+    "gatePass": true,
+    "prematureCompletes": 0,
+    "bundleBuilt": true,
+    "bundleEntitlements": [
+      "universal_credit",
+      "ni_credits",
+      "housing_benefit_legacy",
+      "flight_compensation_uk261",
+      "nhs_travel_costs",
+      "nhs_optical_vouchers",
+      "delay_repay",
+      "section_75_claim",
+      "nhs_health_check",
+      "voter_authority_certificate",
+      "crisis_resilience_fund",
+      "homelessness_help",
+      "social_housing_application",
+      "legal_aid",
+      "social_tariff_broadband",
+      "court_fee_remission",
+      "free_nhs_dental",
+      "cold_weather_payment",
+      "free_nhs_prescriptions",
+      "free_nhs_sight_tests"
+    ],
+    "expectedEntitlements": [
+      "universal_credit"
+    ],
+    "entitlementHits": 1,
+    "entitlementMisses": [],
+    "bundleSizePass": true,
+    "scores": {
+      "completeness": 1,
+      "gatePass": 1,
+      "noPrematureComplete": 1,
+      "bundleCorrectness": 1,
+      "overall": 1
+    },
+    "pass": true
+  },
+  {
+    "id": "MT22",
+    "name": "England single renter — CTR enrichment with precise postcode",
+    "turns": [
+      {
+        "turnIndex": 0,
+        "userMessage": "Hi, I'm 28 and single, I just got made redundant last week",
+        "assistantResponse": "I'm sorry to hear about your job loss. It's a tough time.\n\nDo any children live with you? If so, how old are they?",
+        "inputTokens": 4359,
+        "outputTokens": 62,
+        "latencyMs": 475
+      },
+      {
+        "turnIndex": 1,
+        "question": "Do any children live with you? If so, how old are they?",
+        "userMessage": "No children",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 2,
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "Nothing",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 3,
+        "question": "What is your housing situation?",
+        "userMessage": "Rent privately",
+        "assistantResponse": "Do you have a health condition or disability that affects daily life?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 4,
+        "question": "Do you have a health condition or disability that affects daily life?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
+        "userMessage": "M1 1AE",
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      }
+    ],
+    "finalPersonData": {
+      "children": [],
+      "age": 28,
+      "relationship_status": "single",
+      "employment_status": "unemployed",
+      "recently_redundant": true,
+      "children_confirmed": true,
+      "gross_annual_income": 0,
+      "income_band": "under_7400",
+      "housing_tenure": "rent_private",
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
+      "postcode": "M1 1AE",
+      "nation": "england",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
+    },
+    "finalSituations": [
+      "lost_job"
     ],
     "gatePass": true,
     "prematureCompletes": 0,
     "bundleBuilt": true,
     "bundleEntitlements": [
       "universal_credit",
-      "free_childcare_30hrs",
-      "free_childcare_15hrs_universal",
-      "child_benefit",
-      "tax_free_childcare",
-      "marriage_allowance",
+      "council_tax_single_person_discount",
+      "statutory_redundancy_pay",
+      "overpaid_tax_refund",
+      "ni_credits",
+      "water_social_tariff",
+      "new_style_jsa",
+      "flight_compensation_uk261",
+      "nhs_travel_costs",
+      "nhs_optical_vouchers",
+      "warm_home_discount",
+      "delay_repay",
+      "section_75_claim",
+      "free_courses_for_jobs",
+      "free_english_maths_esol",
+      "priority_services_energy",
+      "crisis_resilience_fund",
       "council_tax_support_working_age",
-      "free_school_meals"
+      "social_tariff_broadband",
+      "court_fee_remission",
+      "free_nhs_dental",
+      "cold_weather_payment",
+      "free_nhs_prescriptions",
+      "free_nhs_sight_tests"
     ],
     "expectedEntitlements": [
-      "child_benefit",
-      "free_childcare_15hrs_universal"
+      "universal_credit",
+      "council_tax_support_working_age"
     ],
     "entitlementHits": 2,
     "entitlementMisses": [],
@@ -2456,193 +3647,163 @@
     "pass": true
   },
   {
-    "id": "MT20",
-    "name": "Young NEET care leaver — 18, sofa surfing, no income",
+    "id": "MT23",
+    "name": "Welsh single parent — CTR Wales variant",
     "turns": [
       {
         "turnIndex": 0,
-        "userMessage": "I'm 18, just left care and I've got nowhere to go",
-        "assistantResponse": "I'm really sorry to hear that you're in this tough situation. It's important to know that support is available for young people like you. Let's start by figuring out a few details to see what might help you the most.\n\nFirst, can you tell me if you are living alone or with anyone else right now?",
-        "extractedFields": {
-          "age": 18,
-          "housing_tenure": "homeless"
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7125,
-        "outputTokens": 150,
-        "latencyMs": 682
+        "userMessage": "I'm a single mum, 30 years old, I have a 4-year-old daughter",
+        "assistantResponse": "That sounds like a lot to manage. I'm here to help.\n\nWhat is your work situation?",
+        "inputTokens": 4364,
+        "outputTokens": 67,
+        "latencyMs": 456
       },
       {
         "turnIndex": 1,
-        "userMessage": "I'm staying on a mate's sofa, no job",
-        "assistantResponse": "Thank you for sharing that. It sounds like you're in a bit of a tough spot. To help you find the right support, could you let me know roughly what your household income is? It doesn't need to be exact—just a ballpark figure will do.",
-        "extractedFields": {
-          "employment_status": "unemployed"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7634,
-        "outputTokens": 147,
-        "latencyMs": 767
+        "question": "What is your work situation?",
+        "userMessage": "Employed",
+        "assistantResponse": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 2,
-        "userMessage": "nothing, no money at all",
-        "assistantResponse": "Thank you for letting me know. It's really important to know that you're not alone, and there are options available for you. Since you mentioned you have no income at the moment, can you tell me if you rent or own your home? This will help us understand your housing situation better.",
-        "extractedFields": {
-          "gross_annual_income": 0,
-          "income_band": "under_7400"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7711,
-        "outputTokens": 63,
-        "latencyMs": 546
+        "question": "Roughly how much do you get a year before tax, from work or pensions? Do not count benefits.",
+        "userMessage": "about £9,000 a year",
+        "assistantResponse": "What is your housing situation?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       },
       {
         "turnIndex": 3,
-        "userMessage": "SE1 7QY",
-        "assistantResponse": "Thank you for sharing that information. To make sure we can find the best support for you, could you tell me if you have any children? If you do, please let me know their ages too. This will help us understand your family situation better.",
-        "extractedFields": {
-          "postcode": "SE1 7QY"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7809,
-        "outputTokens": 52,
-        "latencyMs": 459
+        "question": "What is your housing situation?",
+        "userMessage": "Rent privately",
+        "assistantResponse": "Do you or your children have a health condition or disability?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 4,
+        "question": "Do you or your children have a health condition or disability?",
+        "userMessage": "No",
+        "assistantResponse": "Do you have savings of more than £6,000?",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 5,
+        "question": "Do you have savings of more than £6,000?",
+        "userMessage": "No",
+        "assistantResponse": "What is your postcode? A full one helps most, for example to work out local help.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 6,
+        "question": "What is your postcode? A full one helps most, for example to work out local help.",
+        "userMessage": "SA1 1DP",
+        "assistantResponse": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 7,
+        "question": "Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.",
+        "userMessage": "None of these",
+        "assistantResponse": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 8,
+        "question": "Before I show your results: are you already getting any benefits, such as Universal Credit, Pension Credit, PIP or Council Tax Reduction? Name any you get.",
+        "userMessage": "None",
+        "assistantResponse": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
+      },
+      {
+        "turnIndex": 9,
+        "question": "How much is your rent a month? If you share it, give your share. It shows how much help with rent you might get.",
+        "userMessage": "Skip",
+        "assistantResponse": "Thanks. Your results are below.",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "latencyMs": 0
       }
     ],
     "finalPersonData": {
-      "children": [],
-      "age": 18,
-      "housing_tenure": "homeless",
-      "employment_status": "unemployed",
-      "gross_annual_income": 0,
-      "income_band": "under_7400",
-      "postcode": "SE1 7QY"
+      "children": [
+        {
+          "age": 4,
+          "has_additional_needs": false,
+          "disability_benefit": "none",
+          "in_education": false
+        }
+      ],
+      "age": 30,
+      "relationship_status": "single",
+      "children_confirmed": true,
+      "has_children_without_ages": false,
+      "employment_status": "employed",
+      "gross_annual_income": 9000,
+      "income_band": "under_12570",
+      "housing_tenure": "rent_private",
+      "has_disability_or_health_condition": false,
+      "household_capital": 0,
+      "postcode": "SA1 1DP",
+      "nation": "wales",
+      "topics": [],
+      "topics_confirmed": true,
+      "claims_confirmed": true
     },
-    "finalSituations": [
-      "ageing_parent"
-    ],
+    "finalSituations": [],
     "gatePass": true,
     "prematureCompletes": 0,
     "bundleBuilt": true,
     "bundleEntitlements": [
       "universal_credit",
-      "nhs_travel_costs",
-      "nhs_optical_vouchers",
+      "nhs_low_income_scheme",
+      "council_tax_reduction_wales",
+      "child_benefit",
+      "council_tax_single_person_discount",
+      "water_social_tariff",
+      "childcare_offer_wales",
+      "tax_free_childcare",
+      "discretionary_assistance_fund_wales",
+      "help_to_save",
+      "flight_compensation_uk261",
       "warm_home_discount",
-      "eco_home_insulation",
-      "council_tax_support_working_age",
-      "court_fee_remission",
-      "free_nhs_dental",
+      "welsh_government_fuel_support",
+      "delay_repay",
+      "section_75_claim",
+      "free_breakfast_clubs",
+      "priority_services_energy",
+      "wales_nest",
+      "wales_period_products",
       "social_tariff_broadband",
+      "court_fee_remission",
+      "free_school_meals",
       "cold_weather_payment",
       "free_nhs_prescriptions",
-      "free_nhs_sight_tests"
-    ],
-    "expectedEntitlements": [
-      "universal_credit"
-    ],
-    "entitlementHits": 1,
-    "entitlementMisses": [],
-    "bundleSizePass": true,
-    "scores": {
-      "completeness": 1,
-      "gatePass": 1,
-      "noPrematureComplete": 1,
-      "bundleCorrectness": 1,
-      "overall": 1
-    },
-    "pass": true
-  },
-  {
-    "id": "MT21",
-    "name": "Homeless rough sleeper — no fixed address",
-    "turns": [
-      {
-        "turnIndex": 0,
-        "userMessage": "I am sleeping rough and have nowhere to go",
-        "assistantResponse": "I'm really sorry to hear that you're in such a tough situation. It's important to know that there are supports available to help people in need. Let's start by gathering some basic information to see what might be available to you.\n\nFirst, can you tell me roughly what your household income is? It doesn't need to be exact — just a ballpark figure will help.",
-        "extractedFields": {
-          "housing_tenure": "homeless"
-        },
-        "stageTransition": "questions",
-        "prematureComplete": false,
-        "inputTokens": 7116,
-        "outputTokens": 191,
-        "latencyMs": 798
-      },
-      {
-        "turnIndex": 1,
-        "userMessage": "I'm 40, been on the streets about 3 months",
-        "assistantResponse": "Thank you for sharing that with me. It's important to know that there are supports available for people in your situation. To help us understand what might be available to you, could you tell me roughly what your household income is? Again, it doesn't need to be exact — just a ballpark figure will help.",
-        "extractedFields": {
-          "age": 40,
-          "housing_tenure": "homeless",
-          "employment_status": "unemployed"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7629,
-        "outputTokens": 66,
-        "latencyMs": 471
-      },
-      {
-        "turnIndex": 2,
-        "userMessage": "not working, no income",
-        "assistantResponse": "Thank you for letting me know. It's important to know that there are supports available for people who are unemployed and without income. To continue helping you, could you please tell me your full postcode? This will help us check what local support is available to you.",
-        "extractedFields": {
-          "gross_annual_income": 0,
-          "income_band": "under_7400",
-          "employment_status": "unemployed"
-        },
-        "prematureComplete": false,
-        "inputTokens": 7722,
-        "outputTokens": 55,
-        "latencyMs": 537
-      },
-      {
-        "turnIndex": 3,
-        "userMessage": "I'm in Birmingham, around B5",
-        "assistantResponse": "Thank you for sharing that with you. Birmingham, B5 area, sounds right. To make sure we can find the best support for you, could you please confirm your exact postcode? This will help us check what local support is available to you. If you prefer, just the first part is fine if you're not comfortable giving the full one.",
-        "extractedFields": {},
-        "prematureComplete": false,
-        "inputTokens": 7815,
-        "outputTokens": 72,
-        "latencyMs": 544
-      }
-    ],
-    "finalPersonData": {
-      "children": [],
-      "housing_tenure": "homeless",
-      "age": 40,
-      "employment_status": "unemployed",
-      "gross_annual_income": 0,
-      "income_band": "under_7400"
-    },
-    "finalSituations": [
-      "homeless"
-    ],
-    "gatePass": true,
-    "prematureCompletes": 0,
-    "bundleBuilt": true,
-    "bundleEntitlements": [
-      "universal_credit",
-      "nhs_travel_costs",
-      "nhs_optical_vouchers",
-      "warm_home_discount",
-      "eco_home_insulation",
-      "council_tax_support_working_age",
-      "court_fee_remission",
       "free_nhs_dental",
-      "social_tariff_broadband",
-      "cold_weather_payment",
-      "free_nhs_prescriptions",
-      "free_nhs_sight_tests"
+      "free_nhs_sight_tests",
+      "nhs_travel_costs",
+      "nhs_optical_vouchers"
     ],
     "expectedEntitlements": [
-      "universal_credit"
+      "child_benefit",
+      "council_tax_reduction_wales"
     ],
-    "entitlementHits": 1,
+    "entitlementHits": 2,
     "entitlementMisses": [],
     "bundleSizePass": true,
     "scores": {

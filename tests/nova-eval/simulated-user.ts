@@ -3,7 +3,8 @@
  * from the facts a scenario says are true of them.
  */
 import type { PersonData, IncomeBand, HousingTenure, EmploymentStatus } from '../../src/types/person.ts'
-import type { QuestionId } from '../../src/engine/questions.ts'
+import type { CoreQuestionId, QuestionId } from '../../src/engine/questions.ts'
+import { NO_TOPICS } from '../../src/engine/topics.ts'
 
 const INCOME: Record<IncomeBand, string> = {
   under_7400: 'Nothing',
@@ -59,5 +60,13 @@ export function simulatedReply(id: QuestionId, facts: Partial<PersonData>): stri
     case 'full_postcode': return facts.postcode ?? 'Skip'
     case 'existing_claims': return facts.disability_benefit_received?.startsWith('pip') ? `I'm on ${facts.disability_benefit_received.replaceAll('_', ' ').replace('pip', 'PIP')}` : 'None'
     case 'rent_help': return 'Yes, all of it'
+    case 'topics': return NO_TOPICS
+    // Follow-up and topic questions can all be passed over. A new core question
+    // with no answer above stops the build here
+    default: {
+      const passedOver: Exclude<QuestionId, CoreQuestionId> = id
+      void passedOver
+      return 'Skip'
+    }
   }
 }

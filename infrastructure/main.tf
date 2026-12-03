@@ -1,6 +1,6 @@
 # =============================================================================
 # Check My Benefits — AWS Infrastructure
-# S3 + CloudFront static site with Lambda chat API (Bedrock Nova Micro)
+# S3 + CloudFront static site with Lambda chat API (Bedrock Nova Lite)
 # =============================================================================
 
 # -----------------------------------------------------------------------------
@@ -142,7 +142,7 @@ resource "aws_s3_bucket_policy" "website" {
 }
 
 # -----------------------------------------------------------------------------
-# Lambda — Chat API (Bedrock Nova Micro)
+# Lambda — Chat API (Bedrock Nova Lite)
 # -----------------------------------------------------------------------------
 
 resource "aws_iam_role" "lambda" {
@@ -450,7 +450,13 @@ resource "aws_api_gateway_deployment" "chat" {
   ]
 
   # A gateway only serves what was last deployed: without this, adding or
-  # removing a method changes nothing that visitors reach
+  # removing a method changes nothing that visitors reach.
+  #
+  # After REMOVING a method, apply twice. Terraform makes the new deployment
+  # before it deletes the method, so the first deployment still contains it (and
+  # a method with nothing behind it answers 500). The second run is:
+  #   terraform plan -replace=aws_api_gateway_deployment.chat -out=tfplan
+  #   terraform apply tfplan
   triggers = {
     methods = sha1(jsonencode([
       aws_api_gateway_method.chat_post.id,

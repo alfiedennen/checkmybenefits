@@ -20,15 +20,16 @@ import { HOME_HOUSING_RULES } from './home-housing-rules.ts'
 import { EDUCATION_CHILDREN_RULES } from './education-children-rules.ts'
 import { HEALTH_CARE_RULES } from './health-care-rules.ts'
 import { isPensionAge, isWorkingAge, pensionAgeStatus } from './state-pension-age.ts'
+import {
+  BASIC_RATE_LIMIT, COURT_FEE_SAVINGS_LIMIT, NI_RECORD_YEARLY_PAY, PERSONAL_ALLOWANCE, SAVINGS_LIMIT, SCREEN_LOW_INCOME,
+  WALES_CHILDCARE_OFFER_INCOME_LIMIT, WALES_HELP_TO_STAY_INCOME_LIMIT, WINTER_FUEL_INCOME_LIMIT,
+} from './limits.ts'
 
-
-/** Winter Fuel Payment is taken back through tax from anyone with total income above this. */
-const WINTER_FUEL_INCOME_LIMIT = 35000
 
 /** No Council Tax Reduction scheme reaches households this far up the income scale */
 const ABOVE_MEANS_TESTS = new Set(['under_60000', 'under_100000', 'under_125140', 'over_125140'])
 /** Two people cannot be a non-taxpayer plus a basic-rate taxpayer above this between them */
-const MARRIAGE_ALLOWANCE_HOUSEHOLD_LIMIT = 12570 + 50270
+const MARRIAGE_ALLOWANCE_HOUSEHOLD_LIMIT = PERSONAL_ALLOWANCE + BASIC_RATE_LIMIT
 
 export interface EligibilityResult {
   id: string
@@ -113,6 +114,9 @@ const fromVerdicts = (rules: typeof WORK_FAMILY_RULES): Record<string, RuleCheck
     return { id, eligible: confidence !== null, confidence: confidence ?? 'likely' }
   }]))
 
+/** Whether an entry has a rule of its own. Without one it would be offered to everyone */
+export const hasRule = (id: string): boolean => Object.hasOwn(RULE_MAP, id)
+
 const RULE_MAP: Record<string, RuleChecker> = {
   ...fromVerdicts(WORK_FAMILY_RULES),
   ...fromVerdicts(TAX_SAVINGS_RULES),
@@ -175,17 +179,17 @@ const RULE_MAP: Record<string, RuleChecker> = {
     const mixedAge = isMixedAgeCouple(person)
     if (age < 18 || (!isWorkingAge(age) && !mixedAge))
       return { id: 'universal_credit', eligible: false, confidence: 'likely' }
-    if ((person.household_capital ?? 0) >= 16000)
+    if ((person.household_capital ?? 0) >= SAVINGS_LIMIT)
       return { id: 'universal_credit', eligible: false, confidence: 'likely' }
     // Our sums are for working-age claimants, so for a pensioner with a younger partner we only say to look
     if (mixedAge)
-      return { id: 'universal_credit', eligible: !hasIncomeFigure(person) || incomeLimits(person)[0] < 50270, confidence: 'worth_checking' }
+      return { id: 'universal_credit', eligible: !hasIncomeFigure(person) || incomeLimits(person)[0] < BASIC_RATE_LIMIT, confidence: 'worth_checking' }
     if (!hasIncomeFigure(person))
       return { id: 'universal_credit', eligible: false, confidence: 'likely' }
     const estimate = estimateUniversalCredit(person)
     if (estimate.high <= 0) {
       // Rent we could not count, or childcare help, can still leave an award
-      const mayHaveMore = ((isRenting(person) && !housingElement(person)) || person.children.length > 0) && incomeLimits(person)[0] < 50270
+      const mayHaveMore = ((isRenting(person) && !housingElement(person)) || person.children.length > 0) && incomeLimits(person)[0] < BASIC_RATE_LIMIT
       return { id: 'universal_credit', eligible: mayHaveMore, confidence: 'worth_checking' }
     }
     if (student === 'depends')
@@ -318,7 +322,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
     if (fed.length === 0) return { id: 'free_school_meals', eligible: false, confidence: 'likely' }
     const inEngland = person.nation === undefined || person.nation === 'england'
     const universal = fed.every((c) => c.age <= universalMealsAge(person))
-    const sure = universal || (inEngland ? estimateUniversalCredit(person).low > 0 : incomeLimits(person)[1] <= 16000)
+    const sure = universal || (inEngland ? estimateUniversalCredit(person).low > 0 : incomeLimits(person)[1] <= SCREEN_LOW_INCOME)
     // Northern Ireland has no route on income alone, so without the benefit it is only something to check
     if (person.nation === 'northern_ireland' && !person.claimed_benefits?.some((b) => b === 'universal_credit' || b === 'pension_credit'))
       return { id: 'free_school_meals', eligible: true, confidence: 'worth_checking' }
@@ -368,7 +372,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
     }
     // Needs one basic-rate taxpayer and one person under the Personal Allowance
     const [lowest, highest] = incomeLimits(person)
-    const noTaxpayer = person.income_band !== undefined && highest <= 12570
+    const noTaxpayer = person.income_band !== undefined && highest <= PERSONAL_ALLOWANCE
     if (noTaxpayer || lowest > MARRIAGE_ALLOWANCE_HOUSEHOLD_LIMIT) return { id: 'marriage_allowance', eligible: false, confidence: 'likely' }
     return { id: 'marriage_allowance', eligible: true, confidence: 'possible' }
   },
@@ -510,7 +514,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
   nhs_low_income_scheme: (person) => {
     // For people NOT already on qualifying benefits but on low income
     const capital = person.household_capital ?? 0
-    if (capital >= 16000)
+    if (capital >= SAVINGS_LIMIT)
       return { id: 'nhs_low_income_scheme', eligible: false, confidence: 'likely' }
     // For a student without a qualifying benefit this is the way to help with health costs
     const student = studentClaim(person)
@@ -797,7 +801,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
     )
       return { id: 'court_fee_remission', eligible: true, confidence: 'possible' }
     // Low income + low capital
-    if (person.income_band === 'under_16000' && (person.household_capital ?? 0) < 4000)
+    if (person.income_band === 'under_16000' && (person.household_capital ?? 0) < COURT_FEE_SAVINGS_LIMIT)
       return { id: 'court_fee_remission', eligible: true, confidence: 'possible' }
     return { id: 'court_fee_remission', eligible: false, confidence: 'likely' }
   },
@@ -870,7 +874,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
   ni_voluntary_contributions: (person) => {
     const age = person.age ?? 30
     // Work and Universal Credit both add to the National Insurance record already
-    const building = (person.employment_status === 'employed' && incomeLimits(person)[1] >= 7000) || (age >= 50 && getsUniversalCredit(person))
+    const building = (person.employment_status === 'employed' && incomeLimits(person)[1] >= NI_RECORD_YEARLY_PAY) || (age >= 50 && getsUniversalCredit(person))
     if (age >= 50 && isWorkingAge(age) && !building)
       return { id: 'ni_voluntary_contributions', eligible: true, confidence: 'worth_checking' }
     return { id: 'ni_voluntary_contributions', eligible: false, confidence: 'likely' }
@@ -882,7 +886,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
     if (person.nation !== 'wales' || !paysHouseholdBills(person))
       return { id: 'council_tax_reduction_wales', eligible: false, confidence: 'likely' }
     // Savings of £16,000 or more rule it out, except with the guarantee part of Pension Credit
-    if ((person.household_capital ?? 0) >= 16000 && !person.claimed_benefits?.includes('pension_credit'))
+    if ((person.household_capital ?? 0) >= SAVINGS_LIMIT && !person.claimed_benefits?.includes('pension_credit'))
       return { id: 'council_tax_reduction_wales', eligible: false, confidence: 'likely' }
     // On a qualifying benefit, or on a low income
     if (getsMeansTestedBenefit(person))
@@ -907,7 +911,7 @@ const RULE_MAP: Record<string, RuleChecker> = {
       return { id: 'childcare_offer_wales', eligible: false, confidence: 'likely' }
     const hasChild3to4 = person.children.some((c) => c.age >= 3 && c.age <= 4)
     // £100,000 is the most each parent can earn; we only hold a household figure
-    if (!hasChild3to4 || (hasIncomeFigure(person) && incomeLimits(person)[0] >= 100000 * (isCoupleish(person) ? 2 : 1)))
+    if (!hasChild3to4 || (hasIncomeFigure(person) && incomeLimits(person)[0] >= WALES_CHILDCARE_OFFER_INCOME_LIMIT * (isCoupleish(person) ? 2 : 1)))
       return { id: 'childcare_offer_wales', eligible: false, confidence: 'likely' }
     if (
       person.employment_status === 'employed' ||
@@ -958,8 +962,8 @@ const RULE_MAP: Record<string, RuleChecker> = {
   help_to_stay_wales: (person) => {
     const no = { id: 'help_to_stay_wales', eligible: false, confidence: 'likely' } as const
     // A loan for homeowners struggling with a mortgage, with a household income of £67,000 or less
-    if (person.nation !== 'wales' || person.housing_tenure !== 'mortgage' || incomeLimits(person)[0] > 67000) return no
-    const struggling = person.recently_redundant || person.employment_status === 'unemployed' || (hasIncomeFigure(person) && incomeLimits(person)[0] < 16000)
+    if (person.nation !== 'wales' || person.housing_tenure !== 'mortgage' || incomeLimits(person)[0] > WALES_HELP_TO_STAY_INCOME_LIMIT) return no
+    const struggling = person.recently_redundant || person.employment_status === 'unemployed' || (hasIncomeFigure(person) && incomeLimits(person)[0] < SCREEN_LOW_INCOME)
     return struggling ? { id: 'help_to_stay_wales', eligible: true, confidence: 'worth_checking' } : no
   },
 

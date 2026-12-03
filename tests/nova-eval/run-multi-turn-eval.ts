@@ -2,9 +2,9 @@ import { createBedrockClient } from './bedrock-client.ts'
 import { ALL_MULTI_TURN_SCENARIOS, type MultiTurnScenario } from './multi-turn-scenarios.ts'
 import { parseAIResponse } from '../../src/services/ai.ts'
 import { buildSystemPrompt } from '../../src/services/system-prompt.ts'
-import { createSession, runTurn, type TurnDeps } from '../../src/engine/turn.ts'
+import { createSession, type TurnDeps } from '../../src/engine/turn.ts'
 import { lookupPostcode, countryToNation } from '../../src/services/postcodes.ts'
-import { simulatedReply } from './simulated-user.ts'
+import { converse } from './converse.ts'
 import { buildBundle } from '../../src/engine/bundle-builder.ts'
 import { hasCriticalFields } from '../../src/engine/critical-fields.ts'
 import type { PersonData } from '../../src/types/person.ts'
@@ -169,9 +169,6 @@ async function main() {
   process.exit(passed === results.length ? 0 : 1)
 }
 
-/** More turns than this means the conversation is going round in circles. */
-const MAX_TURNS = 16
-
 async function runScenario(
   scenario: MultiTurnScenario,
   callBedrock: ReturnType<typeof createBedrockClient>,
@@ -179,7 +176,6 @@ async function runScenario(
   let session = createSession()
   const messages: Array<{ role: 'user' | 'assistant'; content: string }> = []
   const turnResults: TurnResult[] = []
-  // Results shown before the facts that shape them were collected
   let prematureCompletes = 0
   let usage = { inputTokens: 0, outputTokens: 0, latencyMs: 0 }
 
@@ -198,26 +194,18 @@ async function runScenario(
   }
 
   try {
-    let userMessage: string | undefined = scenario.turns[0]
-    for (let i = 0; userMessage !== undefined && i < MAX_TURNS; i++) {
-      const question = session.pending?.message
-      messages.push({ role: 'user', content: userMessage })
-      usage = { inputTokens: 0, outputTokens: 0, latencyMs: 0 }
-      const turn = await runTurn(session, userMessage, deps)
-      session = turn.session
-      messages.push({ role: 'assistant', content: turn.reply.content })
-      turnResults.push({
-        turnIndex: i,
-        question,
-        userMessage,
-        assistantResponse: turn.reply.content,
-        inputTokens: usage.inputTokens,
-        outputTokens: usage.outputTokens,
-        latencyMs: usage.latencyMs,
-      })
-      if (session.complete && !hasCriticalFields(session.person)) prematureCompletes++
-      userMessage = session.pending ? simulatedReply(session.pending.id, scenario.expectedPersonData) : undefined
-    }
+    const conversation = await converse(scenario.turns[0], scenario.expectedPersonData, deps, {
+      sending: (content) => {
+        messages.push({ role: 'user', content })
+        usage = { inputTokens: 0, outputTokens: 0, latencyMs: 0 }
+      },
+      replied: ({ turn, question, userMessage, reply }) => {
+        messages.push({ role: 'assistant', content: reply })
+        turnResults.push({ turnIndex: turn, question, userMessage, assistantResponse: reply, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, latencyMs: usage.latencyMs })
+      },
+    })
+    session = conversation.session
+    prematureCompletes = conversation.prematureCompletes
 
     const personData = session.person
     const situations = session.situations

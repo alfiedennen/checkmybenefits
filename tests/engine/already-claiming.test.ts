@@ -164,7 +164,7 @@ describe('bundle for someone already on Universal Credit', () => {
     expect(results.find((e) => e.id === 'flight_compensation_uk261')?.value_type).toBe('one_off')
     expect(results.find((e) => e.id === 'court_fee_remission')?.value_type).toBe('conditional')
     const regular = results.filter((e) => e.value_type === 'recurring')
-    expect(b.total_estimated_annual_value.high).toBe(regular.reduce((s, e) => s + e.estimated_annual_value.high, 0))
+    expect(b.total_estimated_annual_value.high).toBe(Math.round(regular.reduce((s, e) => s + e.estimated_annual_value.high, 0)))
     expect(b.total_estimated_annual_value.high).toBeLessThan(6000)
   })
 

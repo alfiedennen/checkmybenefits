@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { crawlDelayOf, createPacer } from '../../scripts/polite.ts'
+import { crawlDelayOf, createPacer, readRobots } from '../../scripts/polite.ts'
 
 const ROBOTS = `# a comment
 User-agent: MJ12bot
@@ -32,6 +32,14 @@ describe('waiting as long as a site asks', () => {
     await turn('https://quick.example/a')
     await turn('https://quick.example/b')
     expect(waits).toEqual([10_000, 10_000])
+  })
+
+  it('takes a missing robots.txt as no rules, and a refused one as unknown', async () => {
+    const answering = (status: number) => (async () => new Response('', { status })) as typeof fetch
+    expect(await readRobots('https://x.example', answering(404))).toBe('')
+    expect(await readRobots('https://x.example', answering(410))).toBe('')
+    await expect(readRobots('https://x.example', answering(403))).rejects.toThrow('403')
+    await expect(readRobots('https://x.example', answering(503))).rejects.toThrow('503')
   })
 
   it('reads a site slowly when its robots.txt cannot be read, and caps a very long wait', async () => {

@@ -8,6 +8,7 @@ import { trustedModelData } from '../../src/engine/turn.ts'
 import { buildBundle } from '../../src/engine/bundle-builder.ts'
 import { createEmptyPerson, type PersonData, type ChildData } from '../../src/types/person.ts'
 import limits from '../../src/data/rent-limits.json'
+import { publicationUrl } from '../../scripts/rent-limit-helpers.ts'
 import benefitRates from '../../src/data/benefit-rates.json'
 
 const child = (age: number, over: Partial<ChildData> = {}): ChildData => ({ age, has_additional_needs: false, disability_benefit: 'none', in_education: age >= 4, ...over })
@@ -21,12 +22,18 @@ async function run(over: Partial<PersonData>) {
 }
 
 describe('local rent limits', () => {
-  // Figures from the monthly Universal Credit tables on GOV.UK, 2026 to 2027
-  it('holds the official figures', () => {
+  // The figures themselves are replaced each April by scripts/update-rent-limits.ts
+  it('holds five monthly figures for every area, from the publication it names', () => {
     expect(limits.areas).toHaveLength(192)
-    expect(area('Ashford').monthly).toEqual([393.24, 750, 850, 1097.8, 1440])
-    expect(area('Cardiff').monthly).toEqual([366.1, 650, 825, 925, 1300])
-    expect(area('Lothian').monthly).toEqual([475, 750, 970, 1375, 2180])
+    for (const a of limits.areas) {
+      expect(a.monthly, a.name).toHaveLength(5)
+      for (const [i, amount] of a.monthly.entries()) {
+        expect(amount, a.name).toBeGreaterThan(100)
+        // More bedrooms never allow less
+        if (i > 1) expect(amount, a.name).toBeGreaterThanOrEqual(a.monthly[i - 1])
+      }
+    }
+    expect(limits.source).toBe(publicationUrl(limits.tax_year))
   })
 
   it.each([['BA1 5LR', 'Bath'], ['bd11hu', 'Bradford & South Dales'], ['CF10 1EP', 'Cardiff']])('finds the area for %s', async (postcode, name) => {
@@ -71,9 +78,12 @@ describe('bedrooms and rate', () => {
 
   it('caps private rent at the limit, and trims social rent only at the bottom of the range', () => {
     const areas = [area('Cardiff')]
-    expect(housingElement(person({ age: 40, housing_tenure: 'rent_private', monthly_rent: 900, rent_areas: areas }))).toEqual({ low: 650, high: 650 })
-    expect(housingElement(person({ age: 40, housing_tenure: 'rent_private', monthly_rent: 500, rent_areas: areas }))).toEqual({ low: 500, high: 500 })
-    expect(housingElement(person({ housing_tenure: 'rent_social', monthly_rent: 400 }))).toEqual({ low: 300, high: 400 })
+    // One adult of 40 with no children is allowed one bedroom
+    const limit = areas[0].monthly[1]
+    expect(housingElement(person({ age: 40, housing_tenure: 'rent_private', monthly_rent: limit + 250, rent_areas: areas }))).toEqual({ low: limit, high: limit })
+    expect(housingElement(person({ age: 40, housing_tenure: 'rent_private', monthly_rent: limit - 150, rent_areas: areas }))).toEqual({ low: limit - 150, high: limit - 150 })
+    const trimmed = 400 * (1 - benefitRates.rates.housing_benefit_spare_rooms_pct / 100)
+    expect(housingElement(person({ housing_tenure: 'rent_social', monthly_rent: 400 }))).toEqual({ low: trimmed, high: 400 })
     expect(housingElement(person({ housing_tenure: 'rent_private', monthly_rent: 900 }))).toBeNull()
     expect(housingElement(person({ housing_tenure: 'mortgage', monthly_rent: 900 }))).toBeNull()
   })

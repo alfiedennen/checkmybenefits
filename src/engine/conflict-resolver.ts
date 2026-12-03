@@ -2,6 +2,8 @@ import type { ConflictEdge, ConflictResolution } from '../types/entitlements.ts'
 import type { PersonData } from '../types/person.ts'
 import type { PolicyEngineCalculatedBenefits } from '../types/policyengine.ts'
 import { pensionAgeStatus, isPensionAge } from './state-pension-age.ts'
+import { TAX_FREE_CHILDCARE_MAX_PER_CHILD, UC_CHILDCARE_PCT } from './limits.ts'
+import { formatRate } from '../utils/fill-rate-placeholders.ts'
 
 const NEAR_PENSION_AGE_ADVICE =
   'State Pension age is rising from 66 to 67, so which applies depends on your date of birth. Check yours at gov.uk/state-pension-age.'
@@ -72,12 +74,14 @@ function hasIds(a: string, b: string, id1: string, id2: string): boolean {
   return (a === id1 && b === id2) || (a === id2 && b === id1)
 }
 
+const CHILDCARE_REASONING = `These are mutually exclusive — you can only use one. UC childcare element covers ${UC_CHILDCARE_PCT}% of costs (usually better for lower incomes). Tax-Free Childcare adds 20% to your payments (up to ${formatRate(TAX_FREE_CHILDCARE_MAX_PER_CHILD)}/child/year).`
+
 function resolveTfcVsUc(personData: PersonData, peResults?: PolicyEngineCalculatedBenefits | null): ConflictResolution {
   // If PE gives us UC childcare element, compare directly with TFC cap
   const ucChildcare = peResults?.universal_credit_components?.childcare_element
   if (ucChildcare !== undefined) {
     const numChildren = personData.children.length
-    const tfcCap = numChildren * 2000 // £2,000/child/year max top-up
+    const tfcCap = numChildren * TAX_FREE_CHILDCARE_MAX_PER_CHILD // the most the government adds
     const recommendation = ucChildcare > tfcCap
       ? `UC Childcare Element (£${ucChildcare.toLocaleString()}/yr) is worth more than Tax-Free Childcare (up to £${tfcCap.toLocaleString()}/yr top-up).`
       : `Tax-Free Childcare (up to £${tfcCap.toLocaleString()}/yr top-up) may be worth more than UC Childcare Element (£${ucChildcare.toLocaleString()}/yr).`
@@ -89,7 +93,7 @@ function resolveTfcVsUc(personData: PersonData, peResults?: PolicyEngineCalculat
       option_b_id: 'universal_credit',
       recommendation,
       reasoning:
-        'These are mutually exclusive — you can only use one. UC childcare element covers 85% of costs (usually better for lower incomes). Tax-Free Childcare adds 20% to your payments (up to £2,000/child/year).',
+        CHILDCARE_REASONING,
     }
   }
 
@@ -100,7 +104,7 @@ function resolveTfcVsUc(personData: PersonData, peResults?: PolicyEngineCalculat
     personData.income_band === 'under_25000'
 
   const recommendation = isLowerIncome
-    ? 'UC Childcare Element is likely better for your income level — it covers 85% of childcare costs.'
+    ? `UC Childcare Element is likely better for your income level — it covers ${UC_CHILDCARE_PCT}% of childcare costs.`
     : 'Tax-Free Childcare (20% government top-up) may be better at your income level. Check both.'
 
   return {
@@ -110,7 +114,7 @@ function resolveTfcVsUc(personData: PersonData, peResults?: PolicyEngineCalculat
     option_b_id: 'universal_credit',
     recommendation,
     reasoning:
-      'These are mutually exclusive — you can only use one. UC childcare element covers 85% of costs (usually better for lower incomes). Tax-Free Childcare adds 20% to your payments (up to £2,000/child/year).',
+      CHILDCARE_REASONING,
   }
 }
 

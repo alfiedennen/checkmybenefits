@@ -19,6 +19,7 @@ jobs:
   # can do no more than spoil a build that the tests and the checks below then see.
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
 
@@ -76,6 +77,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       id-token: write
       contents: read
@@ -121,6 +123,11 @@ jobs:
             --zip-file fileb://functions/email-forwarder.zip \
             --region eu-west-1
 
+      # Kept so that it can be put back if the new page turns out not to work
+      - name: Keep the home page that is live now
+        id: keep
+        run: aws s3 cp s3://checkmybenefits-website/index.html previous-index.html
+
       # Add the new hashed assets, with long cache. Old ones stay until the new
       # home page is live
       - name: Deploy assets (immutable cache)
@@ -146,12 +153,6 @@ jobs:
           aws cloudfront create-invalidation \
             --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
             --paths "/*"
-
-      - name: Remove old assets
-        run: |
-          aws s3 sync dist/assets s3://checkmybenefits-website/assets \
-            --cache-control "max-age=31536000,immutable" \
-            --delete
 
       # Post-deploy smoke test
       - name: Smoke test
@@ -184,3 +185,23 @@ jobs:
           done
           echo "Smoke test failed: the home page or $SCRIPT is not being served"
           exit 1
+
+      # The previous page's own scripts are still there, because old assets are
+      # only removed below. The functions stay as deployed: they are written to
+      # answer the previous page as well as the new one
+      - name: Put the previous home page back if the new one failed
+        if: failure() && steps.keep.outcome == 'success'
+        run: |
+          aws s3 cp previous-index.html s3://checkmybenefits-website/index.html \
+            --cache-control "max-age=0,must-revalidate" --content-type "text/html"
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/*"
+          echo "::error::The deploy failed and the previous home page was put back. The functions stay as just deployed; fix the change, or revert it, and merge."
+
+      # Only once the new page is known to work
+      - name: Remove old assets
+        run: |
+          aws s3 sync dist/assets s3://checkmybenefits-website/assets \
+            --cache-control "max-age=31536000,immutable" \
+            --delete

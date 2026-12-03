@@ -17,6 +17,12 @@ import { nextFollowUp, readFollowUpAnswer, followUpFor, type FollowUpId } from '
 import { TOPICS, NO_TOPICS, preTicked, readTicks, ticked, mentionedTopics, nextTopicQuestion, topicQuestion, quickReplies, type TopicQuestionId } from './topics.ts'
 import type { TickList } from '../types/conversation.ts'
 import { spelledNumbers } from '../services/money.ts'
+import { SAVINGS_IGNORED, SAVINGS_LIMIT } from './limits.ts'
+import { formatRate } from '../utils/fill-rate-placeholders.ts'
+
+/** Answers to the savings question, which quotes both limits */
+const OVER_THE_LIMIT = new RegExp(`\\b(?:over|more than)\\s*£?${SAVINGS_LIMIT / 1000}`)
+const BETWEEN_THE_LIMITS = new RegExp(`£?${SAVINGS_IGNORED / 1000},?000\\s*(?:to|-|–|and)`)
 
 export type CoreQuestionId =
   | 'cared_for'
@@ -171,7 +177,7 @@ const CORE_QUESTIONS: CoreQuestion[] = [
       p.household_capital === undefined &&
       !overPensionAge(p) &&
       ['under_7400', 'under_12570', 'under_16000', 'under_25000'].includes(p.income_band ?? ''),
-    ask: () => ({ message: 'Do you have savings of more than £6,000?', quickReplies: replies('No', '£6,000 to £16,000', 'Over £16,000') }),
+    ask: () => ({ message: `Do you have savings of more than ${formatRate(SAVINGS_IGNORED)}?`, quickReplies: replies('No', `${formatRate(SAVINGS_IGNORED)} to ${formatRate(SAVINGS_LIMIT)}`, `Over ${formatRate(SAVINGS_LIMIT)}`) }),
   },
   {
     id: 'postcode',
@@ -470,13 +476,13 @@ export function readAnswer(id: QuestionId, text: string, person: PersonData, sit
     }
     case 'savings': {
       const t = text.toLowerCase()
-      if (/\bover\s*£?16|\bmore than\s*£?16/.test(t)) return { household_capital: 20000 }
-      if (/£?6,?000\s*(?:to|-|–|and)/.test(t)) return { household_capital: 10000 }
+      if (OVER_THE_LIMIT.test(t)) return { household_capital: 20000 }
+      if (BETWEEN_THE_LIMITS.test(t)) return { household_capital: 10000 }
       // "Not really, a couple of hundred" is a figure
       const said = spelledNumbers(t)
       const hundreds = /\bhundred\b/.test(t) ? numbers(said)[0] : undefined
-      if (hundreds !== undefined && hundreds < 6000) return { household_capital: hundreds }
-      if (said !== t && (hundreds ?? numbers(said)[0] ?? 0) >= 6000) return { household_capital: numbers(said)[0] }
+      if (hundreds !== undefined && hundreds < SAVINGS_IGNORED) return { household_capital: hundreds }
+      if (said !== t && (hundreds ?? numbers(said)[0] ?? 0) >= SAVINGS_IGNORED) return { household_capital: numbers(said)[0] }
       if (NO.test(t) || /\b(?:nothing|hardly any|no savings|less than|under)\b/.test(t)) return { household_capital: 0 }
       const amount = numbers(t).find((n) => n >= 100)
       if (amount !== undefined) return { household_capital: amount }

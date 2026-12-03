@@ -12,6 +12,14 @@ export interface ValidationResult {
   rejected: string[]
 }
 
+/**
+ * A yearly rise is a few per cent, and the largest in recent memory was 10.1%
+ * (April 2023). A bigger move is far more often the wrong row of a table than a
+ * real change, so it is left out for a person to set by hand.
+ */
+export const REJECT_OVER_PCT = 15
+export const WARN_OVER_PCT = 10
+
 /** Validate a single rate value */
 function validateRate(key: string, newVal: number, oldVal: number | undefined): { errors: string[], warnings: string[] } {
   const errors: string[] = []
@@ -23,9 +31,9 @@ function validateRate(key: string, newVal: number, oldVal: number | undefined): 
 
   if (oldVal !== undefined && oldVal > 0) {
     const changePct = Math.abs((newVal - oldVal) / oldVal) * 100
-    if (changePct > 50) {
-      errors.push(`${key}: changed by ${changePct.toFixed(1)}% (${oldVal} → ${newVal}) — exceeds 50% threshold`)
-    } else if (changePct > 10) {
+    if (changePct > REJECT_OVER_PCT) {
+      errors.push(`${key}: changed by ${changePct.toFixed(1)}% (${oldVal} → ${newVal}) — more than ${REJECT_OVER_PCT}%`)
+    } else if (changePct > WARN_OVER_PCT) {
       warnings.push(`${key}: changed by ${changePct.toFixed(1)}% (${oldVal} → ${newVal})`)
     }
   }

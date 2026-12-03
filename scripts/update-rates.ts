@@ -24,7 +24,7 @@ import { resolve } from 'node:path'
 import { parseAllRates } from './parse-gov-uk-rates.js'
 import { validateRates } from './validate-rates.js'
 import { readSources, applyFigures, type RateSources } from './sourced-rates.js'
-import { EXPECTED_KEYS, findMissingKeys, nextTaxYear, taxYearFor, sourceUrlFor } from './rate-update-helpers.js'
+import { EXPECTED_KEYS, UPRATING_QUORUM, changedThisSeason, coreBenefitsIn, findMissingKeys, isUprating, nextTaxYear, notYetChanged, parserPageFor, taxYearFor, sourceUrlFor } from './rate-update-helpers.js'
 
 const RATES_PATH = resolve(import.meta.dirname ?? '.', '../src/data/benefit-rates.json')
 const SOURCES_PATH = resolve(import.meta.dirname ?? '.', 'rate-sources.json')
@@ -34,6 +34,8 @@ interface BenefitRatesFile {
   last_updated: string
   /** When the annual DWP rates last changed, which is what the tax year label rests on */
   core_rates_updated?: string
+  /** The day each of the yearly benefits last had a figure change, by benefit */
+  core_changed_on?: Record<string, string>
   source: string
   rates: Record<string, unknown>
 }
@@ -111,14 +113,28 @@ async function main() {
     }
   }
 
-  const coreChanged = changedCount
+  // The yearly DWP rates, which the year label rests on
+  const coreChanges = [...changes]
 
   // Figures read one by one from the page each is published on
-  const sourced = await readSources(JSON.parse(readFileSync(SOURCES_PATH, 'utf-8')) as RateSources)
+  const sources = JSON.parse(readFileSync(SOURCES_PATH, 'utf-8')) as RateSources
+  const sourced = await readSources(sources)
   const applied = applyFigures(updatedRates, sourced.found)
   updatedRates = applied.rates
   changes.push(...applied.changes)
   changedCount += applied.changes.length
+
+  /** Where a changed figure was read, and what else the pattern fitted there, for whoever reviews it */
+  const withPage = (change: string): string => {
+    const key = change.split(':')[0]
+    const source = sources[key]
+    if (!source) {
+      const page = parserPageFor(key)
+      return page ? `${change} ([page](${page}))` : change
+    }
+    const others = sourced.alsoFits[key]
+    return `${change} ([page](${source.url}))${others ? `. The first of ${others.length + 1} figures the pattern fits: the others are ${others.join(', ')}` : ''}`
+  }
 
   for (const c of changes) console.log(`  ✓ ${c}`)
 
@@ -153,32 +169,44 @@ async function main() {
     console.log()
   }
 
-  const coreRejected = first.rejected.filter((key) => key.split('.')[0] in EXPECTED_KEYS || key.startsWith('state_pension')).length
-  const coreTaken = Math.max(0, coreChanged - coreRejected)
+  // How many of the yearly benefits moved, not counting figures that were left out
+  const coreTaken = coreBenefitsIn(coreChanges.filter((c) => changes.includes(c)))
+  const todayDate = today.toISOString().split('T')[0]
+  const coreChangedOn = { ...currentFile.core_changed_on, ...Object.fromEntries(coreTaken.map((benefit) => [benefit, todayDate])) }
+  const season = changedThisSeason(coreChangedOn, today)
+  const uprating = coreTaken.length > 0 && isUprating(season.length)
   const coreUpdated = currentFile.core_rates_updated ?? currentFile.last_updated
-  const { taxYear, bumped: bumpTaxYear, stuck: taxYearStuck } = nextTaxYear(currentFile.tax_year, coreUpdated, coreTaken, today)
+  const { taxYear, bumped: bumpTaxYear, stuck: taxYearStuck } = nextTaxYear(currentFile.tax_year, coreUpdated, season.length, today)
   const currentTaxYear = taxYearFor(today)
+  // The label can move while a page is still showing last year's figure
+  const stillOld = bumpTaxYear ? notYetChanged(season) : []
 
   if (taxYearStuck) {
-    console.log(`⚠ Rates are labelled ${currentFile.tax_year} but the current tax year is ${currentTaxYear} and no changed rates were found.\n`)
+    console.log(`⚠ Rates are labelled ${currentFile.tax_year} but the current tax year is ${currentTaxYear}, and too few of the yearly rates have changed (this season: ${season.join(', ') || 'none'}).\n`)
+  }
+  if (stillOld.length > 0) {
+    console.log(`⚠ The year label is moving to ${taxYear}, but these have not changed this season: ${stillOld.join(', ')}.\n`)
   }
 
-  const needsAttention = missing.length > 0 || taxYearStuck || leftOut.length > 0
+  const needsAttention = missing.length > 0 || taxYearStuck || leftOut.length > 0 || stillOld.length > 0
 
   const summary = [
     `Automated benefit rate update from GOV.UK (${today.toISOString().split('T')[0]}).`,
     '',
     `**Tax year:** ${taxYear}${bumpTaxYear ? ` (was ${currentFile.tax_year})` : ''}`,
     '',
+    ...(stillOld.length
+      ? [`**Check before merging:** the year label moves to ${taxYear}, but these have not changed this season: ${stillOld.join(', ')}. Their pages may not be updated yet.`, '']
+      : []),
     `### Changed (${changes.length})`,
-    ...(changes.length ? changes.map(c => `- ${c}`) : ['- none']),
+    ...(changes.length ? changes.map(c => `- ${withPage(c)}`) : ['- none']),
     '',
     `### Expected values not found (${missing.length})`,
     ...(missing.length
       ? ['These kept their old values. The page wording has probably changed and the pattern or parser needs updating:', ...missing.map(m => `- ${m}`)]
       : ['- none']),
     ...(leftOut.length ? ['', `### Left out as too big a change (${leftOut.length})`, 'Check each against its page and set it by hand:', ...leftOut.map(e => `- ${e}`)] : []),
-    ...(taxYearStuck ? ['', `**Warning:** rates are labelled ${currentFile.tax_year} but the current tax year is ${currentTaxYear}.`] : []),
+    ...(taxYearStuck ? ['', `**Warning:** rates are labelled ${currentFile.tax_year} but the current tax year is ${currentTaxYear}. The label moves on when at least ${UPRATING_QUORUM} of the yearly benefits have changed since 1 February; so far: ${season.join(', ') || 'none'}.`] : []),
     '',
     'Values with no source in scripts/rate-sources.json or the parser are not checked by this job and need a manual review each April.',
   ]
@@ -209,8 +237,9 @@ async function main() {
   // Write updated file
   const updatedFile: BenefitRatesFile = {
     tax_year: taxYear,
-    last_updated: today.toISOString().split('T')[0],
-    core_rates_updated: coreTaken > 0 ? today.toISOString().split('T')[0] : coreUpdated,
+    last_updated: todayDate,
+    core_rates_updated: uprating ? todayDate : coreUpdated,
+    core_changed_on: coreChangedOn,
     source: bumpTaxYear ? sourceUrlFor(taxYear) : currentFile.source,
     rates: updatedRates,
   }

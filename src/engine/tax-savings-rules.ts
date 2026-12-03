@@ -7,6 +7,7 @@
 import type { PersonData } from '../types/person.ts'
 import type { ConfidenceTier } from '../types/entitlements.ts'
 import benefitRates from '../data/benefit-rates.json'
+import { SAVINGS_LIMIT } from './limits.ts'
 import { incomeLimits, isCouple, hasIncomeFigure, estimateUniversalCredit } from './universal-credit.ts'
 import { pensionAgeStatus } from './state-pension-age.ts'
 import { ageIfBorn } from './born.ts'
@@ -40,7 +41,7 @@ export const TAX_SAVINGS_RULES: Record<string, (p: PersonData) => Verdict> = {
 
   savings_interest_tax: (p) => {
     const capital = p.household_capital ?? 0
-    return capital > 16000 || (ticked(p, 'tax') && capital > 0) ? 'worth_checking' : null
+    return capital > SAVINGS_LIMIT || (ticked(p, 'tax') && capital > 0) ? 'worth_checking' : null
   },
 
   pension_tax_relief: (p) => {
@@ -78,7 +79,7 @@ export const TAX_SAVINGS_RULES: Record<string, (p: PersonData) => Verdict> = {
     if (!working(p)) return claiming && isCouple(p) && hasIncomeFigure(p) && incomeLimits(p)[1] > 0 ? 'worth_checking' : null
     if (claiming) return 'likely'
     // Opens only once Universal Credit is in payment
-    return hasIncomeFigure(p) && (p.household_capital ?? 0) < 16000 && estimateUniversalCredit(p).high > 0 ? 'worth_checking' : null
+    return hasIncomeFigure(p) && (p.household_capital ?? 0) < SAVINGS_LIMIT && estimateUniversalCredit(p).high > 0 ? 'worth_checking' : null
   },
 
   help_to_buy_isa: (p) => (p.details?.first_home_isa === 'help_to_buy' ? 'likely' : null),

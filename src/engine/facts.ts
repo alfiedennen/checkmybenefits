@@ -7,6 +7,7 @@ import type { Fact } from '../types/conversation.ts'
 import type { QuestionId } from './questions.ts'
 import { TOPICS, topicQuestion } from './topics.ts'
 import { isCouple } from './universal-credit.ts'
+import { SAVINGS_IGNORED, SAVINGS_LIMIT } from './limits.ts'
 import { nationName } from './helplines.ts'
 import entitlementData from '../data/entitlements.json'
 
@@ -39,7 +40,7 @@ export function describeFacts(p: PersonData): Fact[] {
   add('work', 'Work', p.employment_status && WORK[p.employment_status])
   add('redundant', 'Recently lost a job', p.recently_redundant ? 'Yes' : undefined, true)
   add('income', isCouple(p) ? 'Income between you' : 'Income', p.gross_annual_income !== undefined ? `${pounds(p.gross_annual_income)} a year` : p.income_band && BANDS[p.income_band])
-  add('savings', 'Savings', p.household_capital === undefined ? undefined : p.household_capital === 0 ? 'Under £6,000' : p.household_capital > 16000 ? 'Over £16,000' : `About ${pounds(p.household_capital)}`)
+  add('savings', 'Savings', p.household_capital === undefined ? undefined : p.household_capital === 0 ? `Under ${pounds(SAVINGS_IGNORED)}` : p.household_capital > SAVINGS_LIMIT ? `Over ${pounds(SAVINGS_LIMIT)}` : `About ${pounds(p.household_capital)}`)
   add('housing', 'Housing', p.housing_tenure && HOUSING[p.housing_tenure])
   add('rent', 'Rent', p.monthly_rent ? `${pounds(p.monthly_rent)} a month` : undefined)
   add('health', 'Health condition or disability', p.has_disability_or_health_condition === undefined ? undefined : p.has_disability_or_health_condition ? 'Yes' : 'No')

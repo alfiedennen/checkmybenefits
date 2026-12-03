@@ -1,0 +1,90 @@
+{
+  "_about": "Everything no job can re-read: figures worked out by hand, our own estimates, and data files built from a download. The weekly page check lists each one once its date arrives. After checking it, correct it if need be and move `review_by` on, normally by a year.",
+  "items": [
+    {
+      "id": "worked_figures",
+      "what": "Figures worked out from a published one, or written in words on the page: marriage allowance saving and backdating, ESA support rate, the Universal Credit taper",
+      "where": "src/data/benefit-rates.json",
+      "figures": [
+        "tax_reliefs.married_couples_saving_min",
+        "tax_reliefs.married_couples_saving_max",
+        "contributory_benefits.esa_support_weekly",
+        "marriage_allowance.backdate_years",
+        "marriage_allowance.max_backdate_value",
+        "universal_credit.earnings_taper"
+      ],
+      "source": "https://www.gov.uk/marriage-allowance",
+      "review_by": "2027-04-30"
+    },
+    {
+      "id": "estimates_in_rates",
+      "what": "Our own estimates of what free school meals, an hour of funded childcare and a sight test are worth",
+      "where": "src/data/benefit-rates.json",
+      "figures": [
+        "free_school_meals.estimated_annual_value",
+        "free_childcare_hourly_rate",
+        "nhs_sight_test_cost"
+      ],
+      "review_by": "2027-04-30"
+    },
+    {
+      "id": "estimates_in_code",
+      "what": "Value ranges written into the estimator and the catalogue (estimated_annual_value_range)",
+      "where": "src/engine/value-estimator.ts",
+      "review_by": "2027-04-30"
+    },
+    {
+      "id": "take_home_deduction",
+      "what": "Income Tax plus employee National Insurance (28p in the pound above the Personal Allowance), used to estimate take-home pay",
+      "where": "src/engine/universal-credit.ts",
+      "source": "https://www.gov.uk/national-insurance-rates-letters",
+      "review_by": "2027-04-30"
+    },
+    {
+      "id": "our_low_income_line",
+      "what": "SCREEN_LOW_INCOME, our own line for 'low income' where a scheme gives no figure",
+      "where": "src/engine/limits.ts",
+      "review_by": "2027-04-30"
+    },
+    {
+      "id": "state_pension_age",
+      "what": "State Pension age dates: the rise to 67 finishes in 2028, and a later rise could be brought forward",
+      "where": "src/engine/state-pension-age.ts",
+      "source": "https://www.gov.uk/government/publications/state-pension-age-timetable/state-pension-age-timetable",
+      "review_by": "2027-12-31"
+    },
+    {
+      "id": "rent_area_boundaries",
+      "what": "Which Local Housing Allowance area each postcode sector falls in. Boundaries seldom move; if they do, rebuild the file and the year in the footer attribution",
+      "where": "src/data/rent-areas.json",
+      "review_by": "2027-04-30"
+    },
+    {
+      "id": "deprivation_deciles",
+      "what": "Deprivation indices: England 2019, Wales 2025, Scotland 2020. Rebuild with scripts/build-deprivation-lookup.ts when a nation publishes a new one",
+      "where": "src/data/imd-lookup.json",
+      "source": "https://www.gov.uk/government/collections/english-indices-of-deprivation",
+      "review_by": "2027-03-31"
+    },
+    {
+      "id": "public_funds_list",
+      "what": "Which entries count as public funds. The Home Office page is watched; the list of ids is matched to it by hand, including new entries",
+      "where": "src/data/public-funds.json",
+      "source": "https://www.gov.uk/government/publications/public-funds--2/public-funds",
+      "review_by": "2027-04-30"
+    },
+    {
+      "id": "chat_model",
+      "what": "The chat model (Amazon Nova Lite in eu-west-2): check it has no retirement date and still passes the weekly evaluation",
+      "where": "infrastructure/main.tf",
+      "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html",
+      "review_by": "2027-06-30"
+    },
+    {
+      "id": "domain_and_privacy",
+      "what": "The domain registration renews, the privacy notice still describes what the service does, and the spend cap and alarms still reach someone",
+      "where": "infrastructure/main.tf",
+      "review_by": "2027-06-30"
+    }
+  ]
+}

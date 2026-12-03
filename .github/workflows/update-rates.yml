@@ -22,7 +22,11 @@ env:
 
 jobs:
   update-rates:
-    runs-on: ubuntu-latest
+    # Several official sites (TfL, Ofcom, NHS inform, the Housing Executive, the
+    # Scottish student funding agency) refuse GitHub's Linux machines, which call
+    # from a cloud provider's addresses. Its Mac machines call from elsewhere
+    runs-on: macos-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
 
@@ -41,10 +45,13 @@ jobs:
           set +e
           npx tsx scripts/update-rates.ts
           code=$?
-          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           # 3 = finished, but some values need a human look (reported in the last step)
           if [ "$code" != "0" ] && [ "$code" != "3" ]; then exit "$code"; fi
-          if git diff --quiet src/data/benefit-rates.json; then
+          # The rent limits are a separate publication. Whatever goes wrong with
+          # them, the new rates above are still proposed
+          npx tsx scripts/update-rent-limits.ts || code=3
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          if git diff --quiet src/data/benefit-rates.json src/data/rent-limits.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -72,8 +79,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add src/data/benefit-rates.json
-          git commit -m "chore: update benefit rates from GOV.UK"
+          git add src/data/benefit-rates.json src/data/rent-limits.json
+          git commit -m "chore: update benefit rates and rent limits from GOV.UK"
           git push --force origin "$BRANCH"
 
           open=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')
@@ -85,10 +92,13 @@ jobs:
               --title "$title" \
               --body-file "$SUMMARY"
           fi
+          # GitHub runs no checks on a pull request a workflow opened, so start them
+          gh workflow run ci.yml --ref "$BRANCH" || echo "::warning::Could not start the checks for $BRANCH"
 
-      # A figure that went back would otherwise leave the old proposal waiting
+      # A figure that went back would otherwise leave the old proposal waiting. Only
+      # when every page was read: a page that failed this week proves nothing
       - name: Close a pull request that no longer applies
-        if: steps.update.outputs.changed == 'false'
+        if: steps.update.outputs.changed == 'false' && steps.update.outputs.exit_code == '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -110,5 +120,5 @@ jobs:
         if: always() && (steps.update.outputs.exit_code == '3' || steps.tests.outcome == 'failure' || steps.update.outcome == 'failure')
         run: |
           cat "${{ runner.temp }}/rates-summary.md" || true
-          echo "::error::Rates need a person: unread or left-out figures, a failing test, or a tax year label that is behind."
+          echo "::error::Rates need a person: unread or left-out figures, a failing test, a tax year label that is behind, or one moving while a yearly benefit has not changed."
           exit 1

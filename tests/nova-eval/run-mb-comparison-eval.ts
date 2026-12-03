@@ -146,7 +146,7 @@ async function callMB(answers: Record<string, unknown>): Promise<MBCalculateResp
 
 // ── Bundle ID extraction ────────────────────────────────
 
-function getAllBundleIds(bundle: ReturnType<typeof buildBundle>): string[] {
+function getAllBundleIds(bundle: Awaited<ReturnType<typeof buildBundle>>): string[] {
   return [
     ...bundle.gateway_entitlements.map((e) => e.id),
     ...bundle.independent_entitlements.map((e) => e.id),

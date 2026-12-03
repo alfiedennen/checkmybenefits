@@ -36,11 +36,17 @@ export interface PacerTools {
   now: () => number
 }
 
+export async function readRobots(origin: string, get: typeof fetch = fetch): Promise<string> {
+  const res = await get(`${origin}/robots.txt`, { signal: AbortSignal.timeout(20_000) })
+  if (res.ok) return res.text()
+  // No such file means no rules. Any other answer (refused, or an error) tells us
+  // nothing, and that site is then read slowly
+  if (res.status === 404 || res.status === 410) return ''
+  throw new Error(`robots.txt ${res.status}`)
+}
+
 const live: PacerTools = {
-  robots: async (origin) => {
-    const res = await fetch(`${origin}/robots.txt`, { signal: AbortSignal.timeout(20_000) })
-    return res.ok ? res.text() : ''
-  },
+  robots: (origin) => readRobots(origin),
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   now: () => Date.now(),
 }

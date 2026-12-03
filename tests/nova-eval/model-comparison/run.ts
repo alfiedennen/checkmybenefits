@@ -292,7 +292,7 @@ async function report(): Promise<void> {
       const parsed = parseAIResponse(row.raw)
       const fromCode = extractFromMessage(c.text)
       const raw = score(c, claims(parsed.personData))
-      const checked = score(c, claims(trustedModelData(parsed.personData, c.text, fromCode, c.pending?.id === 'income')))
+      const checked = score(c, claims(trustedModelData(parsed.personData, c.text, fromCode, c.pending?.id)))
       const turn = await appTurn(c, row.raw)
       const app = score(c, turn.found)
       add(layers.raw, raw)

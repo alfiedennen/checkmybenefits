@@ -21,7 +21,12 @@ env:
 
 jobs:
   check-pages:
-    runs-on: ubuntu-latest
+    # Several official sites (TfL, Ofcom, NHS inform, the Housing Executive, the
+    # Scottish student funding agency) refuse GitHub's Linux machines, which call
+    # from a cloud provider's addresses. Its Mac machines call from elsewhere
+    runs-on: macos-latest
+    # Sites that ask readers to wait between pages can make this slow
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v6
 

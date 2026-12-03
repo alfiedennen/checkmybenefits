@@ -33,15 +33,18 @@ One branch (`release/1.1`), one pull request, one deploy.
 
 ## Where it stands (3 December 2026)
 
+What is left, and how to ship it, is in [`release-1.1-release.md`](release-1.1-release.md).
+It was shipped in several pull requests rather than the one planned.
+
 | Area | State |
 |---|---|
-| Rent estimate and student rules | On the branch; tests pass. Compare with `main` again before the pull request |
+| Rent estimate and student rules | Live |
 | Trustworthy results | 11 made-up people walked on screen, faults fixed |
 | Chat accuracy | Met on the test messages: 99.7% found, 1 wrong fact in 147 runs |
 | Full coverage | Entries for all four nations; held items and reasons in `coverage/` |
 | Known wording and logic problems | Fixed or confirmed gone (`release-1.1-failures.md`) |
-| Safe to be public | Done in code. The gateway throttle still needs `terraform apply` |
-| Keeps itself current | Built. Can only be shown after the merge |
+| Safe to be public | Live, gateway throttle applied |
+| Keeps itself current | Built. Shown once each job has run on `main` |
 
 Known limit: the throttle is shared by all visitors, so one script can use it up,
 and a caller going straight to the gateway can get round the per-connection limit.

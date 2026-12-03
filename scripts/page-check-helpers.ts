@@ -24,9 +24,108 @@ export const fingerprint = (text: string): string =>
   createHash('sha256').update(text.toLowerCase().replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 16)
 
 export interface Finding {
-  kind: 'gone' | 'changed' | 'new' | 'closing' | 'review' | 'number'
+  kind: 'gone' | 'changed' | 'new' | 'closing' | 'review' | 'number' | 'newer'
   detail: string
   entries: string[]
+}
+
+/**
+ * A page named for a year ("...-2026-to-2027") goes on loading, and saying what
+ * it always said, after the next year's page is published at a new address. So
+ * nothing that reads it would ever notice. Anything resting on one must carry a
+ * date to look again, and the weekly check tries next year's address itself.
+ */
+const NAMED_FROM = 2025
+/** Acts and regulations are named for the year they were made, and stay in force */
+const NAMED_FOR_GOOD = /^https:\/\/www\.legislation\.gov\.uk\//
+/** "/2026/10/20/" is the day a page was published, not what it covers */
+const A_DATE_IN_THE_PATH = /^\/20\d\d\/\d\d\/\d\d\//
+const YEAR = /(?<!\d)(20\d\d)(?:(-to-|-|)(20\d\d|\d\d)(?!\d))?/g
+
+interface NamedYear { at: number; text: string; next: string | undefined }
+
+function yearsNamed(url: string): NamedYear[] {
+  if (NAMED_FOR_GOOD.test(url)) return []
+  const found: NamedYear[] = []
+  for (const m of url.matchAll(YEAR)) {
+    if (A_DATE_IN_THE_PATH.test(url.slice(m.index - 1))) continue
+    const from = Number(m[1])
+    // "2026-27" and "2026-2027" are one year's span. "2026-to-31-march" is not
+    const short = m[3]?.length === 2
+    const second = m[3] === undefined ? undefined : short ? (Number(m[3]) === (from + 1) % 100 ? from + 1 : undefined) : Number(m[3])
+    const spans = second !== undefined && second > from
+    const to = spans ? second : from
+    if (to < NAMED_FROM) continue
+    const next = !spans ? String(from + 1)
+      : to === from + 1 ? `${from + 1}${m[2]}${short ? String((to + 1) % 100).padStart(2, '0') : to + 1}`
+      // "2027-2033" is a plan's whole life: there is no telling what follows it
+      : undefined
+    found.push({ at: m.index, text: spans ? m[0] : m[1], next })
+  }
+  return found
+}
+
+/** True if the address names a recent year, so a later one will replace it */
+export const namedForYear = (url: string): boolean => yearsNamed(url).length > 0
+
+/** The same address with each year moved on by one, where that can be worked out */
+export function nextYearAddress(url: string): string | undefined {
+  const years = yearsNamed(url)
+  if (years.length === 0 || years.some((y) => y.next === undefined)) return undefined
+  // From the end, so that earlier places in the address stay where they were
+  return years.reduceRight((address, y) => address.slice(0, y.at) + y.next + address.slice(y.at + y.text.length), url)
+}
+
+/** A figure's source, as far as the page check needs it */
+export interface CheckedSource {
+  url: string
+  /** A date by which someone must look for the page that replaces this one */
+  review_by?: string
+}
+
+/** Figures read from a page whose date to look again has come */
+export function sourceFindings(sources: Record<string, CheckedSource>, today: string): Finding[] {
+  const due: Record<string, string[]> = {}
+  for (const [key, source] of Object.entries(sources)) {
+    if (source.review_by && source.review_by <= today) (due[`${source.url} (due ${source.review_by}: look for the page that replaces it, then set the new address and date in scripts/rate-sources.json)`] ??= []).push(key)
+  }
+  return Object.entries(due).map(([detail, keys]) => ({ kind: 'review' as const, detail, entries: [`figures ${keys.join(', ')}`] }))
+}
+
+/** Something no job can re-read, listed in scripts/hand-checks.json */
+export interface HandCheck {
+  id: string
+  what: string
+  /** The file to correct */
+  where: string
+  review_by: string
+  source?: string
+  /** Figures in benefit-rates.json that are worked out by hand */
+  figures?: string[]
+}
+
+/** Hand-kept things whose date to look again has come */
+export function handFindings(items: HandCheck[], today: string): Finding[] {
+  return items.filter((i) => i.review_by <= today).map((i) => ({
+    kind: 'review' as const,
+    detail: `due ${i.review_by}: ${i.what} (${i.where}${i.source ? `, against ${i.source}` : ''}). Then move its date on in scripts/hand-checks.json`,
+    entries: [`by hand: ${i.id}`],
+  }))
+}
+
+/**
+ * Pages whose next year's address already answers. `known` are the addresses
+ * already in use, which need no telling; `live` says whether an address loads a
+ * real page for that year.
+ */
+export async function newerFindings(pages: Record<string, string[]>, live: (url: string) => Promise<boolean>): Promise<Finding[]> {
+  const found: Finding[] = []
+  for (const [url, users] of Object.entries(pages)) {
+    const next = nextYearAddress(url)
+    if (!next || next in pages) continue
+    if (await live(next)) found.push({ kind: 'newer', detail: `${next} is now published, in place of ${url}`, entries: users })
+  }
+  return found
 }
 
 /** A phone line the app gives out, with the page its number was read from */
@@ -102,7 +201,8 @@ const TITLES: Record<Finding['kind'], string> = {
   changed: 'Pages that have changed since they were last checked',
   new: 'Pages never recorded as checked',
   closing: 'Entries closing',
-  review: 'Entries due for review',
+  review: 'Entries and figures due for review',
+  newer: 'Pages with a newer year now published',
   number: 'Help line numbers to check in src/data/helplines.json',
 }
 

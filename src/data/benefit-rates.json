@@ -82,7 +82,8 @@
       "part_course_grant": 265,
       "part_fee_loan": 3738.75,
       "postgrad_loan": 10000,
-      "child_funeral": 3441
+      "child_funeral": 3441,
+      "pension_rates_capital": 50000
     },
     "wales": {
       "fee_loan_max": 9790,
@@ -127,7 +128,10 @@
       "home_care_cap": 100,
       "home_care_capital": 24000,
       "residential_capital": 50000,
-      "source": "https://www.gov.wales/"
+      "source": "https://www.gov.wales/",
+      "childcare_offer_income_limit": 100000,
+      "help_to_stay_income": 67000,
+      "help_to_stay_home_value": 300000
     },
     "scotland": {
       "carer_supplement": 11.7,
@@ -372,7 +376,12 @@
       "benefit_cap_earnings_exemption_monthly": 881,
       "free_school_meals_income_threshold": 7400,
       "source": "https://www.entitledto.co.uk/help/universal-credit-rates",
-      "lcwra_element_new_claim_monthly": 217.26
+      "lcwra_element_new_claim_monthly": 217.26,
+      "capital_tariff_monthly": 4.35,
+      "capital_tariff_step": 250,
+      "childcare_costs_pct": 85,
+      "student_income_ignored_monthly": 110,
+      "postgraduate_loan_counted_pct": 30
     },
     "pip": {
       "daily_living_standard_weekly": 76.7,
@@ -457,6 +466,17 @@
     "funeral_support_other_costs": 1327.75,
     "scotland_fsm_secondary_earnings_limit_monthly": 995,
     "school_clothing_grant_scotland_min": 120,
-    "ema_scotland_weekly": 30
+    "ema_scotland_weekly": 30,
+    "winter_fuel_income_limit": 35000,
+    "tax_free_childcare": {
+      "max_per_child": 2000,
+      "max_disabled_child": 4000,
+      "income_limit": 100000
+    },
+    "funeral_payment_other_expenses": 1000,
+    "court_fee_savings_limit": 4250,
+    "housing_benefit_spare_rooms_pct": 25,
+    "nhs_optical_voucher_min": 42.4,
+    "nhs_optical_voucher_max": 233.56
   }
 }

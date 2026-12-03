@@ -15,13 +15,26 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fetchPage, fetchAllWords, type Page } from './sourced-rates.js'
-import { pagesOf, findings, numberFindings, report, fingerprint, type CheckedEntry, type CheckedLine, type Seen } from './page-check-helpers.js'
+import { pagesOf, findings, numberFindings, sourceFindings, handFindings, newerFindings, report, fingerprint, type CheckedEntry, type CheckedLine, type CheckedSource, type HandCheck, type Seen } from './page-check-helpers.js'
 
 const here = import.meta.dirname ?? '.'
 const CATALOGUE = resolve(here, '../src/data/entitlements.json')
 const HELPLINES = resolve(here, '../src/data/helplines.json')
 const PUBLIC_FUNDS = resolve(here, '../src/data/public-funds.json')
 const BASELINE = resolve(here, 'page-checks.json')
+const SOURCES = resolve(here, 'rate-sources.json')
+const BY_HAND = resolve(here, 'hand-checks.json')
+
+/** True if the address loads a real page that speaks of the latest year in it */
+async function isPublished(url: string): Promise<boolean> {
+  const year = Math.max(...[...url.matchAll(/20\d\d/g)].map((m) => Number(m[0])))
+  try {
+    const page = await fetchPage(url)
+    return !page.withdrawn && page.text.includes(String(year))
+  } catch {
+    return false
+  }
+}
 
 async function main() {
   const accept = process.argv.includes('--accept')
@@ -59,7 +72,16 @@ async function main() {
     return
   }
 
-  const found = findings(entries, baseline, now, broken, new Date().toISOString().slice(0, 10))
+  const today = new Date().toISOString().slice(0, 10)
+  const found = findings(entries, baseline, now, broken, today)
+
+  // Figures read from a page named for a year, and any page whose next year is out
+  const sources = JSON.parse(readFileSync(SOURCES, 'utf-8')) as Record<string, CheckedSource>
+  found.push(...sourceFindings(sources, today))
+  found.push(...handFindings((JSON.parse(readFileSync(BY_HAND, 'utf-8')) as { items: HandCheck[] }).items, today))
+  const everyPage = pagesOf(entries)
+  for (const [key, source] of Object.entries(sources)) (everyPage[source.url] ??= []).push(`figure ${key}`)
+  found.push(...await newerFindings(everyPage, isPublished))
 
   // Each help line's number must still be on the page it was read from
   const words: Record<string, string> = {}
