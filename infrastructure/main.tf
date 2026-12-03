@@ -522,6 +522,23 @@ resource "aws_api_gateway_stage" "prod" {
   stage_name    = "prod"
 }
 
+# The most the whole service will take. The page needs no sign-in, so this is
+# what bounds the bill if someone calls it in a loop; lambda/chat/limit.mjs
+# limits each connection. Requests over it get a 429 and the app carries on
+# without the model.
+resource "aws_api_gateway_method_settings" "throttle" {
+  for_each = toset(["api/chat/POST", "api/ctr/POST"])
+
+  rest_api_id = aws_api_gateway_rest_api.chat.id
+  stage_name  = aws_api_gateway_stage.prod.stage_name
+  method_path = each.value
+
+  settings {
+    throttling_rate_limit  = 2
+    throttling_burst_limit = 20
+  }
+}
+
 # Allow API Gateway to invoke Lambda
 resource "aws_lambda_permission" "api_gateway" {
   statement_id  = "AllowAPIGatewayInvoke"

@@ -1,3 +1,4 @@
+import { ENTRY_COUNT } from '../../data/entry-count.ts'
 import { RelatedContent } from './RelatedContent.tsx'
 
 interface Props {
@@ -40,7 +41,7 @@ export function WelcomeHero({ onGetStarted }: Props) {
             <li className="welcome-hero-step">
               <span className="welcome-hero-step-number">2</span>
               <div>
-                <strong>We check 76 entitlements</strong>
+                <strong>We check {ENTRY_COUNT} entitlements</strong>
                 <p>Your answers are compared against official eligibility rules.</p>
               </div>
             </li>
@@ -81,8 +82,8 @@ export function WelcomeHero({ onGetStarted }: Props) {
         <div className="welcome-hero-privacy">
           <h3 className="welcome-hero-section-heading">Your privacy</h3>
           <p>
-            Nothing you type is stored. Your conversation exists only in your browser
-            and disappears when you close the page. No accounts, no sign-ups,
+            We don't store your conversation, and it goes when you close the page. What
+            you type is sent to an AI model so we can understand it. No accounts, no sign-ups,
             no tracking cookies. We use privacy-friendly analytics to count
             page views — no personal data is collected.
           </p>

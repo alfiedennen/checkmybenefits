@@ -1,0 +1,1430 @@
+{
+  "statutory_pay.weekly": {
+    "url": "https://www.gov.uk/maternity-pay-leave/pay",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) or 90% of"
+  },
+  "statutory_pay.sick_weekly": {
+    "url": "https://www.gov.uk/statutory-sick-pay",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) a week"
+  },
+  "statutory_pay.lower_earnings_limit": {
+    "url": "https://www.gov.uk/parental-bereavement-pay-leave",
+    "match": "earn on average £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "statutory_pay.redundancy_week_cap": {
+    "url": "https://www.gov.uk/redundancy-your-rights/redundancy-pay",
+    "match": "[Ww]eekly pay is capped at £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "statutory_pay.redundancy_max": {
+    "url": "https://www.gov.uk/redundancy-your-rights/redundancy-pay",
+    "match": "maximum statutory redundancy pay you can get is £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "contributory_benefits.standard_weekly": {
+    "url": "https://www.gov.uk/jobseekers-allowance",
+    "match": "25 or over\\D{0,40}£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "contributory_benefits.under_25_weekly": {
+    "url": "https://www.gov.uk/jobseekers-allowance",
+    "match": "Up to 24\\s*up to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "older_pensions.over_80_weekly": {
+    "url": "https://www.gov.uk/over-80-pension",
+    "match": "less than £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "tax_reliefs.savings_allowance_basic": {
+    "url": "https://www.gov.uk/apply-tax-free-interest-on-savings",
+    "match": "up to £\\s?([\\d,]+(?:\\.\\d+)?) of interest without having to pay tax"
+  },
+  "tax_reliefs.starting_rate_savings": {
+    "url": "https://www.gov.uk/apply-tax-free-interest-on-savings",
+    "match": "up to £\\s?([\\d,]+(?:\\.\\d+)?) of interest and not"
+  },
+  "tax_reliefs.scotland_basic_limit": {
+    "url": "https://www.gov.uk/scottish-income-tax",
+    "match": "to £\\s?([\\d,]+(?:\\.\\d+)?)\\s+20%",
+    "first": true
+  },
+  "tax_reliefs.pension_non_earner_pay_in": {
+    "url": "https://www.gov.uk/tax-on-your-private-pension/pension-tax-relief",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) if you have no earnings"
+  },
+  "tax_reliefs.blind_persons_allowance": {
+    "url": "https://www.gov.uk/blind-persons-allowance",
+    "match": "Blind Person.s Allowance\\s+\\d{4} to \\d{4}\\s*£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "tax_reliefs.rent_a_room": {
+    "url": "https://www.gov.uk/rent-room-in-your-home",
+    "match": "threshold of £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "tax_reliefs.trading_allowance": {
+    "url": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+    "match": "up to £\\s?([\\d,]+(?:\\.\\d+)?) each tax year"
+  },
+  "tax_reliefs.lisa_bonus_max": {
+    "url": "https://www.gov.uk/lifetime-isa",
+    "match": "maximum of £\\s?([\\d,]+(?:\\.\\d+)?) per year"
+  },
+  "tax_reliefs.lisa_pay_in": {
+    "url": "https://www.gov.uk/lifetime-isa",
+    "match": "put in up to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "tax_reliefs.help_to_save_month": {
+    "url": "https://www.gov.uk/get-help-savings-low-income",
+    "match": "between £1 and £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "tax_reliefs.help_to_save_bonus": {
+    "url": "https://www.gov.uk/get-help-savings-low-income",
+    "match": "most you can earn from your savings in 4 years is £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "tax_reliefs.help_to_buy_max": {
+    "url": "https://www.gov.uk/help-to-buy-isa",
+    "match": "by 25% \\(up to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "harm_and_service.afcs_min": {
+    "url": "https://www.gov.uk/claim-for-injury-received-while-serving/eligibility",
+    "match": "between £\\s?([\\d,]+(?:\\.\\d+)?) and"
+  },
+  "harm_and_service.afcs_max": {
+    "url": "https://www.gov.uk/claim-for-injury-received-while-serving/eligibility",
+    "match": "between £[\\d,]+ and £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "harm_and_service.guardians_weekly": {
+    "url": "https://www.gov.uk/guardians-allowance",
+    "match": "rate is £\\s?([\\d,]+(?:\\.\\d+)?) a week"
+  },
+  "harm_and_service.vaccine_payment": {
+    "url": "https://www.gov.uk/vaccine-damage-payment",
+    "match": "tax-free payment of £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "harm_and_service.criminal_min": {
+    "url": "https://www.gov.uk/claim-compensation-criminal-injury",
+    "match": "between £\\s?([\\d,]+(?:\\.\\d+)?) and"
+  },
+  "harm_and_service.criminal_max": {
+    "url": "https://www.gov.uk/claim-compensation-criminal-injury",
+    "match": "between £[\\d,]+ and £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "harm_and_service.iidb_max_weekly": {
+    "url": "https://www.gov.uk/industrial-injuries-disablement-benefit",
+    "match": "100%\\s*£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "other_money.loan_min": {
+    "url": "https://www.gov.uk/universal-credit-advance-hardship-payment",
+    "match": "smallest amount you can borrow is £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "other_money.advance_single": {
+    "url": "https://www.gov.uk/universal-credit-advance-hardship-payment",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) if you.re single"
+  },
+  "other_money.advance_couple": {
+    "url": "https://www.gov.uk/universal-credit-advance-hardship-payment",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) if you.re part of a couple"
+  },
+  "other_money.advance_children": {
+    "url": "https://www.gov.uk/universal-credit-advance-hardship-payment",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) if you have children"
+  },
+  "other_money.christmas_bonus": {
+    "url": "https://www.gov.uk/christmas-bonus",
+    "match": "one-off payment of £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "other_money.tv_care_home": {
+    "url": "https://www.gov.uk/free-discount-tv-licence",
+    "match": "TV Licence for £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "health_care.hrt_certificate": {
+    "url": "https://www.nhsbsa.nhs.uk/help-nhs-prescription-costs/nhs-hormone-replacement-therapy-prescription-prepayment-certificate-hrt-ppc",
+    "match": "HRT PPC for a one-off payment of £([\\d,]+(?:\\.\\d\\d)?)"
+  },
+  "health_care.surgical_bra": {
+    "url": "https://www.nhs.uk/nhs-services/help-with-health-costs/wigs-and-fabric-supports-on-the-nhs/",
+    "match": "surgical bra\\W+£([\\d,]+(?:\\.\\d\\d)?)"
+  },
+  "health_care.human_hair_wig": {
+    "url": "https://www.nhs.uk/nhs-services/help-with-health-costs/wigs-and-fabric-supports-on-the-nhs/",
+    "match": "full bespoke human hair wig\\W+£([\\d,]+(?:\\.\\d\\d)?)"
+  },
+  "health_care.care_capital_upper": {
+    "url": "https://www.nhs.uk/social-care-and-support/money-work-and-benefits/paying-for-your-own-care-self-funding/",
+    "match": "savings worth more than £([\\d,]+)"
+  },
+  "health_care.equipment_item_limit": {
+    "url": "https://www.nhs.uk/social-care-and-support/care-services-equipment-and-care-homes/care-and-support-you-can-get-for-free/",
+    "match": "cost less than £([\\d,]+) each"
+  },
+  "health_care.nursing_care_weekly": {
+    "url": "https://www.nhs.uk/social-care-and-support/money-work-and-benefits/nhs-funded-nursing-care/",
+    "match": "rate was set at £([\\d,]+(?:\\.\\d\\d)?) a week"
+  },
+  "health_care.nursing_care_higher_weekly": {
+    "url": "https://www.nhs.uk/social-care-and-support/money-work-and-benefits/nhs-funded-nursing-care/",
+    "match": "higher rate of £([\\d,]+(?:\\.\\d\\d)?) a week"
+  },
+  "health_care.disabled_railcard_1_year": {
+    "url": "https://www.railcard.co.uk/disabled-persons-railcard/",
+    "match": "£([\\d,]+) for a 1-year Railcard"
+  },
+  "health_care.disabled_railcard_3_year": {
+    "url": "https://www.railcard.co.uk/disabled-persons-railcard/",
+    "match": "£([\\d,]+) for a 3-year Railcard"
+  },
+  "health_care.saver_16_17": {
+    "url": "https://www.railcard.co.uk/16-17-saver/",
+    "match": "£([\\d,]+) for a 1-year Railcard"
+  },
+  "health_care.veterans_railcard_1_year": {
+    "url": "https://www.railcard.co.uk/veterans-railcard/",
+    "match": "£([\\d,]+) for a 1-year Railcard"
+  },
+  "health_care.veterans_railcard_3_year": {
+    "url": "https://www.railcard.co.uk/veterans-railcard/",
+    "match": "£([\\d,]+) for a 3-year Railcard"
+  },
+  "health_care.veterans_railcard_minimum_fare": {
+    "url": "https://www.railcard.co.uk/veterans-railcard/",
+    "match": "minimum fare of £([\\d,]+) applies if travelling before 10am"
+  },
+  "health_care.congestion_registration": {
+    "url": "https://tfl.gov.uk/modes/driving/discounts-and-exemptions",
+    "match": "pay £([\\d,]+) to register for the Blue Badge discount"
+  },
+  "health_care.lpa_fee": {
+    "url": "https://www.gov.uk/government/publications/applying-for-a-reduced-fee-for-your-power-of-attorney",
+    "match": "£([\\d,]+) application fee to register"
+  },
+  "health_care.lpa_income_limit": {
+    "url": "https://www.gov.uk/government/publications/applying-for-a-reduced-fee-for-your-power-of-attorney",
+    "match": "income before tax is less than £([\\d,]+) a year"
+  },
+  "health_care.war_adaptation_grant": {
+    "url": "https://www.gov.uk/guidance/war-pensioners-other-help-you-may-be-entitled-to",
+    "match": "maximum amount payable in respect of a HAG is £([\\d,]+)"
+  },
+  "health_care.facilities_grant_england": {
+    "url": "https://www.gov.uk/disabled-facilities-grants",
+    "match": "England\\s+Up to £([\\d,]+)"
+  },
+  "health_care.facilities_grant_wales": {
+    "url": "https://www.gov.uk/disabled-facilities-grants",
+    "match": "Wales\\s+Up to £([\\d,]+)"
+  },
+  "health_care.facilities_grant_savings": {
+    "url": "https://www.gov.uk/disabled-facilities-grants",
+    "match": "household savings over £([\\d,]+)"
+  },
+  "education_children.haf_uc_earnings_limit": {
+    "url": "https://www.gov.uk/government/publications/holiday-activities-and-food-programme/holiday-activities-and-food-programme-2026-to-2027",
+    "match": "annual household earnings of £\\s?([\\d,]+(?:\\.\\d+)?) or less"
+  },
+  "education_children.transport_uc_income_limit": {
+    "url": "https://www.gov.uk/free-school-transport",
+    "match": "household income of £\\s?([\\d,]+(?:\\.\\d+)?) or less"
+  },
+  "education_children.lle_tuition_total": {
+    "url": "https://www.gov.uk/student-finance-on-or-after-1-january-2027",
+    "match": "Tuition Fee Loans up to a total amount of £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.lle_tuition_per_120_credits": {
+    "url": "https://www.gov.uk/student-finance-on-or-after-1-january-2027",
+    "match": "maximum of £\\s?([\\d,]+(?:\\.\\d+)?) for every 120 credits",
+    "first": true
+  },
+  "education_children.lle_repayment_threshold": {
+    "url": "https://www.gov.uk/student-finance-on-or-after-1-january-2027",
+    "match": "repaying your loans when you earn over £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.masters_loan_max": {
+    "url": "https://www.gov.uk/masters-loan",
+    "match": "You can get up to:?\\s*£\\s?([\\d,]+(?:\\.\\d+)?) if your course starts"
+  },
+  "education_children.doctoral_loan_max": {
+    "url": "https://www.gov.uk/doctoral-loan",
+    "match": "You can get up to:\\s*£\\s?([\\d,]+(?:\\.\\d+)?) if your course starts",
+    "first": true
+  },
+  "education_children.advanced_loan_min": {
+    "url": "https://www.gov.uk/advanced-learner-loan",
+    "match": "minimum loan you can get is £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.free_courses_earnings_limit": {
+    "url": "https://www.gov.uk/guidance/free-courses-for-jobs",
+    "match": "earn below £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.dsa_max": {
+    "url": "https://www.gov.uk/disabled-students-allowance-dsa",
+    "match": "up to £\\s?([\\d,]+(?:\\.\\d+)?) per year for support"
+  },
+  "education_children.dsa_computer_contribution": {
+    "url": "https://www.gov.uk/disabled-students-allowance-dsa",
+    "match": "pay the first £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.pla_min": {
+    "url": "https://www.gov.uk/parents-learning-allowance",
+    "match": "between £\\s?([\\d,]+(?:\\.\\d+)?) and £"
+  },
+  "education_children.pla_max": {
+    "url": "https://www.gov.uk/parents-learning-allowance",
+    "match": "between £[\\d,]+ and £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.pla_income_limit": {
+    "url": "https://www.gov.uk/parents-learning-allowance",
+    "match": "household income is less than £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.adg_max": {
+    "url": "https://www.gov.uk/adult-dependants-grant",
+    "match": "maximum Adult Dependants. Grant is £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.adg_relative_earnings_limit": {
+    "url": "https://www.gov.uk/adult-dependants-grant",
+    "match": "relative who earns more than £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.adg_income_limit": {
+    "url": "https://www.gov.uk/adult-dependants-grant",
+    "match": "anyone else living in your household\\) is over £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.lsf_training_grant": {
+    "url": "https://www.nhsbsa.nhs.uk/nhs-learning-support-fund-lsf",
+    "match": "Training Grant\\s*of £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.lsf_specialist_payment": {
+    "url": "https://www.nhsbsa.nhs.uk/nhs-learning-support-fund-lsf",
+    "match": "Specialist Subject Payment, which is an extra £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.lsf_parental_support": {
+    "url": "https://www.nhsbsa.nhs.uk/nhs-learning-support-fund-lsf",
+    "match": "Parental Support\\s*\\. This is a grant of £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.nhs_bursary_grant": {
+    "url": "https://www.nhsbsa.nhs.uk/nhs-bursary",
+    "match": "\\d{4} to \\d{4} rate is £\\s?([\\d,]+(?:\\.\\d+)?) for all students"
+  },
+  "education_children.swb_postgrad_grant": {
+    "url": "https://www.nhsbsa.nhs.uk/social-work-bursary-swb/social-work-bursary-postgraduate-students",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) if your university is outside of London"
+  },
+  "education_children.swb_postgrad_grant_london": {
+    "url": "https://www.nhsbsa.nhs.uk/social-work-bursary-swb/social-work-bursary-postgraduate-students",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) if your university is in London"
+  },
+  "education_children.itt_bursary_max_2026": {
+    "url": "https://www.gov.uk/government/publications/funding-initial-teacher-training-itt/funding-initial-teacher-training-itt-academic-year-2026-to-2027",
+    "match": "bursaries of:\\s*£\\s?([\\d,]+(?:\\.\\d+)?) in chemistry"
+  },
+  "education_children.itt_bursary_max_2027": {
+    "url": "https://www.gov.uk/government/publications/funding-initial-teacher-training-itt/funding-initial-teacher-training-itt-2027-to-2028-academic-year",
+    "match": "may be eligible for a £\\s?([\\d,]+(?:\\.\\d+)?) bursary if they hold a degree relevant"
+  },
+  "education_children.travel_grant_first_costs": {
+    "url": "https://www.gov.uk/travel-grants-students-england",
+    "match": "pay the first £\\s?([\\d,]+(?:\\.\\d+)?) of your travel costs"
+  },
+  "education_children.care_to_learn_weekly": {
+    "url": "https://www.gov.uk/care-to-learn",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) per child per week if you live outside London"
+  },
+  "education_children.care_to_learn_weekly_london": {
+    "url": "https://www.gov.uk/care-to-learn",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) per child per week if you live in London"
+  },
+  "education_children.rss_income_limit": {
+    "url": "https://www.gov.uk/residential-support-scheme",
+    "match": "household income of less than £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.rss_max": {
+    "url": "https://www.gov.uk/residential-support-scheme",
+    "match": "Up to £21,000\\s*Up to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.rss_max_london": {
+    "url": "https://www.gov.uk/residential-support-scheme",
+    "match": "Up to £21,000\\s*Up to £[\\d,]+\\s*Up to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.care_leaver_he_bursary": {
+    "url": "https://www.gov.uk/leaving-foster-or-local-authority-care",
+    "match": "higher education bursary of £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.care_leaver_apprentice_bursary": {
+    "url": "https://www.gov.uk/government/publications/apprenticeships-bursary-for-care-leavers/apprenticeships-care-leavers-bursary-policy-summary",
+    "match": "the bursary is £\\s?([\\d,]+(?:\\.\\d+)?)\\. It is paid"
+  },
+  "education_children.eypp_max": {
+    "url": "https://www.gov.uk/get-extra-early-years-funding",
+    "match": "could get up to £\\s?([\\d,]+(?:\\.\\d+)?) per year"
+  },
+  "education_children.eypp_uc_income_limit": {
+    "url": "https://www.gov.uk/get-extra-early-years-funding",
+    "match": "household income must be less than £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "education_children.disability_access_fund": {
+    "url": "https://www.gov.uk/get-extra-early-years-funding",
+    "match": "provider could get £\\s?([\\d,]+(?:\\.\\d+)?) a year"
+  },
+  "education_children.prison_visit_uc_monthly_limit": {
+    "url": "https://gov.uk/help-with-prison-visits",
+    "match": "household gets no more than £\\s?([\\d,]+(?:\\.\\d+)?) a month"
+  },
+  "home_housing.warm_homes_income": {
+    "url": "https://www.gov.uk/apply-warm-homes-local-grant",
+    "match": "income must usually be £([\\d,]+)"
+  },
+  "home_housing.bus_heat_pump": {
+    "url": "https://www.gov.uk/apply-boiler-upgrade-scheme/what-you-can-get",
+    "match": "£([\\d,]+) towards an air source heat pump \\(sometimes"
+  },
+  "home_housing.bus_air_to_air": {
+    "url": "https://www.gov.uk/apply-boiler-upgrade-scheme/what-you-can-get",
+    "match": "£([\\d,]+) towards an air-to-air heat pump"
+  },
+  "home_housing.bus_biomass": {
+    "url": "https://www.gov.uk/apply-boiler-upgrade-scheme/what-you-can-get",
+    "match": "£([\\d,]+) towards a biomass boiler"
+  },
+  "home_housing.bus_oil_extra": {
+    "url": "https://www.gov.uk/apply-boiler-upgrade-scheme/what-you-can-get",
+    "match": "additional £([\\d,]+)"
+  },
+  "home_housing.apprentice_weekly_pay": {
+    "url": "https://www.gov.uk/council-tax/who-has-to-pay",
+    "match": "not be paid more than £([\\d,]+) a week"
+  },
+  "home_housing.legal_aid_monthly_income": {
+    "url": "https://www.gov.uk/legal-aid/financial-eligibility",
+    "match": "joint monthly income of £([\\d,]+)"
+  },
+  "home_housing.legal_aid_assets": {
+    "url": "https://www.gov.uk/legal-aid/financial-eligibility",
+    "match": "assets of over £([\\d,]+)"
+  },
+  "home_housing.legal_aid_equity": {
+    "url": "https://www.gov.uk/legal-aid/financial-eligibility",
+    "match": "equity in your home over £([\\d,]+)"
+  },
+  "home_housing.dro_debt": {
+    "url": "https://www.gov.uk/options-for-dealing-with-your-debts/debt-relief-orders",
+    "match": "owe less than £([\\d,]+)\\s+you.ve less than £"
+  },
+  "home_housing.dro_spare_monthly": {
+    "url": "https://www.gov.uk/options-for-dealing-with-your-debts/debt-relief-orders",
+    "match": "less than £([\\d,]+) a month spare"
+  },
+  "home_housing.dro_assets": {
+    "url": "https://www.gov.uk/options-for-dealing-with-your-debts/debt-relief-orders",
+    "match": "less than £([\\d,]+) worth of assets"
+  },
+  "home_housing.dro_vehicle": {
+    "url": "https://www.gov.uk/options-for-dealing-with-your-debts/debt-relief-orders",
+    "match": "vehicle worth £([\\d,]+) or more"
+  },
+  "home_housing.so_income": {
+    "url": "https://www.gov.uk/shared-ownership-scheme/who-can-apply",
+    "match": "household income is £([\\d,]+) a year or less"
+  },
+  "home_housing.so_income_london": {
+    "url": "https://www.gov.uk/shared-ownership-scheme/who-can-apply",
+    "match": "\\(£([\\d,]+) a year or less in London\\)"
+  },
+  "home_housing.fh_income": {
+    "url": "https://www.gov.uk/first-homes-scheme",
+    "match": "not earn more than £([\\d,]+) a year"
+  },
+  "home_housing.fh_income_london": {
+    "url": "https://www.gov.uk/first-homes-scheme",
+    "match": "a year before tax \\(£([\\d,]+) if the property is in London\\)"
+  },
+  "home_housing.fh_price_cap": {
+    "url": "https://www.gov.uk/first-homes-scheme/how-the-scheme-works",
+    "match": "cannot cost more than £([\\d,]+)"
+  },
+  "home_housing.fh_price_cap_london": {
+    "url": "https://www.gov.uk/first-homes-scheme/how-the-scheme-works",
+    "match": "or more than £([\\d,]+) if the property is in London"
+  },
+  "home_housing.rtb_cap_low": {
+    "url": "https://www.gov.uk/government/publications/right-to-buy-reforms-information-for-tenants/right-to-buy-reforms-information-for-tenants",
+    "match": "maximum discount now ranges from £([\\d,]+)"
+  },
+  "home_housing.rtb_cap_high": {
+    "url": "https://www.gov.uk/government/publications/right-to-buy-reforms-information-for-tenants/right-to-buy-reforms-information-for-tenants",
+    "match": "maximum discount now ranges from £[\\d,]+ to £([\\d,]+)"
+  },
+  "home_housing.live_in_carer_hours": {
+    "url": "https://www.legislation.gov.uk/uksi/1992/552/schedule",
+    "match": "at least (\\d+) hours a week on average"
+  },
+  "home_housing.annexe_relative_age": {
+    "url": "https://www.legislation.gov.uk/uksi/1992/558/article/2",
+    "match": "aged (\\d+) years or more"
+  },
+  "home_housing.care_leaver_wales_under_age": {
+    "url": "https://www.gov.wales/council-tax-discounts-disregards-exemptions-and-reductions",
+    "match": "care leaver aged 18 to under (\\d+)"
+  },
+  "home_housing.older_shared_ownership_age": {
+    "url": "https://www.gov.uk/shared-ownership-scheme/who-can-apply",
+    "match": "aged (\\d+) or over at the time of buying"
+  },
+  "other_money.advance_earnings_single": {
+    "url": "https://www.gov.uk/universal-credit-advance-hardship-payment",
+    "match": "earned more than £\\s?([\\d,]+(?:\\.\\d+)?) \\(£"
+  },
+  "other_money.advance_earnings_couple": {
+    "url": "https://www.gov.uk/universal-credit-advance-hardship-payment",
+    "match": "earned more than £[\\d,]+ \\(£\\s?([\\d,]+(?:\\.\\d+)?) together for couples"
+  },
+  "consumer_rights.flight_short": {
+    "url": "https://www.caa.co.uk/air-passengers/travel-problems-and-rights/flight-delays-and-cancellations/delays/",
+    "match": "under 1500 kilometres \\([^)]*\\), the compensation amount is £(\\d+)"
+  },
+  "consumer_rights.flight_medium": {
+    "url": "https://www.caa.co.uk/air-passengers/travel-problems-and-rights/flight-delays-and-cancellations/delays/",
+    "match": "between 1500 and 3500 kilometres \\([^)]*\\), the compensation amount is £(\\d+)"
+  },
+  "consumer_rights.flight_long_reduced": {
+    "url": "https://www.caa.co.uk/air-passengers/travel-problems-and-rights/flight-delays-and-cancellations/delays/",
+    "match": "between three and four hours late, the compensation amount is £(\\d+)"
+  },
+  "consumer_rights.flight_long": {
+    "url": "https://www.caa.co.uk/air-passengers/travel-problems-and-rights/flight-delays-and-cancellations/delays/",
+    "match": "more than four hours late, the compensation amount is £(\\d+)"
+  },
+  "consumer_rights.section_75_min": {
+    "url": "https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/getting-your-money-back-if-you-paid-by-card-or-paypal/",
+    "match": "more than £([\\d,]+) and no more than £[\\d,]+"
+  },
+  "consumer_rights.section_75_max": {
+    "url": "https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/getting-your-money-back-if-you-paid-by-card-or-paypal/",
+    "match": "no more than £([\\d,]+)"
+  },
+  "home_housing.social_tariff_from": {
+    "url": "https://www.ofcom.org.uk/phones-and-broadband/saving-money/social-tariffs",
+    "match": "prices range from £(\\d+) to £\\d+"
+  },
+  "scotland.carer_supplement": {
+    "url": "https://www.mygov.scot/carer-support-payment",
+    "match": "replaced Carer.s Allowance Supplement\\.\\D{0,60}£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.carer_additional": {
+    "url": "https://www.mygov.scot/carer-support-payment",
+    "match": "additional person you care for who gets a qualifying benefit\\.\\D{0,60}£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.child_winter_heating": {
+    "url": "https://www.mygov.scot/child-winter-heating-payment",
+    "match": "current payment is £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.clothing_secondary": {
+    "url": "https://www.mygov.scot/clothing-grants",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) per child of secondary school age"
+  },
+  "scotland.two_year_old_take_home": {
+    "url": "https://www.mygov.scot/childcare-costs-help/funded-early-learning-and-childcare-for-2-year-olds",
+    "match": "take-home pay must be £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.court_fee_income": {
+    "url": "https://www.scotcourts.gov.uk/taking-action/court-fees/guide-to-court-fees/",
+    "match": "gross annual income is £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.poa_income": {
+    "url": "https://www.publicguardian-scotland.gov.uk/meta1/fee-exemption",
+    "match": "gross annual income is £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.heat_pump_grant": {
+    "url": "https://www.homeenergyscotland.org/home-energy-scotland-grant-loan",
+    "match": "grant funding of up to £\\s?([\\d,]+(?:\\.\\d+)?) is available, with an additional"
+  },
+  "scotland.heat_pump_loan": {
+    "url": "https://www.homeenergyscotland.org/home-energy-scotland-grant-loan",
+    "match": "with an additional £\\s?([\\d,]+(?:\\.\\d+)?) of funding"
+  },
+  "scotland.insulation_grant": {
+    "url": "https://www.homeenergyscotland.org/home-energy-scotland-grant-loan",
+    "match": "maximum grant amount of £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.rural_uplift": {
+    "url": "https://www.homeenergyscotland.org/home-energy-scotland-grant-loan",
+    "match": "uplift of £\\s?([\\d,]+(?:\\.\\d+)?) is available"
+  },
+  "scotland.heating_oil": {
+    "url": "https://www.homeenergyscotland.org/help-households-using-heating-oil",
+    "match": "Scheme provides £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.ilf_weekly": {
+    "url": "https://www.mygov.scot/help-live-independently",
+    "match": "extra weekly payment of up to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.ilf_transition": {
+    "url": "https://www.mygov.scot/help-live-independently",
+    "match": "the Transition Fund . up to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.ilf_savings": {
+    "url": "https://www.mygov.scot/help-live-independently",
+    "match": "less than £\\s?([\\d,]+(?:\\.\\d+)?) in personal savings"
+  },
+  "scotland.job_start": {
+    "url": "https://www.mygov.scot/job-start-payment",
+    "match": "one-off payment of either:\\s*£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.job_start_carer": {
+    "url": "https://www.mygov.scot/job-start-payment",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?)\\s*. if you.re the main carer"
+  },
+  "scotland.care_leaver_payment": {
+    "url": "https://www.gov.scot/publications/care-leaver-payment-guidance-recipients/pages/2/",
+    "match": "payment of £\\s?([\\d,]+(?:\\.\\d+)?) that you will get"
+  },
+  "scotland.lbtt_nil_band": {
+    "url": "https://revenue.scot/taxes/land-buildings-transaction-tax/residential-property",
+    "match": "nil rate band of LBTT to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.lbtt_saving": {
+    "url": "https://revenue.scot/taxes/land-buildings-transaction-tax/residential-property",
+    "match": "reduction in tax of up to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.private_water": {
+    "url": "https://www.mygov.scot/private-water-supplies/apply-for-grant",
+    "match": "grant of up to £\\s?([\\d,]+(?:\\.\\d+)?) per property"
+  },
+  "scotland.landlord_loan": {
+    "url": "https://www.homeenergyscotland.org/private-rented-sector-landlord-loan",
+    "match": "maximum funding available per property is limited to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.croft_high": {
+    "url": "https://www.ruralpayments.org/topics/all-schemes/croft-house-grant/",
+    "match": "New House Grant\\s+Geographical Priority Area:\\s+high:\\s*£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.croft_standard": {
+    "url": "https://www.ruralpayments.org/topics/all-schemes/croft-house-grant/",
+    "match": "New House Grant\\s+Geographical Priority Area:\\s+high:\\s*£[\\d,]+\\s+standard:\\s*£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.kinship_0_to_4": {
+    "url": "https://www.gov.scot/publications/scottish-recommended-allowance-for-foster-and-kinship-carers-information-for-carers-and-professionals/",
+    "match": "0 to 4 year-olds:\\s*£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.kinship_5_to_15": {
+    "url": "https://www.gov.scot/publications/scottish-recommended-allowance-for-foster-and-kinship-carers-information-for-carers-and-professionals/",
+    "match": "5 to 10 year-olds:\\s*£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.kinship_16_plus": {
+    "url": "https://www.gov.scot/publications/scottish-recommended-allowance-for-foster-and-kinship-carers-information-for-carers-and-professionals/",
+    "match": "16-years-old and over:\\s*£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "scotland.young_patient_food": {
+    "url": "https://www.mygov.scot/young-patients-family-fund",
+    "match": "up to £\\s?([\\d,]+(?:\\.\\d+)?) per day for each eligible visitor"
+  },
+  "scotland.care_leaver_ct_under_age": {
+    "url": "https://www.mygov.scot/council-tax/discounts-exemptions-and-reductions",
+    "match": "care leaver under (\\d+) years"
+  },
+  "scotland.foods_pregnancy_4_weeks": {
+    "url": "https://www.mygov.scot/best-start-grant-best-start-foods",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) during pregnancy"
+  },
+  "scotland.foods_under_1_4_weeks": {
+    "url": "https://www.mygov.scot/best-start-grant-best-start-foods",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) for each child from birth"
+  },
+  "scotland.foods_1_to_3_4_weeks": {
+    "url": "https://www.mygov.scot/best-start-grant-best-start-foods",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) for each child aged between one and 3"
+  },
+  "scottish_child_payment_weekly": {
+    "url": "https://www.mygov.scot/scottish-child-payment",
+    "match": "weekly payment of £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "best_start_grant_pregnancy_first_child": {
+    "url": "https://www.mygov.scot/best-start-grant-best-start-foods",
+    "match": "Pregnancy and Baby Payment of £\\s?([\\d,]+(?:\\.\\d+)?) for your first child"
+  },
+  "best_start_grant_pregnancy_subsequent": {
+    "url": "https://www.mygov.scot/best-start-grant-best-start-foods",
+    "match": "change to a payment of £\\s?([\\d,]+(?:\\.\\d+)?) for any child that comes after"
+  },
+  "best_start_grant_early_learning": {
+    "url": "https://www.mygov.scot/best-start-grant-best-start-foods",
+    "match": "you.ll get £\\s?([\\d,]+(?:\\.\\d+)?) to help with the costs of early learning"
+  },
+  "best_start_grant_school_age": {
+    "url": "https://www.mygov.scot/best-start-grant-best-start-foods",
+    "match": "School Age Payment is a payment of £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "winter_heating_payment": {
+    "url": "https://www.mygov.scot/winter-heating-payment",
+    "match": "current payment is £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "pension_age_winter_heating_payment_shared_min": {
+    "url": "https://www.mygov.scot/pension-age-winter-heating-payment",
+    "match": "payment of between £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "pension_age_winter_heating_payment_80_plus": {
+    "url": "https://www.mygov.scot/pension-age-winter-heating-payment",
+    "match": "payment of between £[\\d.]+ and £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "pension_age_winter_heating_payment_under_80": {
+    "url": "https://www.gov.scot/publications/social-security-assistance-scotland-up-rating-inflation-2026-27/pages/7/",
+    "match": "Pension Age Winter Heating Payment \\(medium rate\\)\\D{0,10}£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "young_carer_grant": {
+    "url": "https://www.mygov.scot/young-carer-grant",
+    "match": "yearly payment of £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "funeral_support_other_costs": {
+    "url": "https://www.mygov.scot/funeral-support-payment/person-who-died-18-or-over",
+    "match": "payment of £\\s?([\\d,]+(?:\\.\\d+)?) to put towards any other funeral costs"
+  },
+  "scotland_fsm_secondary_earnings_limit_monthly": {
+    "url": "https://www.mygov.scot/school-meals",
+    "match": "monthly earned income is not more than £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "school_clothing_grant_scotland_min": {
+    "url": "https://www.mygov.scot/clothing-grants",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) per child of primary school age"
+  },
+  "ema_scotland_weekly": {
+    "url": "https://www.mygov.scot/ema",
+    "match": "EMA is worth £\\s?([\\d,]+(?:\\.\\d+)?) per week"
+  },
+  "wales.bus_single": {
+    "url": "https://www.gov.wales/1-bus-fares-young-people-extended-march-2027",
+    "match": "[Ss]ingle:? £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.bus_day": {
+    "url": "https://www.gov.wales/1-bus-fares-young-people-extended-march-2027",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) day tickets?"
+  },
+  "wales.nest_single": {
+    "url": "https://www.gov.wales/get-free-home-energy-efficiency-improvements-nest/eligibility",
+    "match": "Single adult householder with no children[\\s\\S]{0,60}?£[\\d,]+[\\s\\S]{0,30}?£[\\d,]+[\\s\\S]{0,30}?£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.nest_couple": {
+    "url": "https://www.gov.wales/get-free-home-energy-efficiency-improvements-nest/eligibility",
+    "match": "Couple with no children[\\s\\S]{0,60}?£[\\d,]+[\\s\\S]{0,30}?£[\\d,]+[\\s\\S]{0,30}?£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.help_to_buy_price": {
+    "url": "https://www.gov.wales/help-buy-wales/eligibility",
+    "match": "maximum price of £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.empty_homes_max": {
+    "url": "https://www.gov.wales/empty-homes-grant",
+    "match": "[Gg]rants of up to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.ema_weekly": {
+    "url": "https://www.studentfinancewales.co.uk/further-education-funding/education-maintenance-allowance/household-income/",
+    "match": "£0 - £[\\d,]+[\\s\\S]{0,40}?£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.ema_income_one": {
+    "url": "https://www.studentfinancewales.co.uk/further-education-funding/education-maintenance-allowance/household-income/",
+    "match": "£0 - £\\s?([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "wales.ema_income_more": {
+    "url": "https://www.studentfinancewales.co.uk/further-education-funding/education-maintenance-allowance/household-income/",
+    "match": "£0 - £[\\d,]+[\\s\\S]+?£0 - £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.grant_base": {
+    "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
+    "match": "non-means-tested base grant of £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.support_home": {
+    "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
+    "match": "living at home are entitled to a maximum amount of maintenance support of £\\s?([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "wales.grant_home": {
+    "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
+    "match": "living at home are entitled to a maximum amount of maintenance support of £[\\d,]+\\. The maximum grant is £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.support_london": {
+    "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
+    "match": "away from home, in London, are entitled to a maximum amount of maintenance support of £\\s?([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "wales.grant_london": {
+    "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
+    "match": "away from home, in London, are entitled to a maximum amount of maintenance support of £[\\d,]+\\. The maximum grant is £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.support_away": {
+    "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
+    "match": "away from home, outside London, are entitled to a maximum amount of maintenance support of £\\s?([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "wales.grant_away": {
+    "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
+    "match": "away from home, outside London, are entitled to a maximum amount of maintenance support of £[\\d,]+\\. The maximum grant is £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.childcare_one": {
+    "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) per week for 1 child"
+  },
+  "wales.childcare_two": {
+    "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) per week for 2 or more children"
+  },
+  "wales.parents_learning_max": {
+    "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
+    "match": "maximum amount of Parents.\\s?Learning Allowance[^£]{0,120}£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.adult_dependant_max": {
+    "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
+    "match": "An Adult Dependant.s Grant may be payable[\\s\\S]{0,300}?£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.disabled_students_max": {
+    "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
+    "match": "direct result of their disability[\\s\\S]{0,300}?£\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.loan_cancellation": {
+    "url": "https://www.gov.wales/student-finance-partial-cancellation-scheme",
+    "match": "cancel up to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.fe_grant_full": {
+    "url": "https://www.studentfinancewales.co.uk/further-education-funding/welsh-government-learning-grant/what-s-available/",
+    "match": "full-time you could get payments of up to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.fe_grant_part": {
+    "url": "https://www.studentfinancewales.co.uk/further-education-funding/welsh-government-learning-grant/what-s-available/",
+    "match": "part-time,? you could get up to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.masters_max": {
+    "url": "https://www.gov.wales/rates-postgraduate-student-support-academic-year-2026-2027-sfwin-032026-html",
+    "match": "maximum loan of £\\s?([\\d,]+(?:\\.\\d+)?), over the period"
+  },
+  "wales.doctoral_max": {
+    "url": "https://www.gov.wales/rates-postgraduate-student-support-academic-year-2026-2027-sfwin-032026-html",
+    "match": "maximum loan of £\\s?([\\d,]+(?:\\.\\d+)?), as a contribution"
+  },
+  "wales.learning_account_salary": {
+    "url": "https://workingwales.gov.wales/personal-learning-account",
+    "match": "salary does not go over £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.react_training": {
+    "url": "https://workingwales.gov.wales/how-we-can-help/react-plus",
+    "match": "grant of up to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.react_care": {
+    "url": "https://workingwales.gov.wales/how-we-can-help/react-plus",
+    "match": "Up to £\\s?([\\d,]+(?:\\.\\d+)?) to help cover childcare"
+  },
+  "wales.react_other": {
+    "url": "https://workingwales.gov.wales/how-we-can-help/react-plus",
+    "match": "Up to £\\s?([\\d,]+(?:\\.\\d+)?) of extra support"
+  },
+  "wales.social_work_degree": {
+    "url": "https://socialcare.wales/qualifications-funding/social-work-degree-funding",
+    "match": "\\(£\\s?([\\d,]+(?:\\.\\d+)?) a year for three years\\)"
+  },
+  "wales.social_work_masters": {
+    "url": "https://socialcare.wales/qualifications-funding/social-work-degree-funding",
+    "match": "\\(£\\s?([\\d,]+(?:\\.\\d+)?) a year for two years\\)\\.?\\s*\\W*It.s expected"
+  },
+  "wales.welsh_teaching_incentive": {
+    "url": "https://www.gov.wales/iaith-athrawon-yfory-incentive-scheme-guidance-students-2026-2027",
+    "match": "[Pp]rovides a £\\s?([\\d,]+(?:\\.\\d+)?) incentive"
+  },
+  "wales.welsh_retention_bursary": {
+    "url": "https://www.gov.wales/welsh-education-teacher-retention-bursary-2026-guidance-html",
+    "match": "offers a £\\s?([\\d,]+(?:\\.\\d+)?) bursary"
+  },
+  "wales.child_funeral": {
+    "url": "https://www.gov.wales/child-funeral-and-other-related-costs-information-html",
+    "match": "entitled to receive £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.home_care_cap": {
+    "url": "https://www.gov.wales/charging-social-care",
+    "match": "maximum of £\\s?([\\d,]+(?:\\.\\d+)?) a week"
+  },
+  "wales.home_care_capital": {
+    "url": "https://www.gov.wales/charging-social-care",
+    "match": "savings and investments over £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.residential_capital": {
+    "url": "https://www.gov.wales/charging-social-care",
+    "match": "capital over £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales_school_essentials_grant": {
+    "url": "https://www.gov.wales/school-essentials-grant-help-school-costs",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) per learner and extra funding"
+  },
+  "wales_school_essentials_grant_year_7": {
+    "url": "https://www.gov.wales/school-essentials-grant-help-school-costs",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) for learners entering year 7"
+  },
+  "wales_household_energy_payment": {
+    "url": "https://www.gov.wales/household-energy-payment-scheme-wales-2026",
+    "match": "payment of £\\s?([\\d,]+(?:\\.\\d+)?) can be made to a household"
+  },
+  "wales_heating_oil_lpg_support": {
+    "url": "https://www.gov.wales/heating-oil-and-lpg-support-scheme-guidance",
+    "match": "one-off payment of £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales_fsm_take_home_limit_annual": {
+    "url": "https://www.gov.wales/node/79952",
+    "match": "earnings were less than £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.daf_heating_oil": {
+    "url": "https://www.gov.wales/heating-oil-and-lpg-support-scheme-guidance",
+    "match": "heating oil has been increased to £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.part_grant_max": {
+    "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
+    "match": "maximum grant is, therefore, £\\s?([\\d,]+(?:\\.\\d+)?)"
+  },
+  "wales.welsh_incentive_instalment": {
+    "url": "https://www.gov.wales/iaith-athrawon-yfory-incentive-scheme-guidance-students-2026-2027",
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) in July or August"
+  },
+  "wales.fee_loan_max": {
+    "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
+    "match": "Maximum fee loan for an ordinary provider, £([\\d,]+)",
+    "first": true
+  },
+  "nir.discretionary_income_limit": {
+    "url": "https://www.nidirect.gov.uk/articles/discretionary-support",
+    "match": "total annual income after deductions must not be more than £\\s?([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "nir.heating_oil": {
+    "url": "https://www.nidirect.gov.uk/services/apply-online-home-heating-oil-support",
+    "match": "for a £([\\d,]+(?:\\.\\d+)?) digital pre-paid card",
+    "first": true
+  },
+  "nir.heating_oil_income": {
+    "url": "https://www.nidirect.gov.uk/services/apply-online-home-heating-oil-support",
+    "match": "net annual income below £([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "nir.warmth_income": {
+    "url": "https://www.nihe.gov.uk/article/1411/Affordable-Warmth-Scheme",
+    "match": "annual gross income of less than £([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "nir.uniform_primary": {
+    "url": "https://www.nidirect.gov.uk/articles/school-uniform-and-uniform-grants",
+    "match": "£([\\d,]+(?:\\.\\d+)?) for a primary school pupil",
+    "first": true
+  },
+  "nir.uniform_secondary": {
+    "url": "https://www.nidirect.gov.uk/articles/school-uniform-and-uniform-grants",
+    "match": "£([\\d,]+(?:\\.\\d+)?) for a post primary/special school pupil under 15",
+    "first": true
+  },
+  "nir.uniform_senior": {
+    "url": "https://www.nidirect.gov.uk/articles/school-uniform-and-uniform-grants",
+    "match": "£([\\d,]+(?:\\.\\d+)?) for a post primary/special school pupil over 15",
+    "first": true
+  },
+  "nir.uniform_pe": {
+    "url": "https://www.nidirect.gov.uk/articles/school-uniform-and-uniform-grants",
+    "match": "£([\\d,]+(?:\\.\\d+)?) for a post primary/special school pupil physical",
+    "first": true
+  },
+  "nir.ema_weekly": {
+    "url": "https://www.nidirect.gov.uk/articles/education-maintenance-allowance-explained",
+    "match": "means-tested allowance of £([\\d,]+(?:\\.\\d+)?) a week",
+    "first": true
+  },
+  "nir.ema_bonus": {
+    "url": "https://www.nidirect.gov.uk/articles/education-maintenance-allowance-explained",
+    "match": "two bonus payments of £([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "nir.ema_income_one": {
+    "url": "https://www.nidirect.gov.uk/articles/education-maintenance-allowance-explained",
+    "match": "household income is £([\\d,]+(?:\\.\\d+)?) or less for households with one",
+    "first": true
+  },
+  "nir.ema_income_more": {
+    "url": "https://www.nidirect.gov.uk/articles/education-maintenance-allowance-explained",
+    "match": "household income is £([\\d,]+(?:\\.\\d+)?) or less for households with more",
+    "first": true
+  },
+  "nir.grant_max": {
+    "url": "https://www.nidirect.gov.uk/articles/maintenance-grant",
+    "match": "You could get up to £([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "nir.grant_full_income": {
+    "url": "https://www.nidirect.gov.uk/articles/maintenance-grant",
+    "match": "household income is £([\\d,]+(?:\\.\\d+)?) or less",
+    "first": true
+  },
+  "nir.grant_partial_income": {
+    "url": "https://www.nidirect.gov.uk/articles/maintenance-grant",
+    "match": "between £19,203 and £([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "nir.part_fee_grant": {
+    "url": "https://www.nidirect.gov.uk/articles/support-part-time-students",
+    "match": "means tested fee grant of up to £([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "nir.part_course_grant": {
+    "url": "https://www.nidirect.gov.uk/articles/support-part-time-students",
+    "match": "maximum course grant is £([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "nir.part_fee_loan": {
+    "url": "https://www.nidirect.gov.uk/articles/support-part-time-students",
+    "match": "tuition fee loan of up to £([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "nir.postgrad_loan": {
+    "url": "https://www.nidirect.gov.uk/articles/student-loans",
+    "match": "maximum amount available is £([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "nir.child_funeral": {
+    "url": "https://www.nidirect.gov.uk/articles/child-funeral-fund",
+    "match": "lump sum payment of £([\\d,]+(?:\\.\\d+)?)",
+    "first": true
+  },
+  "nir.rent_belfast_0": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Belfast BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_belfast_1": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Belfast BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?1 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_belfast_2": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Belfast BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?2 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_belfast_3": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Belfast BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?3 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_belfast_4": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Belfast BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?4 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_lough_neagh_upper_0": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Lough Neagh Upper BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_lough_neagh_upper_1": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Lough Neagh Upper BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?1 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_lough_neagh_upper_2": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Lough Neagh Upper BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?2 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_lough_neagh_upper_3": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Lough Neagh Upper BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?3 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_lough_neagh_upper_4": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Lough Neagh Upper BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?4 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_lough_neagh_lower_0": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Lough Neagh Lower BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_lough_neagh_lower_1": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Lough Neagh Lower BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?1 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_lough_neagh_lower_2": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Lough Neagh Lower BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?2 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_lough_neagh_lower_3": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Lough Neagh Lower BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?3 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_lough_neagh_lower_4": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "Lough Neagh Lower BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?4 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_north_0": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "North BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_north_1": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "North BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?1 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_north_2": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "North BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?2 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_north_3": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "North BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?3 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_north_4": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "North BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?4 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_north_west_0": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "North West BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_north_west_1": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "North West BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?1 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_north_west_2": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "North West BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?2 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_north_west_3": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "North West BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?3 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_north_west_4": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "North West BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?4 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_0": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_1": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?1 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_2": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?2 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_3": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?3 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_4": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?4 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_east_0": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South East BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_east_1": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South East BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?1 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_east_2": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South East BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?2 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_east_3": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South East BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?3 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_east_4": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South East BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?4 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_west_0": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South West BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_west_1": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South West BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?1 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_west_2": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South West BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?2 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_west_3": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South West BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?3 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.rent_south_west_4": {
+    "url": "https://www.nihe.gov.uk/current-LHA-rent-levels",
+    "match": "South West BRMA\\s*(?:\\([^)]*\\))?\\s*Shared Room Rate per week: [\\s\\S]*?4 bed: £([\\d.]+)",
+    "first": true
+  },
+  "nir.loan_home": {
+    "url": "https://www.nidirect.gov.uk/articles/student-loans",
+    "match": "£([\\d,]+) if you are living at home with parents",
+    "first": true
+  },
+  "nir.loan_london": {
+    "url": "https://www.nidirect.gov.uk/articles/student-loans",
+    "match": "£([\\d,]+) if the course is in London",
+    "first": true
+  },
+  "nir.loan_elsewhere": {
+    "url": "https://www.nidirect.gov.uk/articles/student-loans",
+    "match": "£([\\d,]+) if you live elsewhere",
+    "first": true
+  },
+  "nir.fee_loan_ni": {
+    "url": "https://www.nidirect.gov.uk/articles/student-loans",
+    "match": "up to £([\\d,]+) for students studying within Northern Ireland",
+    "first": true
+  },
+  "nir.fee_loan_uk": {
+    "url": "https://www.nidirect.gov.uk/articles/student-loans",
+    "match": "and up to £([\\d,]+) for students studying in the rest of the UK",
+    "first": true
+  },
+  "nir.hb_capital": {
+    "url": "https://www.nidirect.gov.uk/articles/housing-benefit-and-rate-relief-tenants",
+    "match": "savings over £([\\d,]+)",
+    "first": true
+  },
+  "ni_fsm_take_home_limit_annual": {
+    "url": "https://www.nidirect.gov.uk/articles/nutrition-and-school-meals",
+    "match": "net earnings \\(after tax\\) aren.t over £([\\d,]+)",
+    "first": true
+  },
+  "nir.redundancy_week_cap": {
+    "url": "https://www.nidirect.gov.uk/articles/redundancy-pay",
+    "match": "maximum weekly amount used to calculate redundancy pay is £([\\d,]+)",
+    "first": true
+  },
+  "nir.redundancy_max": {
+    "url": "https://www.nidirect.gov.uk/articles/redundancy-pay",
+    "match": "redundancy pay you can get in total is £([\\d,]+)",
+    "first": true
+  },
+  "nir.shpp_partner_weekly": {
+    "url": "https://www.nidirect.gov.uk/articles/shared-parental-leave-and-pay",
+    "match": "earned at least £([\\d,]+) a week on average",
+    "first": true
+  },
+  "nir.budget_loan_max": {
+    "url": "https://www.nidirect.gov.uk/articles/social-fund-budgeting-loan",
+    "match": "between £100 and £([\\d,]+)",
+    "first": true
+  },
+  "nir.budget_loan_savings": {
+    "url": "https://www.nidirect.gov.uk/articles/social-fund-budgeting-loan",
+    "match": "above £([\\d,]+), or",
+    "first": true
+  },
+  "nir.budget_loan_savings_63": {
+    "url": "https://www.nidirect.gov.uk/articles/social-fund-budgeting-loan",
+    "match": "or £([\\d,]+) if one or both of you is 63",
+    "first": true
+  },
+  "nir.dro_debt": {
+    "url": "https://www.economy-ni.gov.uk/topics/debt-relief-orders",
+    "match": "must not owe more than \\u00a3([\\d,]+)",
+    "first": true
+  },
+  "nir.dro_spare_monthly": {
+    "url": "https://www.economy-ni.gov.uk/topics/debt-relief-orders",
+    "match": "disposable income must be no more than \\u00a3([\\d,]+)",
+    "first": true
+  },
+  "nir.dro_assets": {
+    "url": "https://www.economy-ni.gov.uk/topics/debt-relief-orders",
+    "match": "value of other assets must not exceed \\u00a3([\\d,]+)",
+    "first": true
+  },
+  "nir.dro_vehicle": {
+    "url": "https://www.economy-ni.gov.uk/topics/debt-relief-orders",
+    "match": "own a car to the value of \\u00a3([\\d,]+)",
+    "first": true
+  },
+  "nir.facilities_grant": {
+    "url": "https://www.nidirect.gov.uk/articles/disabled-facilities-grants",
+    "match": "grant aid up to a maximum of £([\\d,]+)",
+    "first": true
+  },
+  "nir.facilities_grant_exceptional": {
+    "url": "https://www.nidirect.gov.uk/articles/disabled-facilities-grants",
+    "match": "increase the award up to a maximum of £([\\d,]+)",
+    "first": true
+  },
+  "pension_credit.capital_disregard": {
+    "url": "https://www.gov.uk/pension-credit/eligibility",
+    "match": "If you have £([\\d,]+(?:\\.\\d\\d)?) or less in savings"
+  },
+  "universal_credit.work_allowance_with_housing_monthly": {
+    "url": "https://www.gov.uk/universal-credit/what-youll-get",
+    "match": "You can earn up to £([\\d,]+(?:\\.\\d\\d)?) a month before",
+    "first": true
+  },
+  "universal_credit.work_allowance_without_housing_monthly": {
+    "url": "https://www.gov.uk/universal-credit/what-youll-get",
+    "match": "neither of these circumstances apply to you, you can earn up to £([\\d,]+(?:\\.\\d\\d)?)"
+  },
+  "universal_credit.child_element_extra_before_april_2017_monthly": {
+    "url": "https://www.gov.uk/universal-credit/what-youll-get",
+    "match": "extra £([\\d,]+(?:\\.\\d\\d)?) a month for that child"
+  },
+  "universal_credit.benefit_cap_family_monthly": {
+    "url": "https://www.gov.uk/benefit-cap/benefit-cap-amounts",
+    "match": "Benefit cap outside Greater London[\\s\\S]*?single parent and your children live with you\\s+£[\\d,.]+\\s+£([\\d,]+(?:\\.\\d\\d)?)"
+  },
+  "universal_credit.benefit_cap_family_london_monthly": {
+    "url": "https://www.gov.uk/benefit-cap/benefit-cap-amounts",
+    "match": "Benefit cap inside Greater London[\\s\\S]*?single parent and your children live with you\\s+£[\\d,.]+\\s+£([\\d,]+(?:\\.\\d\\d)?)"
+  },
+  "universal_credit.benefit_cap_single_monthly": {
+    "url": "https://www.gov.uk/benefit-cap/benefit-cap-amounts",
+    "match": "Benefit cap outside Greater London[\\s\\S]*?single adult\\s+£[\\d,.]+\\s+£([\\d,]+(?:\\.\\d\\d)?)"
+  },
+  "universal_credit.benefit_cap_single_london_monthly": {
+    "url": "https://www.gov.uk/benefit-cap/benefit-cap-amounts",
+    "match": "Benefit cap inside Greater London[\\s\\S]*?single adult\\s+£[\\d,.]+\\s+£([\\d,]+(?:\\.\\d\\d)?)"
+  },
+  "universal_credit.benefit_cap_earnings_exemption_monthly": {
+    "url": "https://www.gov.uk/benefit-cap/when-youre-not-affected",
+    "match": "you and your partner earn £([\\d,]+(?:\\.\\d\\d)?) or more a month combined"
+  },
+  "universal_credit.free_school_meals_income_threshold": {
+    "url": "https://www.gov.uk/apply-free-school-meals",
+    "match": "household income must be £([\\d,]+(?:\\.\\d\\d)?) a year or less",
+    "first": true
+  },
+  "warm_home_discount.amount": {
+    "url": "https://www.gov.uk/the-warm-home-discount-scheme",
+    "match": "one-off £([\\d,]+(?:\\.\\d\\d)?) discount",
+    "first": true
+  },
+  "healthy_start.weekly": {
+    "url": "https://bcuhb.nhs.wales/health-advice/best-start/healthy-start-scheme/what-is-the-healthy-start-scheme",
+    "match": "£([\\d,]+(?:\\.\\d\\d)?) each week of your pregnancy"
+  },
+  "healthy_start.weekly_under_1": {
+    "url": "https://bcuhb.nhs.wales/health-advice/best-start/healthy-start-scheme/what-is-the-healthy-start-scheme",
+    "match": "£([\\d,]+(?:\\.\\d\\d)?) each week for children from birth"
+  },
+  "healthy_start.uc_take_home_limit_monthly": {
+    "url": "https://www.gov.uk/healthy-start",
+    "match": "£([\\d,]+(?:\\.\\d\\d)?) or less per month after tax",
+    "first": true
+  },
+  "nhs_prescription_charge": {
+    "url": "https://www.nhs.uk/nhs-services/prescriptions/nhs-prescription-charges/",
+    "match": "current prescription charge is £([\\d,]+(?:\\.\\d\\d)?)"
+  },
+  "nhs_ppc_3_month": {
+    "url": "https://www.gov.uk/get-a-ppc",
+    "match": "£([\\d,]+(?:\\.\\d\\d)?) for 3 months",
+    "first": true
+  },
+  "nhs_ppc_12_month": {
+    "url": "https://www.gov.uk/get-a-ppc",
+    "match": "£([\\d,]+(?:\\.\\d\\d)?) for 12 months",
+    "first": true
+  },
+  "nhs_dental_band_1": {
+    "url": "https://www.nhs.uk/nhs-services/dentists/how-much-will-i-pay-for-nhs-dental-treatment/",
+    "match": "Band 1: £([\\d,]+(?:\\.\\d\\d)?)",
+    "first": true
+  },
+  "nhs_dental_band_2": {
+    "url": "https://www.nhs.uk/nhs-services/dentists/how-much-will-i-pay-for-nhs-dental-treatment/",
+    "match": "Band 2: £([\\d,]+(?:\\.\\d\\d)?)",
+    "first": true
+  },
+  "nhs_dental_band_3": {
+    "url": "https://www.nhs.uk/nhs-services/dentists/how-much-will-i-pay-for-nhs-dental-treatment/",
+    "match": "Band 3: £([\\d,]+(?:\\.\\d\\d)?)",
+    "first": true
+  },
+  "nhs_free_uc_take_home_limit_monthly": {
+    "url": "https://www.nhs.uk/nhs-services/help-with-health-costs/help-with-health-costs-for-people-getting-universal-credit/",
+    "match": "total take-home pay of £([\\d,]+(?:\\.\\d\\d)?) or less",
+    "first": true
+  },
+  "nhs_free_uc_take_home_limit_with_child_or_lcw_monthly": {
+    "url": "https://www.nhs.uk/nhs-services/help-with-health-costs/help-with-health-costs-for-people-getting-universal-credit/",
+    "match": "element for a child[^\\n]*?take-home pay of £([\\d,]+(?:\\.\\d\\d)?) or less",
+    "first": true
+  },
+  "national_living_wage_hourly": {
+    "url": "https://www.gov.uk/national-minimum-wage-rates",
+    "match": "apprentice aged 21 who has completed the first year of their apprenticeship is entitled to a minimum hourly rate of £([\\d,]+(?:\\.\\d\\d)?)"
+  },
+  "free_childcare_min_earnings_quarterly": {
+    "url": "https://www.gov.uk/free-childcare-if-working",
+    "match": "earning £([\\d,]+(?:\\.\\d\\d)?) every 3 months on average",
+    "first": true
+  },
+  "sure_start_maternity_grant": {
+    "url": "https://www.gov.uk/sure-start-maternity-grant",
+    "match": "one-off payment of £([\\d,]+(?:\\.\\d\\d)?) to help"
+  },
+  "childcare_grant_max_weekly_1_child": {
+    "url": "https://www.gov.uk/childcare-grant/what-youll-get",
+    "match": "£([\\d,]+(?:\\.\\d\\d)?) a week for one child",
+    "first": true
+  },
+  "childcare_grant_max_weekly_2_plus": {
+    "url": "https://www.gov.uk/childcare-grant/what-youll-get",
+    "match": "£([\\d,]+(?:\\.\\d\\d)?) a week for 2 or more children",
+    "first": true
+  },
+  "16_19_bursary_vulnerable": {
+    "url": "https://www.gov.uk/1619-bursary-fund",
+    "match": "bursary worth up to £([\\d,]+(?:\\.\\d\\d)?)",
+    "first": true
+  },
+  "winter_fuel_payment_shared_min": {
+    "url": "https://www.gov.uk/winter-fuel-payment/how-much-youll-get",
+    "match": "could get between £([\\d,]+(?:\\.\\d\\d)?) and",
+    "first": true
+  },
+  "winter_fuel_payment_under_80": {
+    "url": "https://www.gov.uk/winter-fuel-payment/how-much-youll-get",
+    "match": "£([\\d,]+(?:\\.\\d\\d)?) if you were born between",
+    "first": true
+  },
+  "winter_fuel_payment_80_plus": {
+    "url": "https://www.gov.uk/winter-fuel-payment/how-much-youll-get",
+    "match": "£([\\d,]+(?:\\.\\d\\d)?) if you were born before",
+    "first": true
+  },
+  "cold_weather_payment_per_period": {
+    "url": "https://www.gov.uk/cold-weather-payment",
+    "match": "£([\\d,]+(?:\\.\\d\\d)?) for each 7-day period",
+    "first": true
+  },
+  "personal_allowance": {
+    "url": "https://www.gov.uk/income-tax-rates",
+    "match": "standard Personal Allowance is £([\\d,]+(?:\\.\\d\\d)?)",
+    "first": true
+  },
+  "basic_rate_limit": {
+    "url": "https://www.gov.uk/income-tax-rates",
+    "match": "£12,\\d{3} to £([\\d,]+(?:\\.\\d\\d)?)",
+    "first": true
+  }
+}

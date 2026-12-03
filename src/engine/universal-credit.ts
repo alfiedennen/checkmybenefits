@@ -1,13 +1,14 @@
 /**
  * An estimate of Universal Credit: the allowances for the household, less 55p
  * for each £1 of take-home pay above any work allowance, less income from
- * savings. Help with rent and childcare costs is not included, because we do
- * not collect enough to work it out.
+ * savings. Help with rent is included when we know the rent (and, for private
+ * renters, the local limit). Help with childcare costs is not.
  *
  * https://www.gov.uk/universal-credit/how-your-wages-affect-your-payments
  */
 import type { PersonData, IncomeBand, ChildData } from '../types/person.ts'
 import benefitRates from '../data/benefit-rates.json'
+import { housingElement } from './housing-costs.ts'
 
 const rates = benefitRates.rates
 const uc = rates.universal_credit
@@ -61,6 +62,10 @@ export interface UniversalCreditEstimate {
   /** £ a year */
   low: number
   high: number
+  /** True when the benefit cap holds either figure down */
+  capped: boolean
+  /** True when the top of the range escapes the cap through the health element */
+  healthLiftsCap: boolean
 }
 
 /**
@@ -94,6 +99,9 @@ export function minimumIncomeFloorTakeHome(person: PersonData): number {
   return monthlyTakeHome(rates.national_living_wage_hourly * hours * 52)
 }
 
+const LONDON_COUNCILS = new Set(['Barking and Dagenham', 'Barnet', 'Bexley', 'Brent', 'Bromley', 'Camden', 'City of London', 'Croydon', 'Ealing', 'Enfield', 'Greenwich', 'Hackney', 'Hammersmith and Fulham', 'Haringey', 'Harrow', 'Havering', 'Hillingdon', 'Hounslow', 'Islington', 'Kensington and Chelsea', 'Kingston upon Thames', 'Lambeth', 'Lewisham', 'Merton', 'Newham', 'Redbridge', 'Richmond upon Thames', 'Southwark', 'Sutton', 'Tower Hamlets', 'Waltham Forest', 'Wandsworth', 'Westminster'])
+
+/** Used when we have no council name for the postcode */
 const LONDON_POSTCODE = /^(?:E|EC|N|NW|SE|SW|W|WC|BR|CR|HA|IG|RM|SM|UB)\d/i
 
 /** Benefits that take a household out of the cap */
@@ -108,7 +116,7 @@ function benefitCapRoom(person: PersonData, takeHome: number): number {
     (person.disability_benefit_received ?? 'none') !== 'none' ||
     person.children.some((c) => c.disability_benefit !== 'none')
   if (exempt) return Infinity
-  const london = LONDON_POSTCODE.test(person.postcode ?? '')
+  const london = person.local_authority ? LONDON_COUNCILS.has(person.local_authority) : LONDON_POSTCODE.test(person.postcode ?? '')
   const children = dependentChildren(person).length
   const family = isCouple(person) || children > 0
   const cap = family
@@ -151,21 +159,31 @@ export function estimateUniversalCredit(person: PersonData): UniversalCreditEsti
     ? couple ? carer + uc.lcwra_element_new_claim_monthly : Math.max(carer, uc.lcwra_element_new_claim_monthly)
     : carer
 
-  const award = (takeHome: number, maximum: number, workAllowance: number) => {
+  let capped = false
+  const award = (takeHome: number, maximum: number, workAllowance: number, capExempt = false) => {
     const entitled = Math.max(0, maximum - uc.earnings_taper * Math.max(0, takeHome - workAllowance) - fromSavings)
-    return Math.min(entitled, benefitCapRoom(person, takeHome)) * 12
+    const room = capExempt ? Infinity : benefitCapRoom(person, takeHome)
+    if (entitled > room) capped = true
+    return Math.min(entitled, room) * 12
   }
+  // The health element lifts the cap, and so does having earned enough before losing a job (for 9 months)
+  const healthElement = mayBeAssessed && addition > carer
+  const mayHaveGrace = Boolean(person.recently_redundant) && person.employment_status === 'unemployed'
 
   const [lowest, highest] = incomeLimits(person)
+  const housing = housingElement(person) ?? { low: 0, high: 0 }
   // Two earners pay less tax between them, so they keep more pay and get less Universal Credit
   const mostPay = Math.max(monthlyTakeHome(highest, couple ? 2 : 1), minimumIncomeFloorTakeHome(person))
-  const low = award(mostPay, max + extra.low + carer, children > 0 ? allowance : 0)
-  const high = award(
+  const low = award(mostPay, max + extra.low + carer + housing.low, children > 0 ? allowance : 0)
+  const top = (capExempt: boolean) => award(
     monthlyTakeHome(lowest),
-    max + extra.high + addition,
+    max + extra.high + addition + housing.high,
     children > 0 || mayBeAssessed || person.has_disability_or_health_condition ? allowance : 0,
+    capExempt,
   )
-  return { low: Math.round(low), high: Math.round(high) }
+  // The grace period lasts nine months at most, so the first year holds three capped ones
+  const high = healthElement ? top(true) : mayHaveGrace ? top(true) * 0.75 + top(false) * 0.25 : top(false)
+  return { low: Math.round(low), high: Math.round(high), capped, healthLiftsCap: healthElement }
 }
 
 /** Whether the least this person could be earning is within a monthly take-home limit */

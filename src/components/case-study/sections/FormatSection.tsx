@@ -9,7 +9,7 @@ export function FormatSection() {
           This page is part of <a href="https://checkmybenefits.uk">checkmybenefits.uk</a>, a
           working intelligent triage system I built to help UK citizens discover what
           benefits they're entitled to. It's live, it's free, and it covers 75
-          entitlements across England, Wales, and Scotland.
+          entitlements across England, Scotland, Wales and Northern Ireland.
         </p>
         <p>
           Rather than a slide deck, I'm using the product itself to answer the brief.

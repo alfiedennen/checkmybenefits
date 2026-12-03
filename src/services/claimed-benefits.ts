@@ -10,6 +10,11 @@
 const BENEFIT_PATTERNS: Array<{ id: string; patterns: RegExp[] }> = [
   { id: 'universal_credit', patterns: [/\buniversal\s+credit\b/gi, /\bUC\b/g] },
   { id: 'pension_credit', patterns: [/\bpension\s+credit\b/gi] },
+  { id: 'state_pension', patterns: [/\bstate\s+(?:retirement\s+)?pension\b(?!\s+(?:age|credit|forecast))/gi] },
+  { id: 'new_style_esa', patterns: [/\bESA\b/g, /\bemployment\s+(?:and\s+)?support\s+allowance\b/gi] },
+  { id: 'new_style_jsa', patterns: [/\bJSA\b/g, /\bjob\s?seeker'?s'?\s+allowance\b/gi] },
+  { id: 'statutory_sick_pay', patterns: [/\b(?:statutory\s+)?sick\s+pay\b/gi, /\bSSP\b/g] },
+  { id: 'statutory_maternity_pay', patterns: [/\b(?:statutory\s+)?maternity\s+pay\b/gi, /\bSMP\b/g] },
   { id: 'child_benefit', patterns: [/\bchild\s+benefit\b/gi] },
   { id: 'pip', patterns: [/\bPIP\b/g, /\bpersonal\s+independence\s+payment\b/gi] },
   { id: 'attendance_allowance', patterns: [/\battendance\s+allowance\b/gi] },
@@ -26,10 +31,13 @@ const BENEFIT_PATTERNS: Array<{ id: string; patterns: RegExp[] }> = [
 ]
 
 /** Wording that means they receive it. */
-const RECEIVING = /\b(?:on|get|gets|getting|got|receive|receives|receiving|claim|claims|claiming|claimed|have|having|receipt\s+of|income\s+is|only|just)\b/i
+const RECEIVING = /\b(?:on|get|gets|getting|got|receive|receives|receiving|claim|claims|claiming|claimed|have|having|receipt\s+of|income\s+is|from\s+(?:my|the)|only|just)\b/i
 
 /** Wording that means they don't, or are only asking about it. */
-const NOT_RECEIVING = /\b(?:not|never|no\s+longer|stopped|apply|applying|applied|can\s+i|could\s+i|should|want|like|need|waiting|refused|rejected|used\s+to|eligible|qualify|entitled|if|whether|how|about|information|advice|question|lost)\b|n't\b|\bdont\b|\bcant\b/i
+const NOT_RECEIVING = /\b(?:not|never|no\s+longer|stopped|apply|applying|applied|can\s+i|could\s+i|should|want|like|need|waiting|refused|rejected|used\s+to|eligible|qualify|entitled|if|whether|how|about(?!\s+£?\d)|information|advice|question|lost)\b|n't\b|\bdont\b|\bcant\b/i
+
+/** "No sick pay", or one they have yet to get */
+const NONE_OF_IT = /\b(?:no|zero|without(?:\s+any)?)\s+(?:\w+ly\s+)?$|\bwhen\s+(?:do|does|can|will)\b|\bwill\s+(?:i\s+)?(?:get|receive|be\s+getting|start)\b/i
 
 const SOMEONE_ELSE = /\b(?:my|our)\s+(?:mum|mom|dad|mother|father|parents?|son|daughter|child|kid|partner|wife|husband|brother|sister|friend|flatmate)\b|\b(?:he|she|they)\b/i
 
@@ -41,16 +49,18 @@ const SOMEONE_ELSE = /\b(?:my|our)\s+(?:mum|mom|dad|mother|father|parents?|son|d
  */
 export function extractClaimedBenefits(text: string, answeringDirectly = false): string[] {
   const found = new Set<string>()
-  const sentences = text.split(/[.!?;\n]|\bbut\b/i)
+  // The comma in "£11,000" does not end a clause
+  const sentences = text.replace(/(\d),(?=\d{3}\b)/g, '$1').split(/[.!?;\n]|\bbut\b/i)
 
   for (const sentence of sentences) {
     for (const { id, patterns } of BENEFIT_PATTERNS) {
       for (const pattern of patterns) {
         for (const match of sentence.matchAll(pattern)) {
           const before = sentence.slice(0, match.index)
-          // The words since the last comma are the ones that govern this mention
-          const clause = before.slice(before.lastIndexOf(',') + 1)
-          if (SOMEONE_ELSE.test(clause) || NOT_RECEIVING.test(clause)) continue
+          // The words since the last comma, or since they began again with "and I",
+          // are the ones that govern this mention
+          const clause = before.split(/,|\b(?:and|so)\s+(?=(?:now\s+)?(?:i|we)\b)/i).pop() ?? ''
+          if (SOMEONE_ELSE.test(clause) || NOT_RECEIVING.test(clause) || NONE_OF_IT.test(clause)) continue
           if (!answeringDirectly && !RECEIVING.test(clause)) continue
           found.add(id)
         }

@@ -1,0 +1,1813 @@
+{
+  "https://www.gov.uk/pension-credit/how-to-claim": {
+    "updated": "2024-10-14T11:06:35+01:00",
+    "hash": "9b1229f89b82b952"
+  },
+  "https://www.gov.uk/attendance-allowance/how-to-claim": {
+    "updated": "2024-10-21T12:29:59+01:00",
+    "hash": "3de50f48abc9ee23"
+  },
+  "https://www.gov.uk/universal-credit/how-to-claim": {
+    "updated": "2024-10-17T10:58:14+01:00",
+    "hash": "f2184a80eaae8a2b"
+  },
+  "https://www.gov.uk/carers-allowance/how-to-claim": {
+    "updated": "2024-10-17T11:36:05+01:00",
+    "hash": "40ad28b753cb930a"
+  },
+  "https://www.gov.uk/carers-credit": {
+    "updated": "2024-10-14T09:20:54+01:00",
+    "hash": "d915f9ce5c8444b6"
+  },
+  "https://www.gov.uk/child-benefit/how-to-claim": {
+    "updated": "2024-11-22T11:57:33+00:00",
+    "hash": "4b5b2ab68de9f167"
+  },
+  "https://www.gov.uk/marriage-allowance": {
+    "updated": "2017-11-30T08:32:16+00:00",
+    "hash": "1a093d3b3fba44ae"
+  },
+  "https://www.gov.uk/tax-free-childcare": {
+    "updated": "2024-11-08T18:10:18+00:00",
+    "hash": "0874e94141890b92"
+  },
+  "https://www.mygov.scot/school-meals": {
+    "updated": null,
+    "hash": "f87b8a7e7e16670c"
+  },
+  "https://www.gov.wales/free-school-meals-information-local-authorities-and-schools": {
+    "updated": null,
+    "hash": "c3278eabd244e04a"
+  },
+  "https://www.nidirect.gov.uk/articles/nutrition-and-school-meals": {
+    "updated": null,
+    "hash": "4673bdceb32e9912"
+  },
+  "https://www.gov.uk/pip/how-to-claim": {
+    "updated": "2024-11-06T10:53:35+00:00",
+    "hash": "14b9d5e4ac5f62ec"
+  },
+  "https://www.gov.uk/disability-living-allowance-children": {
+    "updated": "2015-01-12T14:53:39+00:00",
+    "hash": "2271a4c0bab4bc19"
+  },
+  "https://www.gov.uk/apply-blue-badge": {
+    "updated": "2016-04-06T16:38:36+01:00",
+    "hash": "f54d26977dc88508"
+  },
+  "https://www.gov.uk/bereavement-support-payment": {
+    "updated": "2024-11-09T00:01:05+00:00",
+    "hash": "143e9a6774652822"
+  },
+  "https://www.gov.uk/maternity-allowance": {
+    "updated": "2025-02-11T13:20:23+00:00",
+    "hash": "6c7e119d1768c9e5"
+  },
+  "https://www.healthystart.nhs.uk": {
+    "updated": null,
+    "hash": "dfe0d614cb29448a"
+  },
+  "https://www.gov.uk/voluntary-national-insurance-contributions": {
+    "updated": "2025-01-10T15:52:56+00:00",
+    "hash": "b943626fa5ce5023"
+  },
+  "https://www.nidirect.gov.uk/articles/help-health-costs": {
+    "updated": null,
+    "hash": "6114d8e027271415"
+  },
+  "https://www.nhsinform.scot/care-support-and-rights/nhs-services/dental/receiving-nhs-dental-treatment-in-scotland/": {
+    "updated": null,
+    "hash": "1cfb2035f0eda93b"
+  },
+  "https://www.gov.wales/nhs-dental-charges-and-exemptions": {
+    "updated": null,
+    "hash": "28061d20784b1df8"
+  },
+  "https://www.nhs.uk/nhs-services/opticians/free-nhs-eye-tests-and-optical-vouchers/": {
+    "updated": null,
+    "hash": "661285bd20680426"
+  },
+  "https://www.nhsinform.scot/care-support-and-rights/nhs-services/eyecare/nhs-community-eyecare/": {
+    "updated": null,
+    "hash": "08c1c714c9d2113a"
+  },
+  "https://www.nhs.wales/sa/eye-care-wales/wgos/other-healthcare-professionals/free-eye-tests/": {
+    "updated": null,
+    "hash": "4ddbe854be619e57"
+  },
+  "https://www.nhs.uk/nhs-services/help-with-health-costs/nhs-low-income-scheme-lis/": {
+    "updated": null,
+    "hash": "cd6ab00c7e9eb989"
+  },
+  "https://www.nhs.uk/nhs-services/help-with-health-costs/healthcare-travel-costs-scheme-htcs/": {
+    "updated": null,
+    "hash": "9a4ee2a305a46ff1"
+  },
+  "https://www.gov.uk/help-with-childcare-costs/free-childcare-and-education-for-2-to-4-year-olds": {
+    "updated": "2015-03-24T16:22:50+00:00",
+    "hash": "b8660d273eb01cf9"
+  },
+  "https://www.gov.uk/help-with-childcare-costs/free-childcare-2-year-olds": {
+    "updated": "2024-04-17T11:54:44+01:00",
+    "hash": "e3b0c44298fc1c14"
+  },
+  "https://www.gov.uk/30-hours-free-childcare": {
+    "updated": "2024-01-02T00:01:04+00:00",
+    "hash": "e3b0c44298fc1c14"
+  },
+  "https://www.gov.uk/sure-start-maternity-grant": {
+    "updated": "2015-01-12T15:06:41+00:00",
+    "hash": "fba529fc5b0314ad"
+  },
+  "https://www.gov.uk/student-finance": {
+    "updated": "2025-01-02T10:40:28+00:00",
+    "hash": "6b794ed3c12186a4"
+  },
+  "https://www.studentfinanceni.co.uk": {
+    "updated": null,
+    "hash": "3c4ff27cd70bfbe5"
+  },
+  "https://www.gov.uk/childcare-grant": {
+    "updated": "2024-11-08T12:57:30+00:00",
+    "hash": "0102ff2d9561a758"
+  },
+  "https://www.gov.uk/1619-bursary-fund": {
+    "updated": "2015-04-29T14:46:24+01:00",
+    "hash": "45006ff4ed852a23"
+  },
+  "https://www.nhs.uk/nhs-services/prescriptions-and-pharmacies/save-money-with-a-prescription-prepayment-certificate-ppc/": {
+    "updated": null,
+    "hash": "cc87f90b3c37e2a1"
+  },
+  "https://www.gov.uk/housing-benefit": {
+    "updated": "2024-10-17T15:05:33+01:00",
+    "hash": "97fdf8a2a06d1b05"
+  },
+  "https://www.gov.uk/support-for-mortgage-interest": {
+    "updated": "2024-11-22T08:58:16+00:00",
+    "hash": "89c2552dfef435fd"
+  },
+  "https://www.gov.uk/winter-fuel-payment": {
+    "updated": "2024-11-04T10:27:07+00:00",
+    "hash": "7e8157a827634bf8"
+  },
+  "https://www.gov.uk/cold-weather-payment": {
+    "updated": "2024-11-01T00:01:00+00:00",
+    "hash": "91ea7fa009fb28bb"
+  },
+  "https://www.gov.uk/apply-for-elderly-person-bus-pass": {
+    "updated": "2014-11-28T16:43:01+00:00",
+    "hash": "19be1ef087e585af"
+  },
+  "https://www.gov.wales/apply-bus-pass": {
+    "updated": null,
+    "hash": "b4d0f6c00aeacfc5"
+  },
+  "https://www.nidirect.gov.uk/articles/60-smartpass-and-senior-65-smartpass": {
+    "updated": null,
+    "hash": "c4d53d9cef340e2e"
+  },
+  "https://www.gov.uk/financial-help-disabled/vehicles-and-transport": {
+    "updated": "2014-12-11T16:09:53+00:00",
+    "hash": "d9bcdaa0ee2fe6d7"
+  },
+  "https://www.motability.co.uk": {
+    "updated": null,
+    "hash": "5263254ea70fb34b"
+  },
+  "https://www.gov.uk/get-help-with-court-fees": {
+    "updated": "2016-09-20T13:44:03+01:00",
+    "hash": "a9057437942a0a7d"
+  },
+  "https://www.gov.uk/funeral-payments": {
+    "updated": "2015-01-12T14:56:21+00:00",
+    "hash": "57b53ae006f94433"
+  },
+  "https://www.gov.uk/energy-company-obligation": {
+    "updated": "2025-01-23T14:00:37+00:00",
+    "hash": "aa87d0a9a695b5ca"
+  },
+  "https://www.gov.wales/council-tax-reduction": {
+    "updated": null,
+    "hash": "63b463d1ee8905e3"
+  },
+  "https://www.gov.wales/get-30-hours-childcare-3-and-4-year-olds": {
+    "updated": null,
+    "hash": "1548d241756df910"
+  },
+  "https://www.gov.wales/flying-start": {
+    "updated": null,
+    "hash": "41a4b98602483808"
+  },
+  "https://www.gov.wales/pupil-development-grant-pdg-overview-html": {
+    "updated": null,
+    "hash": "e4bb7077c335483c"
+  },
+  "https://www.gov.wales/school-essentials-grant": {
+    "updated": null,
+    "hash": "209931abfaaac119"
+  },
+  "https://www.gov.wales/discretionary-assistance-fund-daf/eligibility": {
+    "updated": null,
+    "hash": "4f209f870fb17498"
+  },
+  "https://www.gov.wales/help-stay-wales-guidance-applicants-html": {
+    "updated": null,
+    "hash": "5475fe0d52a25bd4"
+  },
+  "https://www.gov.wales/household-energy-payment-scheme-wales-2026": {
+    "updated": null,
+    "hash": "4ea90f45f421a7af"
+  },
+  "https://www.mygov.scot/scottish-child-payment": {
+    "updated": null,
+    "hash": "74c7f8e7dae1baec"
+  },
+  "https://www.mygov.scot/best-start-grant-best-start-foods": {
+    "updated": null,
+    "hash": "9bfa2e291c591f11"
+  },
+  "https://www.mygov.scot/carer-support-payment": {
+    "updated": null,
+    "hash": "16265ae284055bf8"
+  },
+  "https://www.mygov.scot/adult-disability-payment": {
+    "updated": null,
+    "hash": "97b6f7c43cf6e0c5"
+  },
+  "https://www.mygov.scot/child-disability-payment": {
+    "updated": null,
+    "hash": "f5b8ec50b1a3642b"
+  },
+  "https://www.mygov.scot/pension-age-disability-payment": {
+    "updated": null,
+    "hash": "ba2090043c203951"
+  },
+  "https://www.mygov.scot/pension-age-winter-heating-payment": {
+    "updated": null,
+    "hash": "b19150b21a89b620"
+  },
+  "https://www.mygov.scot/funeral-support-payment": {
+    "updated": null,
+    "hash": "40a5a4bd38fe5c0f"
+  },
+  "https://www.mygov.scot/young-carer-grant": {
+    "updated": null,
+    "hash": "3250138432f56418"
+  },
+  "https://www.gov.uk/new-state-pension": {
+    "updated": "2025-01-31T11:26:31+00:00",
+    "hash": "509eba051f823c17"
+  },
+  "https://www.gov.uk/over-80-pension": {
+    "updated": "2015-04-06T00:02:13+01:00",
+    "hash": "e3bdfa894618a4d1"
+  },
+  "https://www.gov.uk/statutory-sick-pay": {
+    "updated": "2015-03-09T14:15:47+00:00",
+    "hash": "b3d321c11ddcabf3"
+  },
+  "https://www.gov.uk/guidance/new-style-employment-and-support-allowance": {
+    "updated": "2026-06-29T00:01:02+01:00",
+    "hash": "acca1d9ef1dd6fcb"
+  },
+  "https://www.gov.uk/guidance/new-style-jobseekers-allowance": {
+    "updated": "2026-10-13T15:45:25+01:00",
+    "hash": "a5c204858a16d134"
+  },
+  "https://www.gov.uk/redundancy-your-rights/redundancy-pay": {
+    "updated": "2024-11-08T15:45:22+00:00",
+    "hash": "3c9f0616ab966714"
+  },
+  "https://www.gov.uk/your-rights-if-your-employer-is-insolvent": {
+    "updated": "2024-11-11T15:17:02+00:00",
+    "hash": "0a82f9e5ff5307fc"
+  },
+  "https://www.gov.uk/maternity-pay-leave": {
+    "updated": "2015-04-06T00:01:49+01:00",
+    "hash": "82fdec17ff4ef985"
+  },
+  "https://www.gov.uk/paternity-pay-leave": {
+    "updated": "2024-11-27T14:02:34+00:00",
+    "hash": "6215937bd0f79143"
+  },
+  "https://www.gov.uk/shared-parental-leave-and-pay": {
+    "updated": "2024-11-08T15:00:49+00:00",
+    "hash": "eaa8dafa9ed9b9c6"
+  },
+  "https://www.gov.uk/adoption-pay-leave": {
+    "updated": "2015-02-10T12:11:33+00:00",
+    "hash": "4b168fbe56ae4769"
+  },
+  "https://www.gov.uk/neonatal-care-pay-leave": {
+    "updated": "2025-04-06T00:01:06+01:00",
+    "hash": "5509ba83307a5977"
+  },
+  "https://www.gov.uk/parental-bereavement-pay-leave": {
+    "updated": "2020-05-01T17:05:33+01:00",
+    "hash": "3e3e184d6e27e2d8"
+  },
+  "https://www.gov.uk/access-to-work": {
+    "updated": "2015-01-14T12:09:07+00:00",
+    "hash": "edf3219c1811577c"
+  },
+  "https://www.gov.uk/tax-relief-for-employees": {
+    "updated": "2024-10-14T07:59:59+01:00",
+    "hash": "accdcb546ef080f6"
+  },
+  "https://www.gov.uk/claim-tax-refund": {
+    "updated": "2024-12-17T09:38:48+00:00",
+    "hash": "42a7753977c702f7"
+  },
+  "https://www.gov.uk/apply-tax-free-interest-on-savings": {
+    "updated": "2016-04-06T00:01:11+01:00",
+    "hash": "4d185a0ddcbb04c3"
+  },
+  "https://www.gov.uk/tax-on-your-private-pension/pension-tax-relief": {
+    "updated": "2024-11-08T15:41:39+00:00",
+    "hash": "b3e261f7b5644a49"
+  },
+  "https://www.gov.uk/government/publications/pensions-relief-relating-to-net-pay-arrangements/relief-relating-to-net-pay-arrangements": {
+    "updated": "2023-03-15T13:36:37+00:00",
+    "hash": "39613c06d73152b0"
+  },
+  "https://www.gov.uk/blind-persons-allowance": {
+    "updated": "2016-02-16T16:53:59+00:00",
+    "hash": "8aefb405b5cad2c3"
+  },
+  "https://www.gov.uk/financial-help-disabled/vat-relief": {
+    "updated": "2014-12-11T16:09:53+00:00",
+    "hash": "d9bcdaa0ee2fe6d7"
+  },
+  "https://www.gov.uk/rent-room-in-your-home": {
+    "updated": "2015-02-23T15:31:11+00:00",
+    "hash": "4802e950543cd9f5"
+  },
+  "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income": {
+    "updated": "2019-05-08T10:04:30+01:00",
+    "hash": "9dc4ffef67320549"
+  },
+  "https://www.gov.uk/lifetime-isa": {
+    "updated": "2024-11-08T16:28:27+00:00",
+    "hash": "ae911ea869732808"
+  },
+  "https://www.gov.uk/get-help-savings-low-income": {
+    "updated": "2024-10-10T17:22:55+01:00",
+    "hash": "02f7f083b0b08509"
+  },
+  "https://www.gov.uk/help-to-buy-isa": {
+    "updated": "2022-01-19T16:15:07+00:00",
+    "hash": "cbe67f24db7e9d2f"
+  },
+  "https://www.gov.uk/child-trust-funds": {
+    "updated": "2014-11-27T13:56:55+00:00",
+    "hash": "dae77abf27d51804"
+  },
+  "https://www.gov.uk/married-couples-allowance": {
+    "updated": "2015-05-19T11:38:11+01:00",
+    "hash": "2cbdb2c3eaad13c7"
+  },
+  "https://www.gov.uk/government/publications/qualifying-care-relief-foster-carers-adult-placement-carers-kinship-carers-and-staying-put-carers-hs236-self-assessment-helpsheet": {
+    "updated": "2026-04-06T00:15:04+01:00",
+    "hash": "e084ffbe9c462604"
+  },
+  "https://www.gov.uk/claim-for-injury-received-while-serving/eligibility": {
+    "updated": "2025-01-27T12:03:40+00:00",
+    "hash": "0d6f13b5d0f63030"
+  },
+  "https://www.gov.uk/guidance/armed-forces-independence-payment-afip": {
+    "updated": "2025-05-22T10:42:41+01:00",
+    "hash": "79aa500b0ed2d5ef"
+  },
+  "https://www.gov.uk/industrial-injuries-disablement-benefit": {
+    "updated": "2014-12-12T15:10:29+00:00",
+    "hash": "c75a9f20483a471d"
+  },
+  "https://www.gov.uk/diffuse-mesothelioma-payment": {
+    "updated": "2025-01-10T15:39:42+00:00",
+    "hash": "b0d46207800896a0"
+  },
+  "https://www.gov.uk/claim-compensation-criminal-injury": {
+    "updated": "2018-05-29T15:56:49+01:00",
+    "hash": "2f3263248b9754ce"
+  },
+  "https://www.gov.uk/guidance/victims-of-overseas-terrorism-compensation-scheme-a-guide": {
+    "updated": "2026-11-04T08:30:33+00:00",
+    "hash": "d8d6a9aad527ed6f"
+  },
+  "https://www.gov.uk/vaccine-damage-payment": {
+    "updated": "2015-01-12T15:12:44+00:00",
+    "hash": "b3ef7eabcedf85a0"
+  },
+  "https://www.gov.uk/government/organisations/infected-blood-compensation-authority": {
+    "updated": "2026-06-09T11:42:33+01:00",
+    "hash": "0c6350eafe8eba93"
+  },
+  "https://www.gov.uk/apply-windrush-compensation-scheme": {
+    "updated": "2024-12-05T10:17:51+00:00",
+    "hash": "0ec914b4474f5ef2"
+  },
+  "https://www.gov.uk/guidance/horizon-convictions-redress-scheme-hcrs-applying-for-financial-redress": {
+    "updated": "2026-10-21T11:45:50+01:00",
+    "hash": "79889fdd0bb1aa71"
+  },
+  "https://www.gov.uk/guidance/apply-to-the-capture-redress-scheme": {
+    "updated": "2026-10-21T11:46:17+01:00",
+    "hash": "10462425639293f7"
+  },
+  "https://www.gov.uk/government/publications/register-for-the-horizon-family-members-redress-scheme": {
+    "updated": "2026-09-01T09:50:35+01:00",
+    "hash": "05e0877f28b6da79"
+  },
+  "https://www.gov.uk/guardians-allowance": {
+    "updated": "2015-01-12T14:57:27+00:00",
+    "hash": "1118055dccd7c60d"
+  },
+  "https://www.gov.uk/child-funeral-costs": {
+    "updated": "2020-11-02T10:00:03+00:00",
+    "hash": "b7604d16a1b97981"
+  },
+  "https://www.gov.uk/universal-credit-advance-hardship-payment": {
+    "updated": "2025-08-08T12:17:51+01:00",
+    "hash": "71719bdb8042a866"
+  },
+  "https://www.gov.uk/budgeting-help-benefits": {
+    "updated": "2025-02-11T13:16:47+00:00",
+    "hash": "39426ad6b4c9928c"
+  },
+  "https://www.gov.uk/christmas-bonus": {
+    "updated": "2024-11-07T12:02:57+00:00",
+    "hash": "9a9617867c3253fe"
+  },
+  "https://www.gov.uk/free-discount-tv-licence": {
+    "updated": "2017-04-01T00:01:13+01:00",
+    "hash": "1078f03f22b6ca51"
+  },
+  "https://www.gov.uk/home-responsibilities-protection-hrp": {
+    "updated": "2015-02-24T14:24:04+00:00",
+    "hash": "583d79292559a117"
+  },
+  "https://www.gov.uk/national-insurance-credits/eligibility": {
+    "updated": "2025-01-21T14:41:58+00:00",
+    "hash": "5d07652f459b1d26"
+  },
+  "https://www.gov.uk/new-state-pension/inheriting-or-increasing-state-pension-from-a-spouse-or-civil-partner": {
+    "updated": "2025-01-31T11:26:31+00:00",
+    "hash": "509eba051f823c17"
+  },
+  "https://www.gov.uk/deferring-state-pension": {
+    "updated": "2024-11-08T14:43:46+00:00",
+    "hash": "fc06ce3275fda06b"
+  },
+  "https://www.nhs.uk/nhs-services/prescriptions/check-if-you-can-get-free-prescriptions/": {
+    "updated": null,
+    "hash": "511fc686a961cb8b"
+  },
+  "https://www.nhs.uk/nhs-services/dentists/who-is-entitled-to-free-nhs-dental-treatment-in-england/": {
+    "updated": null,
+    "hash": "3795a0dc5c86d1e8"
+  },
+  "https://www.ccw.org.uk/save-money-and-water/help-with-bills/": {
+    "updated": null,
+    "hash": "a843c6de80223ed1"
+  },
+  "https://www.transport.gov.scot/concessionary-travel/60plus-or-disabled/": {
+    "updated": null,
+    "hash": "ec24dc45161b6b21"
+  },
+  "https://www.nhsbsa.nhs.uk/help-nhs-prescription-costs/medical-exemption-certificates": {
+    "updated": null,
+    "hash": "1fd42c6e0a725107"
+  },
+  "https://www.nhsbsa.nhs.uk/help-nhs-prescription-costs/nhs-hormone-replacement-therapy-prescription-prepayment-certificate-hrt-ppc": {
+    "updated": null,
+    "hash": "822179a51fa5a64d"
+  },
+  "https://www.nhs.uk/tests-and-treatments/nhs-health-check/": {
+    "updated": null,
+    "hash": "67afdb3dfe2d7cbf"
+  },
+  "https://www.nhs.uk/tests-and-treatments/hearing-aids-and-implants/": {
+    "updated": null,
+    "hash": "e8ef8bb70e911f8c"
+  },
+  "https://www.gov.uk/government/publications/nhs-patient-visitor-and-staff-car-parking-principles/nhs-patient-visitor-and-staff-car-parking-principles": {
+    "updated": "2022-03-29T18:28:10+01:00",
+    "hash": "1699cc9502faf4af"
+  },
+  "https://www.nhs.uk/nhs-services/hospitals/going-into-hospital/how-to-organise-transport-to-and-from-hospital/": {
+    "updated": null,
+    "hash": "85b0850b195e6d68"
+  },
+  "https://www.nhs.uk/social-care-and-support/care-services-equipment-and-care-homes/walking-aids-wheelchairs-and-mobility-scooters/": {
+    "updated": null,
+    "hash": "e424641f28da173c"
+  },
+  "https://www.nhs.uk/nhs-services/help-with-health-costs/wigs-and-fabric-supports-on-the-nhs/": {
+    "updated": null,
+    "hash": "44ee17d37dbf4df1"
+  },
+  "https://www.nhs.uk/conditions/urinary-incontinence/incontinence-products/": {
+    "updated": null,
+    "hash": "9dbf90db39c598a5"
+  },
+  "https://www.nhs.uk/nhs-services/help-with-health-costs/what-is-a-personal-health-budget/": {
+    "updated": null,
+    "hash": "4af93dd4f94c442e"
+  },
+  "https://www.nhs.uk/social-care-and-support/help-from-social-services-and-charities/getting-a-needs-assessment/": {
+    "updated": null,
+    "hash": "d7432234b2329ed5"
+  },
+  "https://www.nhs.uk/social-care-and-support/money-work-and-benefits/when-the-council-might-pay-for-your-care/": {
+    "updated": null,
+    "hash": "51ad4cd721502975"
+  },
+  "https://www.nhs.uk/social-care-and-support/money-work-and-benefits/paying-for-your-own-care-self-funding/": {
+    "updated": null,
+    "hash": "06aba9281ea2b7e3"
+  },
+  "https://www.nhs.uk/social-care-and-support/money-work-and-benefits/personal-budgets/": {
+    "updated": null,
+    "hash": "6157c30afd81b19c"
+  },
+  "https://www.nhs.uk/social-care-and-support/support-and-benefits-for-carers/carer-assessments/": {
+    "updated": null,
+    "hash": "38ce9ca3401c48af"
+  },
+  "https://www.nhs.uk/social-care-and-support/care-services-equipment-and-care-homes/care-and-support-you-can-get-for-free/": {
+    "updated": null,
+    "hash": "39986410ab329abf"
+  },
+  "https://www.nhs.uk/social-care-and-support/care-after-a-hospital-stay/care-to-support-recovery-after-leaving-hospital-or-after-a-fall-injury-or-illness/": {
+    "updated": null,
+    "hash": "84fdc207e49abfd1"
+  },
+  "https://www.nhs.uk/social-care-and-support/money-work-and-benefits/nhs-continuing-healthcare/": {
+    "updated": null,
+    "hash": "979a39aa8fa089b0"
+  },
+  "https://www.nhs.uk/social-care-and-support/money-work-and-benefits/nhs-funded-nursing-care/": {
+    "updated": null,
+    "hash": "99194e09070c271f"
+  },
+  "https://www.gov.uk/government/publications/care-act-2014-supporting-implementation/care-and-support-statutory-guidance": {
+    "updated": "2026-10-30T15:43:27+00:00",
+    "hash": "07a1b15fb41609a0"
+  },
+  "https://www.legislation.gov.uk/ukpga/1983/20/section/117": {
+    "updated": null,
+    "hash": "01ca773b13bf9c1a"
+  },
+  "https://www.gov.uk/apply-for-disabled-bus-pass": {
+    "updated": "2015-07-21T17:59:38+01:00",
+    "hash": "440cde124b402c65"
+  },
+  "https://www.gov.uk/government/publications/guidance-for-travel-concession-authorities-on-the-england-national-concessionary-travel-scheme/guidance-for-travel-concession-authorities-on-the-england-national-concessionary-travel-scheme": {
+    "updated": "2024-07-10T11:10:36+01:00",
+    "hash": "5a5402b515c3dca9"
+  },
+  "https://www.gov.uk/government/news/free-bus-travel-247-for-disabled-people-as-prime-minister-takes-further-action-to-ease-cost-of-living": {
+    "updated": "2026-08-17T22:30:04+01:00",
+    "hash": "605de3b8ebfb54c2"
+  },
+  "https://www.freedompass.org/about-freedom-pass": {
+    "updated": null,
+    "hash": "4021b40a40a9b21e"
+  },
+  "https://www.freedompass.org/apply-pass": {
+    "updated": null,
+    "hash": "79009e4e226e180d"
+  },
+  "https://www.freedompass.org/": {
+    "updated": null,
+    "hash": "1fb13a8cc012e6a6"
+  },
+  "https://tfl.gov.uk/how-to-pay/discounts-and-photocards/60-plus-oyster-photocard": {
+    "updated": null,
+    "hash": "f1b3bc2c86e10d8c"
+  },
+  "https://tfl.gov.uk/how-to-pay/discounts-and-photocards/5-10-zip-oyster-photocard": {
+    "updated": null,
+    "hash": "53ecdb81c0541b01"
+  },
+  "https://tfl.gov.uk/how-to-pay/discounts-and-photocards/11-15-zip-oyster-photocard": {
+    "updated": null,
+    "hash": "6657477558b593b9"
+  },
+  "https://tfl.gov.uk/how-to-pay/discounts-and-photocards/16-plus-zip-oyster-photocard": {
+    "updated": null,
+    "hash": "41cbe5c6190c7cf5"
+  },
+  "https://tfl.gov.uk/how-to-pay/discounts-and-photocards/18-plus-student-oyster-photocard": {
+    "updated": null,
+    "hash": "cceb2c4fe46197b1"
+  },
+  "https://www.railcard.co.uk/disabled-persons-railcard/": {
+    "updated": null,
+    "hash": "c29fa3b7dd7bcaa0"
+  },
+  "https://www.railcard.co.uk/16-17-saver/": {
+    "updated": null,
+    "hash": "33ec1069a1a2fbd1"
+  },
+  "https://www.railcard.co.uk/veterans-railcard/": {
+    "updated": null,
+    "hash": "db38b09d16ee5d36"
+  },
+  "https://tfl.gov.uk/modes/driving/discounts-and-exemptions": {
+    "updated": null,
+    "hash": "71306aa5fb7eb1f5"
+  },
+  "https://www.gov.uk/pay-dartford-crossing-charge": {
+    "updated": "2024-12-17T10:38:12+00:00",
+    "hash": "e7743e57ef6a4cbe"
+  },
+  "https://www.ofcom.org.uk/phones-and-broadband/accessibility/accessibility": {
+    "updated": null,
+    "hash": "87fca0a8a8eb5265"
+  },
+  "https://www.gov.uk/government/publications/applying-for-a-reduced-fee-for-your-power-of-attorney": {
+    "updated": "2026-11-02T14:57:19+00:00",
+    "hash": "bc5aeb632404dc65"
+  },
+  "https://www.gov.uk/power-of-attorney/register": {
+    "updated": "2024-12-03T00:01:06+00:00",
+    "hash": "df94c63259e14cd8"
+  },
+  "https://www.gov.uk/guidance/war-pensioners-other-help-you-may-be-entitled-to": {
+    "updated": "2024-06-21T14:09:53+01:00",
+    "hash": "fb73363e5d7f339b"
+  },
+  "https://www.nhs.uk/nhs-services/armed-forces-community/veterans-service-leavers-non-mobilised-reservists/": {
+    "updated": null,
+    "hash": "80aa883dcacd4a69"
+  },
+  "https://www.gov.uk/disabled-facilities-grants": {
+    "updated": "2016-06-16T14:58:16+01:00",
+    "hash": "5774f15557face28"
+  },
+  "https://www.gov.uk/government/publications/free-breakfast-clubs-guidance-for-schools-and-trusts/free-breakfast-clubs-guidance-for-schools-and-trusts-for-phase-1-of-the-national-rollout-from-april-2026": {
+    "updated": "2026-11-16T09:30:00+00:00",
+    "hash": "ea29f4c6da439c54"
+  },
+  "https://www.gov.uk/government/publications/free-breakfast-clubs-guidance-for-schools-and-trusts": {
+    "updated": "2026-11-16T09:30:00+00:00",
+    "hash": "72c5c1023eb6afd4"
+  },
+  "https://www.gov.uk/government/publications/holiday-activities-and-food-programme/holiday-activities-and-food-programme-2026-to-2027": {
+    "updated": "2026-10-08T17:08:58+01:00",
+    "hash": "090e55e3662eac3a"
+  },
+  "https://www.gov.uk/apply-free-school-meals": {
+    "updated": "2015-09-21T12:40:20+01:00",
+    "hash": "734bd0fce90611ab"
+  },
+  "https://www.gov.uk/school-uniform": {
+    "updated": "2015-10-16T17:35:04+01:00",
+    "hash": "4584c443b3c36f15"
+  },
+  "https://www.gov.uk/free-school-transport": {
+    "updated": "2016-06-24T10:05:23+01:00",
+    "hash": "19bebb808a69b12e"
+  },
+  "https://www.gov.uk/subsidised-college-transport-16-19": {
+    "updated": "2015-05-19T14:26:24+01:00",
+    "hash": "71cf1b8a4137ab93"
+  },
+  "https://www.gov.uk/student-finance-on-or-after-1-january-2027": {
+    "updated": "2026-01-30T16:39:24+00:00",
+    "hash": "41d59c7a877a9189"
+  },
+  "https://www.gov.uk/masters-loan": {
+    "updated": "2024-10-14T10:36:26+01:00",
+    "hash": "62e24b5e7f454720"
+  },
+  "https://www.gov.uk/doctoral-loan": {
+    "updated": "2024-10-14T10:36:48+01:00",
+    "hash": "5f5f49c0e1a157cb"
+  },
+  "https://www.gov.uk/advanced-learner-loan": {
+    "updated": "2024-10-14T10:36:04+01:00",
+    "hash": "803c3746e0de4eab"
+  },
+  "https://www.gov.uk/guidance/free-courses-for-jobs": {
+    "updated": "2025-07-29T13:24:35+01:00",
+    "hash": "66b91a4920cba086"
+  },
+  "https://www.gov.uk/improve-english-maths-it-skills": {
+    "updated": "2015-11-24T14:36:59+00:00",
+    "hash": "99dae15d67b03c75"
+  },
+  "https://www.gov.uk/disabled-students-allowance-dsa": {
+    "updated": "2024-11-13T12:18:31+00:00",
+    "hash": "db13bab073851a19"
+  },
+  "https://www.gov.uk/parents-learning-allowance": {
+    "updated": "2025-02-03T10:15:37+00:00",
+    "hash": "be0a704d35be5bda"
+  },
+  "https://www.gov.uk/adult-dependants-grant": {
+    "updated": "2025-02-03T10:16:24+00:00",
+    "hash": "9de504c86c8e8718"
+  },
+  "https://www.nhsbsa.nhs.uk/nhs-learning-support-fund-lsf": {
+    "updated": null,
+    "hash": "ce2cabe726ee5737"
+  },
+  "https://www.nhsbsa.nhs.uk/nhs-bursary": {
+    "updated": null,
+    "hash": "dab86addcacdff69"
+  },
+  "https://www.nhsbsa.nhs.uk/social-work-bursary-swb": {
+    "updated": null,
+    "hash": "014dee25d7f7bdfe"
+  },
+  "https://www.nhsbsa.nhs.uk/social-work-bursary-swb/social-work-bursary-undergraduate-students": {
+    "updated": null,
+    "hash": "cb37518b4d41bc1f"
+  },
+  "https://www.nhsbsa.nhs.uk/social-work-bursary-swb/social-work-bursary-postgraduate-students": {
+    "updated": null,
+    "hash": "aa28f7dff3316fa2"
+  },
+  "https://www.gov.uk/government/publications/funding-initial-teacher-training-itt/funding-initial-teacher-training-itt-academic-year-2026-to-2027": {
+    "updated": "2026-12-03T09:30:02+00:00",
+    "hash": "56894cf92fc6084c"
+  },
+  "https://www.gov.uk/government/publications/funding-initial-teacher-training-itt/funding-initial-teacher-training-itt-2027-to-2028-academic-year": {
+    "updated": "2026-12-03T09:30:02+00:00",
+    "hash": "37959d06df2e0866"
+  },
+  "https://www.gov.uk/travel-grants-students-england": {
+    "updated": "2015-01-26T00:01:07+00:00",
+    "hash": "bf507759b20de0dc"
+  },
+  "https://www.gov.uk/care-to-learn": {
+    "updated": "2014-12-02T16:14:19+00:00",
+    "hash": "a8dfa2bb75058c50"
+  },
+  "https://www.gov.uk/government/publications/free-meals-in-further-education-guide/free-meals-in-further-education-funded-institutions-guide-academic-year-2026-to-2027": {
+    "updated": "2026-09-16T11:00:00+01:00",
+    "hash": "cf9e1e7f4440b835"
+  },
+  "https://www.gov.uk/guidance/16-to-19-education-financial-support-for-students": {
+    "updated": "2025-06-11T15:02:20+01:00",
+    "hash": "2e517355608bc5fe"
+  },
+  "https://www.gov.uk/residential-support-scheme": {
+    "updated": "2015-09-11T16:23:40+01:00",
+    "hash": "7a4a81cdf7f69484"
+  },
+  "https://www.gov.uk/dance-drama-awards": {
+    "updated": "2015-02-04T12:18:54+00:00",
+    "hash": "e0d25ce388c15162"
+  },
+  "https://www.gov.uk/music-dance-scheme": {
+    "updated": "2015-04-22T14:14:30+01:00",
+    "hash": "83db1dd539336ab3"
+  },
+  "https://www.gov.uk/leaving-foster-or-local-authority-care": {
+    "updated": "2015-06-12T16:11:16+01:00",
+    "hash": "aa1c32f83fffbfde"
+  },
+  "https://www.gov.uk/government/publications/apprenticeships-bursary-for-care-leavers/apprenticeships-care-leavers-bursary-policy-summary": {
+    "updated": "2025-06-12T12:12:30+01:00",
+    "hash": "e93831506301eb55"
+  },
+  "https://www.gov.uk/get-extra-early-years-funding": {
+    "updated": "2018-10-22T11:44:03+01:00",
+    "hash": "06650c6054b638e4"
+  },
+  "https://www.gov.uk/guidance/adoption-and-special-guardianship-support-fund-asgsf": {
+    "updated": "2026-06-09T09:05:54+01:00",
+    "hash": "f092cdc79c2bba42"
+  },
+  "https://www.gov.uk/government/publications/short-breaks-for-disabled-children": {
+    "updated": "2010-04-01T09:00:00+01:00",
+    "hash": "a6edc3865906423f"
+  },
+  "https://www.legislation.gov.uk/uksi/2011/707/regulation/5/data.xht": {
+    "updated": null,
+    "hash": "120da94a175303a1"
+  },
+  "https://www.gov.uk/find-family-hub-local-area": {
+    "updated": "2023-12-21T10:12:10+00:00",
+    "hash": "e3b0c44298fc1c14"
+  },
+  "https://www.gov.uk/government/news/hundreds-of-best-start-family-hubs-open-nationwide": {
+    "updated": "2026-03-30T13:12:00+01:00",
+    "hash": "9e1e9ad61c130c5a"
+  },
+  "https://www.gov.uk/government/publications/public-health-funerals-good-practice-guidance/public-health-funerals-good-practice-guidance": {
+    "updated": "2020-09-16T12:59:00+01:00",
+    "hash": "d8b5674ce9c988ed"
+  },
+  "https://www.gov.uk/help-with-prison-visits": {
+    "updated": "2017-06-27T11:51:02+01:00",
+    "hash": "9bfd4f14fa5a34bd"
+  },
+  "https://gov.uk/help-with-prison-visits": {
+    "updated": null
+  },
+  "https://www.gov.uk/apply-for-photo-id-voter-authority-certificate": {
+    "updated": "2024-11-22T14:59:56+00:00",
+    "hash": "213a70b0ca1c50f7"
+  },
+  "https://www.gov.uk/how-to-vote/photo-id-youll-need": {
+    "updated": "2024-11-12T12:55:26+00:00",
+    "hash": "8487ba27c2fb915c"
+  },
+  "https://www.gov.uk/passport-fees": {
+    "updated": "2015-01-12T00:01:06+00:00",
+    "hash": "ace64525c0033594"
+  },
+  "https://www.ccw.org.uk/save-money-and-water/water-meter-calculator/": {
+    "updated": null,
+    "hash": "5d2efda3bc22f7c9"
+  },
+  "https://www.ccw.org.uk/advice-and-support/households/smart-water-meter/": {
+    "updated": null,
+    "hash": "d10529e51bb4aca4"
+  },
+  "https://www.ccw.org.uk/faq/what-is-an-assessed-charge/": {
+    "updated": null,
+    "hash": "1ecdb0ae9956bbd5"
+  },
+  "https://www.ofgem.gov.uk/your-energy-supply/how-manage-your-energy-supply/join-your-suppliers-priority-services-register": {
+    "updated": null,
+    "hash": "042bd30b4630876b"
+  },
+  "https://www.ccw.org.uk/advice-and-support/households/priority-services/": {
+    "updated": null,
+    "hash": "6c960fe06fd020d2"
+  },
+  "https://www.gov.uk/cost-living-help-local-council": {
+    "updated": "2022-11-29T16:22:13+00:00",
+    "hash": "74c8864f0f965116"
+  },
+  "https://www.gov.uk/government/publications/crisis-and-resilience-fund-guidance-for-local-authorities-in-england-1-april-2026-to-31-march-2029/the-crisis-and-resilience-fund-guidance-for-local-authorities-in-england-1-april-2026-to-31-march-2029": {
+    "updated": "2026-04-07T14:07:52+01:00",
+    "hash": "f7dc10a5418f2fda"
+  },
+  "https://www.gov.uk/council-tax/discounts-for-full-time-students": {
+    "updated": "2025-02-05T14:40:44+00:00",
+    "hash": "d20d78299ad0bbcb"
+  },
+  "https://www.gov.wales/council-tax-discounts-disregards-exemptions-and-reductions": {
+    "updated": null,
+    "hash": "63b463d1ee8905e3"
+  },
+  "https://www.gov.uk/council-tax/discounts-for-disabled-people": {
+    "updated": "2025-02-05T14:40:44+00:00",
+    "hash": "d20d78299ad0bbcb"
+  },
+  "https://www.legislation.gov.uk/ukpga/1992/14/schedule/1": {
+    "updated": null,
+    "hash": "c93e11c7a53e0504"
+  },
+  "https://www.legislation.gov.uk/uksi/1992/548/article/3": {
+    "updated": null,
+    "hash": "c8ed7e224f7a4b40"
+  },
+  "https://www.legislation.gov.uk/uksi/1992/552/schedule": {
+    "updated": null,
+    "hash": "b76bde421a9f6c93"
+  },
+  "https://www.gov.uk/council-tax/who-has-to-pay": {
+    "updated": "2025-02-05T14:40:44+00:00",
+    "hash": "d20d78299ad0bbcb"
+  },
+  "https://www.legislation.gov.uk/uksi/1992/548/schedule/1": {
+    "updated": null,
+    "hash": "34071b18a704a3ea"
+  },
+  "https://www.legislation.gov.uk/uksi/1992/558/article/2": {
+    "updated": null,
+    "hash": "8142620a1b5774d4"
+  },
+  "https://www.gov.uk/council-tax/second-homes-and-empty-properties": {
+    "updated": "2025-02-05T14:40:44+00:00",
+    "hash": "d20d78299ad0bbcb"
+  },
+  "https://www.legislation.gov.uk/ukpga/1992/14/section/13A": {
+    "updated": null,
+    "hash": "9dbda6f38351c8d3"
+  },
+  "https://www.gov.uk/government/publications/12021-council-tax-information-letter-13-january-2021": {
+    "updated": "2021-01-13T00:00:00+00:00",
+    "hash": "549b05736f3980bc"
+  },
+  "https://www.gov.uk/challenge-council-tax-band": {
+    "updated": "2024-11-14T10:33:30+00:00",
+    "hash": "c31e950547107f56"
+  },
+  "https://www.gov.uk/government/statistics/council-tax-challenges-and-changes-in-england-and-wales-march-2026/council-tax-challenges-and-changes-background-information": {
+    "updated": "2026-10-29T09:30:00+00:00",
+    "hash": "9b663df65b203973"
+  },
+  "https://www.gov.uk/apply-warm-homes-local-grant": {
+    "updated": "2025-04-01T10:59:25+01:00",
+    "hash": "afc362156b2c9302"
+  },
+  "https://www.gov.uk/apply-boiler-upgrade-scheme": {
+    "updated": "2023-01-13T10:11:11+00:00",
+    "hash": "989e34a6033951a3"
+  },
+  "https://www.gov.uk/guidance/vat-on-energy-saving-materials-and-heating-equipment-notice-7086": {
+    "updated": "2024-01-31T15:08:23+00:00",
+    "hash": "0c45a818b3c92519"
+  },
+  "https://www.gov.uk/homelessness-help-from-council": {
+    "updated": "2015-12-02T10:39:10+00:00",
+    "hash": "90c97810f7a63dae"
+  },
+  "https://www.gov.uk/apply-for-council-housing": {
+    "updated": "2019-10-02T13:53:39+01:00",
+    "hash": "e3b0c44298fc1c14"
+  },
+  "https://www.gov.uk/council-housing": {
+    "updated": "2019-05-31T11:33:05+01:00",
+    "hash": "a3d2edd49262a6e8"
+  },
+  "https://www.gov.uk/right-to-buy-buying-your-council-home": {
+    "updated": "2024-10-31T17:08:48+00:00",
+    "hash": "c4c3c57314815917"
+  },
+  "https://www.gov.uk/government/publications/right-to-buy-reforms-information-for-tenants/right-to-buy-reforms-information-for-tenants": {
+    "updated": "2026-11-03T16:15:25+00:00",
+    "hash": "7762f6d63d298c8a"
+  },
+  "https://www.gov.uk/shared-ownership-scheme": {
+    "updated": "2024-11-08T16:10:25+00:00",
+    "hash": "8db7645968cbfbd9"
+  },
+  "https://www.gov.uk/guidance/older-persons-shared-ownership-opso": {
+    "updated": "2025-12-03T09:00:03+00:00",
+    "hash": "88c3f5351fd548c2"
+  },
+  "https://www.gov.uk/first-homes-scheme": {
+    "updated": "2024-10-17T15:35:06+01:00",
+    "hash": "b18691682637e82d"
+  },
+  "https://www.gov.uk/guidance/rent-repayment-orders-guidance-for-tenants": {
+    "updated": "2026-05-01T00:00:02+01:00",
+    "hash": "72f28cfe2a8cf7d5"
+  },
+  "https://www.gov.uk/legal-aid": {
+    "updated": "2014-11-18T17:03:17+00:00",
+    "hash": "0e4bc85f8c1f161b"
+  },
+  "https://www.gov.uk/civil-legal-advice": {
+    "updated": "2014-11-19T14:40:36+00:00",
+    "hash": "460b12b9e20dd270"
+  },
+  "https://www.gov.uk/arrested-your-rights/legal-advice-at-the-police-station": {
+    "updated": "2025-01-23T17:12:59+00:00",
+    "hash": "40eca70e06fa98af"
+  },
+  "https://www.gov.uk/government/publications/housing-loss-prevention-advice-service-hlpas": {
+    "updated": "2026-01-09T17:44:45+00:00",
+    "hash": "f3fdd2826febb275"
+  },
+  "https://www.gov.uk/options-for-dealing-with-your-debts/breathing-space": {
+    "updated": "2024-11-08T16:00:57+00:00",
+    "hash": "fcc946326d0f6bce"
+  },
+  "https://www.gov.uk/options-for-dealing-with-your-debts/debt-relief-orders": {
+    "updated": "2024-11-08T16:00:57+00:00",
+    "hash": "fcc946326d0f6bce"
+  },
+  "https://www.gov.uk/guidance/how-to-get-a-debt-relief-order-dro": {
+    "updated": "2024-06-28T00:01:01+01:00",
+    "hash": "5a86b9c875e8bb0f"
+  },
+  "https://www.gov.uk/government/publications/discharge-from-mental-health-inpatient-settings/discharge-from-mental-health-inpatient-settings": {
+    "updated": "2024-01-26T16:40:44+00:00",
+    "hash": "ac5763c677b6d392"
+  },
+  "https://getintoteaching.education.gov.uk/funding-and-support/bursaries": {
+    "updated": null,
+    "hash": "11651834607267ee"
+  },
+  "https://www.legislation.gov.uk/uksi/2011/707/regulation/4/data.xht": {
+    "updated": null,
+    "hash": "06c5878a2ed88e9b"
+  },
+  "https://www.gov.uk/apply-for-council-tax-discount": {
+    "updated": "2022-09-07T18:10:15+01:00",
+    "hash": "e3b0c44298fc1c14"
+  },
+  "https://www.legislation.gov.uk/uksi/1992/558/article/3": {
+    "updated": null,
+    "hash": "69e0e96999767d00"
+  },
+  "https://www.gov.uk/children-with-special-educational-needs/extra-SEN-help": {
+    "updated": "2014-11-25T17:30:34+00:00",
+    "hash": "8e30b6499362736a"
+  },
+  "https://www.gov.uk/the-warm-home-discount-scheme": {
+    "updated": "2024-10-14T08:45:44+01:00",
+    "hash": "82cbef3f53cc584e"
+  },
+  "https://www.citizensadvice.org.uk/consumer/holiday-cancellations-and-compensation/getting-a-refund-for-a-cancelled-or-delayed-train/": {
+    "updated": null,
+    "hash": "c7bd0aa0b6e8fc23"
+  },
+  "https://www.caa.co.uk/air-passengers/travel-problems-and-rights/flight-delays-and-cancellations/delays/": {
+    "updated": null,
+    "hash": "8acc7d6ab0917e24"
+  },
+  "https://www.caa.co.uk/air-passengers/travel-problems-and-rights/flight-delays-and-cancellations/cancellations/": {
+    "updated": null,
+    "hash": "023e252cf4024638"
+  },
+  "https://www.ofcom.org.uk/phones-and-broadband/saving-money/social-tariffs": {
+    "updated": null,
+    "hash": "8b87176863b74560"
+  },
+  "https://www.gov.uk/help-with-childcare-costs/free-childcare-2-year-olds-claim-benefits": {
+    "updated": "2015-03-24T16:22:50+00:00",
+    "hash": "b8660d273eb01cf9"
+  },
+  "https://www.gov.uk/free-childcare-if-working": {
+    "updated": "2025-04-01T00:01:00+01:00",
+    "hash": "f32e0bbe6a0fbca8"
+  },
+  "https://www.studentfinancewales.co.uk": {
+    "updated": null,
+    "hash": "48afe801d6173618"
+  },
+  "https://www.citizensadvice.org.uk/consumer/somethings-gone-wrong-with-a-purchase/getting-your-money-back-if-you-paid-by-card-or-paypal/": {
+    "updated": null,
+    "hash": "4c9a634b4da65d4c"
+  },
+  "https://www.legislation.gov.uk/ukpga/1974/39/section/75": {
+    "updated": null,
+    "hash": "8edc1fcb4cf4ed6f"
+  },
+  "https://www.mygov.scot/council-tax/discounts-exemptions-and-reductions": {
+    "updated": null,
+    "hash": "376b1d874d6d3696"
+  },
+  "https://www.nhsinform.scot/care-support-and-rights/health-rights/access/health-costs/help-with-transport-costs-for-nhs-treatment/": {
+    "updated": null,
+    "hash": "ae41df0332ef8ba7"
+  },
+  "https://www.mygov.scot/lease-accessible-vehicles": {
+    "updated": null,
+    "hash": "399855224d4dfa66"
+  },
+  "https://www.mygov.scot/winter-heating-payment": {
+    "updated": null,
+    "hash": "79a2e5d6b939ea98"
+  },
+  "https://www.mygov.scot/clothing-grants": {
+    "updated": null,
+    "hash": "4972bd9eee0583bd"
+  },
+  "https://www.mygov.scot/ema": {
+    "updated": null,
+    "hash": "cfc494f2c2b9bd3e"
+  },
+  "https://www.mygov.scot/scottish-welfare-fund": {
+    "updated": null,
+    "hash": "359b2a44a25d6b6f"
+  },
+  "https://www.mygov.scot/childcare-costs-help/funded-early-learning-and-childcare": {
+    "updated": null,
+    "hash": "8597cf1eab2fdec7"
+  },
+  "https://www.mygov.scot/childcare-costs-help/funded-early-learning-and-childcare-for-2-year-olds": {
+    "updated": null,
+    "hash": "d4b1b0b1125bceda"
+  },
+  "https://www.mygov.scot/baby-box": {
+    "updated": null,
+    "hash": "0992575bd5756509"
+  },
+  "https://www.gov.scot/publications/school-transport-guidance-2025/pages/4/": {
+    "updated": null,
+    "hash": "e7d295642be524c7"
+  },
+  "https://www.gov.scot/news/nearly-30-000-more-students-benefit-from-free-music-tuition/": {
+    "updated": null,
+    "hash": "08090894d5fce30b"
+  },
+  "https://www.gov.scot/publications/supporting-childrens-learning-code-practice-statutory-guidance-education-additional-support-learning-scotland-act-2004-fourth-edition-2026/pages/5/": {
+    "updated": null,
+    "hash": "548b1c9227dd17ff"
+  },
+  "https://www.mygov.scot/child-winter-heating-payment": {
+    "updated": null,
+    "hash": "638d5a16d64496ef"
+  },
+  "https://www.mygov.scot/child-winter-heating-payment/who-can-get-child-winter-heating-payment": {
+    "updated": null,
+    "hash": "35d3c564956d6992"
+  },
+  "https://www.mygov.scot/arrange-funeral/funeral-costs": {
+    "updated": null,
+    "hash": "b7e25a94c5c799fa"
+  },
+  "https://www.gov.scot/publications/scottish-recommended-allowance-for-foster-and-kinship-carers-information-for-carers-and-professionals/": {
+    "updated": null,
+    "hash": "979f54e89b96e52f"
+  },
+  "https://www.mygov.scot/kinship-care": {
+    "updated": null,
+    "hash": "a8ffe0f3fe9cff92"
+  },
+  "https://www.mygov.scot/young-patients-family-fund": {
+    "updated": null,
+    "hash": "caa9830a51f94642"
+  },
+  "https://www.saas.gov.uk/full-time/undergraduates": {
+    "updated": "2026-04-29T13:49:46+01:00",
+    "hash": "e3b0c44298fc1c14"
+  },
+  "https://www.saas.gov.uk/full-time/support-for-care-experienced-students": {
+    "updated": "2026-09-09T11:13:14+01:00",
+    "hash": "e3b0c44298fc1c14"
+  },
+  "https://www.saas.gov.uk/guides/disabled-students-allowance": {
+    "updated": "2026-06-10T12:49:48+01:00",
+    "hash": "e3b0c44298fc1c14"
+  },
+  "https://www.saas.gov.uk/full-time/funding-paramedic-nursing-midwifery": {
+    "updated": "2025-05-28T13:21:37+01:00",
+    "hash": "e3b0c44298fc1c14"
+  },
+  "https://www.saas.gov.uk/guides/living-costs-grants": {
+    "updated": "2026-03-17T07:54:04+00:00",
+    "hash": "e3b0c44298fc1c14"
+  },
+  "https://www.saas.gov.uk/full-time/postgraduates": {
+    "updated": "2026-04-13T12:32:46+01:00",
+    "hash": "e3b0c44298fc1c14"
+  },
+  "https://www.saas.gov.uk/part-time/undergraduate/ptfg": {
+    "updated": "2026-03-16T11:01:19+00:00",
+    "hash": "e3b0c44298fc1c14"
+  },
+  "https://www.saas.gov.uk/guides/other-sources-of-student-funding": {
+    "updated": "2026-09-16T10:08:29+01:00",
+    "hash": "e3b0c44298fc1c14"
+  },
+  "https://www.gov.scot/publications/water-services-charging-principles-2027-2033/pages/4/": {
+    "updated": null,
+    "hash": "1e32b93677685fde"
+  },
+  "https://www.mygov.scot/discretionary-housing-payment": {
+    "updated": null,
+    "hash": "30eeae6ee92a2837"
+  },
+  "https://www.homeenergyscotland.org/home-energy-scotland-grant-loan": {
+    "updated": null,
+    "hash": "7f686d34b5ba97e7"
+  },
+  "https://www.mygov.scot/energy-saving-funding/warmer-homes-scotland-scheme": {
+    "updated": null,
+    "hash": "42f276635c48ac9b"
+  },
+  "https://www.homeenergyscotland.org/help-households-using-heating-oil": {
+    "updated": null,
+    "hash": "fab6ce0f85bcb535"
+  },
+  "https://www.parliament.scot/chamber-and-committees/research-prepared-for-parliament/research-briefings/2026/10/20/sb-2667/adaptations-for-owneroccupiers-and-private-tenants/grant-for-housing-adaptations": {
+    "updated": null,
+    "hash": "a02c8b09c840f688"
+  },
+  "https://www.mygov.scot/private-water-supplies/apply-for-grant": {
+    "updated": null,
+    "hash": "a37f9963ab88f211"
+  },
+  "https://www.homeenergyscotland.org/private-rented-sector-landlord-loan": {
+    "updated": null,
+    "hash": "49a78dacd4fee26f"
+  },
+  "https://revenue.scot/taxes/land-buildings-transaction-tax/residential-property": {
+    "updated": null,
+    "hash": "a7b146b750b87a29"
+  },
+  "https://www.mygov.scot/open-market-shared-equity-scheme": {
+    "updated": null,
+    "hash": "b125d4b9a1522a77"
+  },
+  "https://www.mygov.scot/free-period-products": {
+    "updated": null,
+    "hash": "a365a7e8f51cbecf"
+  },
+  "https://www.mygov.scot/financial-assessments-care": {
+    "updated": null,
+    "hash": "05d47587bcc8a064"
+  },
+  "https://www.mygov.scot/personal-nursing-care": {
+    "updated": null,
+    "hash": "ff4be26b0881e358"
+  },
+  "https://www.gov.scot/policies/social-care/": {
+    "updated": null,
+    "hash": "fb8dd08f79ce0883"
+  },
+  "https://www.mygov.scot/self-directed-support": {
+    "updated": null,
+    "hash": "5ceb59bc27ecf0fb"
+  },
+  "https://www.mygov.scot/help-live-independently": {
+    "updated": null,
+    "hash": "7f4156fabfc11865"
+  },
+  "https://www.transport.gov.scot/concessionary-travel/ferry-vouchers": {
+    "updated": null,
+    "hash": "03e33713a1cc0802"
+  },
+  "https://www.airdiscountscheme.com/": {
+    "updated": null,
+    "hash": "340992230431ca3c"
+  },
+  "https://www.mygov.scot/legal-aid": {
+    "updated": null,
+    "hash": "107ee685de1af10b"
+  },
+  "https://www.mygov.scot/legal-aid/advice-and-assistance": {
+    "updated": null,
+    "hash": "8d5ee87706293fbe"
+  },
+  "https://www.scotcourts.gov.uk/taking-action/court-fees/guide-to-court-fees/": {
+    "updated": null,
+    "hash": "e5d74d83bb23b7f1"
+  },
+  "https://www.publicguardian-scotland.gov.uk/meta1/fee-exemption": {
+    "updated": null,
+    "hash": "05610a64ee9fc926"
+  },
+  "https://www.mygov.scot/apply-for-scotlands-redress-scheme": {
+    "updated": null,
+    "hash": "db61bbbc61d92045"
+  },
+  "https://www.mygov.scot/job-start-payment": {
+    "updated": null,
+    "hash": "ad8e87773090694b"
+  },
+  "https://www.mygov.scot/job-start-payment/who-can-apply": {
+    "updated": null,
+    "hash": "90c341a5971b9eaa"
+  },
+  "https://www.gov.scot/publications/care-leaver-payment-guidance-recipients/pages/3/": {
+    "updated": null,
+    "hash": "697219ef10f94b5f"
+  },
+  "https://www.gov.scot/publications/care-leaver-payment-guidance-recipients/pages/2/": {
+    "updated": null,
+    "hash": "e419ccf1e460e8fe"
+  },
+  "https://www.mygov.scot/short-term-assistance": {
+    "updated": null,
+    "hash": "1c035545d979cd77"
+  },
+  "https://www.mygov.scot/best-start-grant-best-start-foods/best-start-apply": {
+    "updated": null,
+    "hash": "2e4a1f9ed684ccba"
+  },
+  "https://www.mygov.scot/carer-support-payment/who-can-apply": {
+    "updated": null,
+    "hash": "9c88e2dffe24c1e9"
+  },
+  "https://www.gov.wales/node/79952": {
+    "updated": null,
+    "hash": "7f5b14da006b0abd"
+  },
+  "https://www.gov.wales/free-prescriptions": {
+    "updated": null,
+    "hash": "295388148f5b524a"
+  },
+  "https://www.gov.wales/get-help-nhs-eye-care-costs": {
+    "updated": null,
+    "hash": "3b0e374b2f5a89b2"
+  },
+  "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html": {
+    "updated": null,
+    "hash": "ca10847b875f4a9a"
+  },
+  "https://tfw.wales/travelcard/faq": {
+    "updated": null,
+    "hash": "38fbf77c06dd76c8"
+  },
+  "https://www.gov.wales/get-30-hours-childcare-3-and-4-year-olds/eligibility": {
+    "updated": null,
+    "hash": "65a065992fc8ab2d"
+  },
+  "https://www.gov.wales/wales-moves-closer-universal-childcare-system-all-local-authorities-track-complete-first-phase-expansion": {
+    "updated": null,
+    "hash": "623de738dadbc2a3"
+  },
+  "https://www.gov.wales/flying-start-childcare-guidance-html": {
+    "updated": null,
+    "hash": "bd89103c2551eba8"
+  },
+  "https://www.gov.wales/school-essentials-grant-help-school-costs": {
+    "updated": null,
+    "hash": "209931abfaaac119"
+  },
+  "https://www.gov.wales/heating-oil-and-lpg-support-scheme-guidance": {
+    "updated": null,
+    "hash": "2cce4134a19afa7d"
+  },
+  "https://www.gov.wales/charging-social-care": {
+    "updated": null,
+    "hash": "7aa287094c3f31bc"
+  },
+  "https://www.gov.wales/charter-unpaid-carers-html": {
+    "updated": null,
+    "hash": "9e97f383beaa53fc"
+  },
+  "https://www.gov.wales/nhs-funded-nursing-care-fnc-interim-policy-statement-november-2022-html": {
+    "updated": null,
+    "hash": "ee1845788e5b9f72"
+  },
+  "https://www.gov.wales/written-statement-removing-means-test-small-and-medium-disabled-facilities-grants": {
+    "updated": null,
+    "hash": "55ecdb4927273089"
+  },
+  "https://www.gov.wales/free-breakfast-primary-schools": {
+    "updated": null,
+    "hash": "19417e996c186c6a"
+  },
+  "https://www.gov.wales/learner-travel-wales-measure-2008": {
+    "updated": null,
+    "hash": "1c3b3a9242a37ce2"
+  },
+  "https://www.gov.wales/1-bus-fares-young-people-extended-march-2027": {
+    "updated": null,
+    "hash": "a20c1720f1d15fb7"
+  },
+  "https://www.gov.wales/get-free-home-energy-efficiency-improvements-nest/eligibility": {
+    "updated": null,
+    "hash": "3f23c2287b110ef1"
+  },
+  "https://www.gov.wales/written-statement-support-available-help-cost-living": {
+    "updated": null,
+    "hash": "ac35ccdc48e15568"
+  },
+  "https://www.gov.wales/get-help-housing-costs": {
+    "updated": null,
+    "hash": "72e89dd60873bc50"
+  },
+  "https://www.gov.wales/help-buy-wales/eligibility": {
+    "updated": null,
+    "hash": "b8e6bdaa6d8f93cf"
+  },
+  "https://www.gov.wales/empty-homes-grant": {
+    "updated": null,
+    "hash": "07bb4c81f37b8eab"
+  },
+  "https://www.gov.wales/let-residential-property-through-leasing-scheme-wales": {
+    "updated": null,
+    "hash": "8a4c3afc7f5d4c63"
+  },
+  "https://www.studentfinancewales.co.uk/further-education-funding/education-maintenance-allowance/household-income/": {
+    "updated": null,
+    "hash": "83ca18b4eb72daa7"
+  },
+  "https://www.gov.wales/student-finance-partial-cancellation-scheme": {
+    "updated": null,
+    "hash": "29a2b076f1da5765"
+  },
+  "https://www.studentfinancewales.co.uk/further-education-funding/welsh-government-learning-grant/what-s-available/": {
+    "updated": null,
+    "hash": "253ac6edd61e2dcd"
+  },
+  "https://www.gov.wales/rates-postgraduate-student-support-academic-year-2026-2027-sfwin-032026-html": {
+    "updated": null,
+    "hash": "b7564f078bebc836"
+  },
+  "https://workingwales.gov.wales/personal-learning-account": {
+    "updated": null,
+    "hash": "89d791ed9b2c24db"
+  },
+  "https://workingwales.gov.wales/how-we-can-help/react-plus": {
+    "updated": null,
+    "hash": "5015ae70e0fa3a12"
+  },
+  "https://workingwales.gov.wales/jobs-growth-wales-plus": {
+    "updated": null,
+    "hash": "734df9e8f7b30471"
+  },
+  "https://nwssp.nhs.wales/ourservices/student-awards-services/": {
+    "updated": null,
+    "hash": "f65edcc20218e23a"
+  },
+  "https://socialcare.wales/qualifications-funding/social-work-degree-funding": {
+    "updated": null,
+    "hash": "f09ea8dacad0b8c0"
+  },
+  "https://www.gov.wales/iaith-athrawon-yfory-incentive-scheme-guidance-students-2026-2027": {
+    "updated": null,
+    "hash": "fbd318f955fe5637"
+  },
+  "https://www.gov.wales/welsh-education-teacher-retention-bursary-2026-guidance-html": {
+    "updated": null,
+    "hash": "268f36a08b8ebb28"
+  },
+  "https://www.gov.wales/guide-about-rights-children-their-parents-and-young-people-under-additional-learning-needs-aln-html": {
+    "updated": null,
+    "hash": "178e82f4c2c2d7d5"
+  },
+  "https://www.gov.wales/1575m-welsh-government-funding-support-unpaid-carers": {
+    "updated": null,
+    "hash": "34eb79918c1d8a74"
+  },
+  "https://www.nhs.wales/sa/eye-care-wales/wgos/member-of-the-public": {
+    "updated": null,
+    "hash": "eeb23d665cd85089"
+  },
+  "https://www.hynt.co.uk/": {
+    "updated": null,
+    "hash": "d0fe6218e974084b"
+  },
+  "https://www.gov.wales/helping-manage-periods-confidently": {
+    "updated": null,
+    "hash": "f8dd28f83f98a54b"
+  },
+  "https://www.gov.wales/child-funeral-and-other-related-costs-information-html": {
+    "updated": null,
+    "hash": "afe52d7b7e13a4ac"
+  },
+  "https://www.gov.wales/low-income-scheme-help-nhs-health-costs": {
+    "updated": null,
+    "hash": "6cc5e10a5eb8a558"
+  },
+  "https://www.gov.wales/get-help-nhs-travel-costs": {
+    "updated": null,
+    "hash": "c8e75d3f7d688391"
+  },
+  "https://www.communities-ni.gov.uk/contacts/northern-ireland-pension-centre": {
+    "updated": null,
+    "hash": "e1e19d2ed9b19448"
+  },
+  "https://www.nidirect.gov.uk/articles/attendance-allowance": {
+    "updated": null,
+    "hash": "3fee9f29f76d034d"
+  },
+  "https://www.nidirect.gov.uk/campaigns/universal-credit": {
+    "updated": null,
+    "hash": "dcbe538f8218a30c"
+  },
+  "https://www.nidirect.gov.uk/articles/universal-credit-payments-housing": {
+    "updated": null,
+    "hash": "df4844473910b5a6"
+  },
+  "https://www.nidirect.gov.uk/articles/carers-allowance": {
+    "updated": null,
+    "hash": "0119fca0d2147cc5"
+  },
+  "https://www.nidirect.gov.uk/articles/carers-credit": {
+    "updated": null,
+    "hash": "21b6f4619001ed6c"
+  },
+  "https://www.nidirect.gov.uk/articles/personal-independence-payment-pip": {
+    "updated": null,
+    "hash": "c2c08fc527ab835a"
+  },
+  "https://www.nidirect.gov.uk/articles/disability-living-allowance-children": {
+    "updated": null,
+    "hash": "07ec6ba184f87e06"
+  },
+  "https://www.nidirect.gov.uk/articles/blue-badge-eligibility-criteria": {
+    "updated": null,
+    "hash": "df25e083f15cff33"
+  },
+  "https://www.nidirect.gov.uk/articles/bereavement-support-payment": {
+    "updated": null,
+    "hash": "9f3e82943ab7f4ff"
+  },
+  "https://www.nidirect.gov.uk/articles/maternity-allowance": {
+    "updated": null,
+    "hash": "adada324684ec4e3"
+  },
+  "https://www.nidirect.gov.uk/articles/seeing-dentist": {
+    "updated": null,
+    "hash": "dc27efc13726bf07"
+  },
+  "https://www.nidirect.gov.uk/articles/health-costs-and-free-sight-tests-over-60s": {
+    "updated": null,
+    "hash": "97363b420cd53e87"
+  },
+  "https://www.nidirect.gov.uk/articles/hospital-travel-costs-scheme": {
+    "updated": null,
+    "hash": "9e6a65a2fc36d14f"
+  },
+  "https://www.nidirect.gov.uk/articles/social-fund-sure-start-maternity-grant": {
+    "updated": null,
+    "hash": "759777313ca074a4"
+  },
+  "https://www.nidirect.gov.uk/articles/student-loans": {
+    "updated": null,
+    "hash": "b7bf561ae5a09e8b"
+  },
+  "https://www.nidirect.gov.uk/articles/housing-benefit-and-rate-relief-tenants": {
+    "updated": null,
+    "hash": "5e6f62f9840f50e8"
+  },
+  "https://www.nidirect.gov.uk/articles/support-mortgage-interest": {
+    "updated": null,
+    "hash": "08d299c9c14ff675"
+  },
+  "https://www.nidirect.gov.uk/articles/cold-weather-payment": {
+    "updated": null,
+    "hash": "0200c67c95331dc6"
+  },
+  "https://www.justice-ni.gov.uk/articles/court-fees-justice": {
+    "updated": null,
+    "hash": "0a1f02b47a9710de"
+  },
+  "https://www.nidirect.gov.uk/articles/funeral-expenses-payments": {
+    "updated": null,
+    "hash": "a65ec83d897951c2"
+  },
+  "https://www.nidirect.gov.uk/articles/understanding-and-qualifying-new-state-pension": {
+    "updated": null,
+    "hash": "66f310f46695cbc1"
+  },
+  "https://www.nidirect.gov.uk/articles/over-80-pension": {
+    "updated": null,
+    "hash": "47568dd4faa8a459"
+  },
+  "https://www.lra.org.uk/Latest-News/statutory-sick-pay-changes-2026": {
+    "updated": null,
+    "hash": "a10d58870612d87e"
+  },
+  "https://www.nidirect.gov.uk/articles/employment-and-support-allowance": {
+    "updated": null,
+    "hash": "decd9ce95438a905"
+  },
+  "https://www.nidirect.gov.uk/articles/new-style-jobseekers-allowance": {
+    "updated": null,
+    "hash": "9c2fd9ac2d167291"
+  },
+  "https://www.nidirect.gov.uk/articles/redundancy-pay": {
+    "updated": null,
+    "hash": "8fb31ba61e03af34"
+  },
+  "https://www.nidirect.gov.uk/articles/your-rights-if-your-employer-insolvent": {
+    "updated": null,
+    "hash": "99b5ff9962936097"
+  },
+  "https://www.nidirect.gov.uk/articles/smp-introduction": {
+    "updated": null,
+    "hash": "4e963ac896ca11ab"
+  },
+  "https://www.nidirect.gov.uk/articles/paternity-leave": {
+    "updated": null,
+    "hash": "a55dd39cf1d1222c"
+  },
+  "https://www.nidirect.gov.uk/articles/shared-parental-leave-and-pay": {
+    "updated": null,
+    "hash": "3d110ae62dbd381f"
+  },
+  "https://www.nidirect.gov.uk/articles/statutory-adoption-pay": {
+    "updated": null,
+    "hash": "2b07eeea65b783bb"
+  },
+  "https://www.economy-ni.gov.uk/news/northern-ireland-becomes-first-region-provide-paid-leave-parents-affected-miscarriage": {
+    "updated": null,
+    "hash": "8c852594abd28b8a"
+  },
+  "https://www.gov.uk/diffuse-mesothelioma-payment/eligibility": {
+    "updated": "2025-01-10T15:39:42+00:00",
+    "hash": "b0d46207800896a0"
+  },
+  "https://www.legislation.gov.uk/nia/2008/9/notes": {
+    "updated": null,
+    "hash": "ff545e0e1bba82ad"
+  },
+  "https://www.justice-ni.gov.uk/topics/compensation-services": {
+    "updated": null,
+    "hash": "98af819845161b42"
+  },
+  "https://www.northerntrust.hscni.net/service/residential-care-adults/": {
+    "updated": null,
+    "hash": "da487768c27d4f90"
+  },
+  "https://online.hscni.net/our-work/social-care-and-children/carers/": {
+    "updated": null,
+    "hash": "a297b95904c0aa12"
+  },
+  "https://www.education-ni.gov.uk/articles/home-school-transport": {
+    "updated": null,
+    "hash": "3b6c56694c074777"
+  },
+  "https://www.translink.co.uk/tickets/travel-cards/ylink": {
+    "updated": null,
+    "hash": "f1367c6a1bd9a955"
+  },
+  "https://www.legislation.gov.uk/apni/1971/2/section/25": {
+    "updated": null,
+    "hash": "8e6e6b3694b5ded6"
+  },
+  "https://www.eoni.org.uk/voting/electoral-identity-card/": {
+    "updated": null,
+    "hash": "5e51cf04a5e4067c"
+  },
+  "https://www.nienetworks.co.uk/help-advice/vulnerable-customers/customer-care-register": {
+    "updated": null,
+    "hash": "7c55ae4d38ac59cf"
+  },
+  "https://www.niwater.com/education-and-the-community/community/customer-care-register": {
+    "updated": null,
+    "hash": "427f5bdeabedba0b"
+  },
+  "https://www.legislation.gov.uk/nisr/2007/148": {
+    "updated": null,
+    "hash": "40cbd41b3e548cd5"
+  },
+  "https://www.legislation.gov.uk/nisr/2011/36/schedule": {
+    "updated": null,
+    "hash": "634aead647ffb70c"
+  },
+  "https://www.finance-ni.gov.uk/topics/domestic-valuation": {
+    "updated": null,
+    "hash": "e2122abfff1a8a08"
+  },
+  "https://www.justice-ni.gov.uk/articles/northern-ireland-valuation-tribunal-finance": {
+    "updated": null,
+    "hash": "aca57e916d93dbe4"
+  },
+  "https://www.nihe.gov.uk/article/1376/If-you-are-homeless-or-at-risk-of-homelessness": {
+    "updated": null,
+    "hash": "c17f884c6e1a7734"
+  },
+  "https://www.justice-ni.gov.uk/articles/legal-aid": {
+    "updated": null,
+    "hash": "b60cfa87e2999a54"
+  },
+  "https://www.housingrights.org.uk/about-us/what-we-do": {
+    "updated": null,
+    "hash": "a3b08c6a8e9cee71"
+  },
+  "https://www.economy-ni.gov.uk/topics/debt-relief-orders": {
+    "updated": null,
+    "hash": "5eeb1a87d809af2c"
+  },
+  "https://www.ruralpayments.org/topics/all-schemes/croft-house-grant/": {
+    "updated": null,
+    "hash": "717054554365d004"
+  },
+  "https://www.communities-ni.gov.uk/news/welfare-mitigation-payments-be-extended-another-three-years": {
+    "updated": null,
+    "hash": "baad8c1ac74f4671"
+  },
+  "https://www.nihe.gov.uk/article/1411/Affordable-Warmth-Scheme": {
+    "updated": null,
+    "hash": "ee24c352132ff134"
+  },
+  "https://www.uregni.gov.uk/news-centre/northern-ireland-sustainable-energy-programme-list-schemes-20262027-published": {
+    "updated": null,
+    "hash": "0eafb2d89086ebdd"
+  },
+  "https://www.economy-ni.gov.uk/publications/fe-circular-0926-further-education-grants": {
+    "updated": null,
+    "hash": "e948a7d9fcb6ca67"
+  },
+  "https://www.studentfinanceni.co.uk/media/3klfo5ev/sfni_dependants_grants_guide_2627_o.pdf": {
+    "updated": null,
+    "hash": "ed41da3660ea40c4"
+  },
+  "https://www.nidirect.gov.uk/articles/rate-rebate": {
+    "updated": null,
+    "hash": "54d4a3399e9461ef"
+  },
+  "https://www.nidirect.gov.uk/articles/access-work-ni-practical-help-work": {
+    "updated": null,
+    "hash": "337efb6245e979f4"
+  },
+  "https://www.nidirect.gov.uk/industrial-injuries-disablement-benefit": {
+    "updated": null,
+    "hash": "ffa26e6d2318c302"
+  },
+  "https://www.nidirect.gov.uk/articles/vaccine-damage-payment": {
+    "updated": null,
+    "hash": "e799643f99adb4cb"
+  },
+  "https://www.nidirect.gov.uk/articles/universal-credit-advance-payments": {
+    "updated": null,
+    "hash": "5400115d8ff06b77"
+  },
+  "https://www.nidirect.gov.uk/articles/social-fund-budgeting-loan": {
+    "updated": null,
+    "hash": "34151a952c022c98"
+  },
+  "https://www.nidirect.gov.uk/articles/christmas-bonus": {
+    "updated": null,
+    "hash": "3a12b2adbab6769d"
+  },
+  "https://www.nidirect.gov.uk/articles/getting-credits-towards-your-state-pension": {
+    "updated": null,
+    "hash": "1833a7c35d6ef89c"
+  },
+  "https://www.nidirect.gov.uk/articles/inheriting-new-state-pension": {
+    "updated": null,
+    "hash": "fd2f3ae8127519b2"
+  },
+  "https://www.nidirect.gov.uk/articles/disabled-facilities-grants": {
+    "updated": null,
+    "hash": "57fd0c81feead739"
+  },
+  "https://www.nidirect.gov.uk/articles/prison-visits-scheme": {
+    "updated": null,
+    "hash": "7481aae0af1ddf61"
+  },
+  "https://www.nidirect.gov.uk/articles/housing-allocation-general-information": {
+    "updated": null,
+    "hash": "d46abd71c7de082b"
+  },
+  "https://www.nidirect.gov.uk/articles/legal-aid-information": {
+    "updated": null,
+    "hash": "93923e2afc6b1b30"
+  },
+  "https://www.nidirect.gov.uk/articles/housing-benefit-and-rate-relief-homeowners": {
+    "updated": null,
+    "hash": "a9431579cff26a9c"
+  },
+  "https://www.nidirect.gov.uk/articles/lone-pensioner-allowance": {
+    "updated": null,
+    "hash": "02b23d07451f7068"
+  },
+  "https://www.nidirect.gov.uk/articles/disabled-persons-allowance": {
+    "updated": null,
+    "hash": "277938517e01393b"
+  },
+  "https://www.nidirect.gov.uk/articles/support-if-youre-affected-welfare-changes": {
+    "updated": null,
+    "hash": "6ff29c466ece7e92"
+  },
+  "https://www.nidirect.gov.uk/articles/discretionary-support": {
+    "updated": null,
+    "hash": "a4690a675601f848"
+  },
+  "https://www.nidirect.gov.uk/articles/universal-credit-new-claims-grant": {
+    "updated": null,
+    "hash": "8a335f504076754c"
+  },
+  "https://www.nidirect.gov.uk/services/apply-online-home-heating-oil-support": {
+    "updated": null,
+    "hash": "923d3f3c910f6344"
+  },
+  "https://www.nidirect.gov.uk/articles/help-paying-approved-childcare": {
+    "updated": null,
+    "hash": "9029a5c0e559481d"
+  },
+  "https://www.nidirect.gov.uk/articles/pre-school-education-places": {
+    "updated": null,
+    "hash": "4824c1569109a90d"
+  },
+  "https://www.nidirect.gov.uk/articles/sure-start-services": {
+    "updated": null,
+    "hash": "1800257c76d60837"
+  },
+  "https://www.nidirect.gov.uk/articles/school-uniform-and-uniform-grants": {
+    "updated": null,
+    "hash": "3e51c7ec6e43811d"
+  },
+  "https://www.nidirect.gov.uk/articles/special-educational-needs-assessments": {
+    "updated": null,
+    "hash": "ba43cf2ad6571946"
+  },
+  "https://www.nidirect.gov.uk/articles/education-maintenance-allowance-explained": {
+    "updated": null,
+    "hash": "319107a644ea1954"
+  },
+  "https://www.nidirect.gov.uk/articles/maintenance-grant": {
+    "updated": null,
+    "hash": "8e4a8f864858ab81"
+  },
+  "https://www.nidirect.gov.uk/articles/support-part-time-students": {
+    "updated": null,
+    "hash": "a36267b90508d55d"
+  },
+  "https://www.nidirect.gov.uk/articles/health-professional-courses": {
+    "updated": null,
+    "hash": "e637893bfb709d81"
+  },
+  "https://www.nidirect.gov.uk/articles/half-fare-smartpass-personal-independence-payment-pip": {
+    "updated": null,
+    "hash": "f34060532bd76f60"
+  },
+  "https://www.nidirect.gov.uk/articles/free-and-concessionary-bus-and-rail-travel": {
+    "updated": null,
+    "hash": "13474485b42cbaef"
+  },
+  "https://www.nidirect.gov.uk/articles/rail-travel-concessions": {
+    "updated": null,
+    "hash": "656ac42b1192f04a"
+  },
+  "https://www.nidirect.gov.uk/articles/war-disablement-smartpass": {
+    "updated": null,
+    "hash": "4beb202f498824cd"
+  },
+  "https://www.nidirect.gov.uk/articles/child-funeral-fund": {
+    "updated": null,
+    "hash": "a38dd5db00f363dd"
+  }
+}

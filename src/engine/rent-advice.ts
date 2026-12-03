@@ -4,6 +4,7 @@
  *  - England: Discretionary Housing Payments were replaced by the Crisis and
  *    Resilience Fund from April 2026
  *  - Wales and Scotland: Discretionary Housing Payments, from the council
+ *  - Northern Ireland: Discretionary Housing Payments for private renters, from the Housing Executive
  */
 import type { PersonData } from '../types/person.ts'
 import type { RentHelpAdvice } from '../types/entitlements.ts'
@@ -50,6 +51,15 @@ export function buildRentAdvice(person: PersonData): RentHelpAdvice | undefined 
         url: 'https://www.mygov.scot/discretionary-housing-payment',
         link_label: 'Discretionary Housing Payments in Scotland',
       }
+    case 'northern_ireland':
+      return person.housing_tenure === 'rent_private'
+        ? {
+            title: 'Ask the Housing Executive for a Discretionary Housing Payment',
+            text: `${lead} The Housing Executive can pay some or all of the difference for private renters. Criteria apply.`,
+            url: 'https://www.nidirect.gov.uk/articles/universal-credit-payments-housing',
+            link_label: 'Help with rent on nidirect',
+          }
+        : undefined
     default:
       return undefined
   }

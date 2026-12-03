@@ -7,12 +7,16 @@
  * way of reading the reply.
  */
 import type { PersonData, ChildData, IncomeBand } from '../types/person.ts'
+import { saysStudying } from '../services/study-text.ts'
 import type { QuickReply, SituationId } from '../types/conversation.ts'
-import { extractFromMessage, deriveBand } from '../services/message-extractor.ts'
+import { extractFromMessage, deriveBand, listedAges, notAges } from '../services/message-extractor.ts'
 import { affirms } from '../services/negation.ts'
 import { ownWords } from '../services/clauses.ts'
 import { pensionAgeStatus } from './state-pension-age.ts'
-import { nextFollowUp, readFollowUpAnswer, type FollowUpId } from './follow-ups.ts'
+import { nextFollowUp, readFollowUpAnswer, followUpFor, type FollowUpId } from './follow-ups.ts'
+import { TOPICS, NO_TOPICS, preTicked, readTicks, ticked, mentionedTopics, nextTopicQuestion, topicQuestion, quickReplies, type TopicQuestionId } from './topics.ts'
+import type { TickList } from '../types/conversation.ts'
+import { spelledNumbers } from '../services/money.ts'
 
 export type CoreQuestionId =
   | 'cared_for'
@@ -29,12 +33,13 @@ export type CoreQuestionId =
   | 'savings'
   | 'postcode'
 
-export type QuestionId = CoreQuestionId | FollowUpId
+export type QuestionId = CoreQuestionId | 'topics' | TopicQuestionId | FollowUpId
 
 export interface Question {
   id: QuestionId
   message: string
   quickReplies?: QuickReply[]
+  tickList?: TickList
 }
 
 /** How many times each question has been put to the person. */
@@ -43,7 +48,7 @@ export type AskCounts = Partial<Record<QuestionId, number>>
 /** A question that gets no usable answer is asked once more, then dropped. */
 const MAX_ASKS = 2
 
-const FOLLOW_UPS: ReadonlySet<QuestionId> = new Set<QuestionId>(['existing_claims', 'rent_help', 'full_postcode'])
+const FOLLOW_UPS: ReadonlySet<QuestionId> = new Set<QuestionId>(['existing_claims', 'study', 'partner_study', 'rent_amount', 'rent_help', 'full_postcode'])
 
 export function isFollowUp(id: QuestionId): id is FollowUpId {
   return FOLLOW_UPS.has(id)
@@ -161,22 +166,62 @@ const CORE_QUESTIONS: CoreQuestion[] = [
     id: 'postcode',
     needed: (p) => !p.postcode && p.housing_tenure !== 'homeless',
     ask: () => ({
-      message: 'What is your postcode? A full one helps most, for example to work out council tax.',
+      message: 'What is your postcode? A full one helps most, for example to work out local help.',
       quickReplies: replies('Skip'),
     }),
   },
 ]
 
-export function nextQuestion(person: PersonData, situations: SituationId[], counts: AskCounts): Question | null {
+const TOPICS_MESSAGE = 'Does any of this apply to you or your home? Tick any. I only ask more about the ones you tick.'
+
+export function topicsQuestion(person: PersonData, situations: SituationId[]): Question {
+  return {
+    id: 'topics',
+    message: TOPICS_MESSAGE,
+    tickList: { options: TOPICS.map(({ id, label }) => ({ id, label })), selected: person.topics ?? preTicked(person, situations) },
+  }
+}
+
+export function isCore(id: QuestionId): id is CoreQuestionId {
+  return CORE_QUESTIONS.some((q) => q.id === id)
+}
+
+/** Puts one question again, so that an answer can be corrected, whether or not the rules would raise it */
+export function questionFor(id: QuestionId, person: PersonData, situations: SituationId[]): Question | undefined {
+  if (id === 'topics') return topicsQuestion(person, situations)
+  if (id === 'rent_amount' || id === 'existing_claims') return followUpFor(id, person)
+  const topic = topicQuestion(id)
+  if (topic) return asQuestion(topic, person)
+  if (!isCore(id)) return undefined
+  const question = CORE_QUESTIONS.find((q) => q.id === id)!
+  return { id, ...question.ask(person, situations) }
+}
+
+function asQuestion(q: NonNullable<ReturnType<typeof topicQuestion>>, person: PersonData): Question {
+  if (q.ticks) return { id: q.id, message: q.message, tickList: { options: q.ticks(person), selected: [], canSkip: true } }
+  return { id: q.id, message: q.message, quickReplies: quickReplies([...q.options, 'Skip']) }
+}
+
+export function nextQuestion(person: PersonData, situations: SituationId[], counts: AskCounts, only?: QuestionId[]): Question | null {
+  const allowed = (id: QuestionId) => !only || only.includes(id)
   for (const q of CORE_QUESTIONS) {
     const asked = counts[q.id] ?? 0
-    if (asked >= MAX_ASKS || !q.needed(person, situations)) continue
+    if (!allowed(q.id) || asked >= MAX_ASKS || !q.needed(person, situations)) continue
     const question = q.ask(person, situations)
     return { id: q.id, ...question, message: asked > 0 ? `Sorry, I did not catch that. ${question.message}` : question.message }
   }
+  if (allowed('topics') && !person.topics_confirmed && (counts.topics ?? 0) < MAX_ASKS) {
+    const question = topicsQuestion(person, situations)
+    return { ...question, message: counts.topics ? `Sorry, I did not catch that. Tick any that apply, or "${NO_TOPICS}".` : question.message }
+  }
+  const detail = nextTopicQuestion(person, (id) => Boolean(counts[id]) || !allowed(id))
+  if (detail) return asQuestion(detail, person)
   const alreadyAsked = new Set(Object.keys(counts).filter((id): id is FollowUpId => isFollowUp(id as QuestionId)))
+  // The study topic asks the same thing
+  if (counts.study_level) alreadyAsked.add('study')
   // Having asked for a postcode once, don't ask for a fuller one straight after
   if (counts.postcode) alreadyAsked.add('full_postcode')
+  for (const id of FOLLOW_UPS) if (!allowed(id)) alreadyAsked.add(id as FollowUpId)
   return nextFollowUp(person, alreadyAsked)
 }
 
@@ -184,7 +229,7 @@ export const MAX_ASKS_PER_QUESTION = MAX_ASKS
 
 /** True for "skip", "I'd rather not say" and the like. */
 export function isRefusal(text: string): boolean {
-  return /^\s*(?:skip|pass|prefer not(?: to say)?|rather not(?: say)?|i(?:'d| would) rather not(?: say)?|don't know|do not know|not sure|no idea)\b/i.test(text.replace(/’/g, "'"))
+  return /^\s*(?:skip|pass|prefer not(?: to say)?|rather not(?: say)?|i(?:'d| would) rather not(?: say)?|(?:i )?(?:don't|do not) know|(?:(?:i'm|i am) )?(?:not sure|unsure)|no idea)\b/i.test(text.replace(/’/g, "'"))
 }
 
 // ── Reading replies ────────────────────────────────────
@@ -240,9 +285,12 @@ function readHousehold(text: string): Partial<PersonData> {
 }
 
 function readAges(text: string): ChildData[] {
-  const lower = text.toLowerCase()
+  const lower = notAges(text.toLowerCase())
   const ages = numbers(lower).filter((n) => Number.isInteger(n) && n <= 19)
-  if (/\bmonths?\b/.test(lower) && ages.length === 1) return [child(0)]
+  if (/\b(?:months?|mths?|weeks?|wks?)\b/.test(lower)) {
+    const mixed = listedAges(lower, 19)
+    if (mixed.length > 0) return mixed.map(child)
+  }
   if (ages.length > 0) return ages.map(child)
   if (/\b(?:newborn|baby)\b/.test(lower)) return [child(0)]
   const words = lower.split(/\W+/).map((w) => WORD_NUMBERS[w]).filter((n): n is number => n !== undefined)
@@ -280,7 +328,8 @@ function readEmployment(text: string): PersonData['employment_status'] | undefin
   if (/\bretired\b|\bpensioner\b/.test(t)) return 'retired'
   if (/\btoo (?:ill|sick|unwell)\b|\bunable to work\b|\bcan(?:'t|not) work\b|\bsick(?:ness)? leave\b|\boff sick\b/.test(t)) return 'sick_disabled'
   if (/\bself[\s-]*employed\b|\bfreelanc|\bown business\b/.test(t)) return 'self_employed'
-  if (/\bstudent\b|\bstudying\b|\bat (?:uni|college)\b/.test(t)) return 'student'
+  if (/\bi\s+(?:have\s+)?(?:stopped|gave\s+up)(?:\s+work(?:ing)?)?\s+to\s+(?:look\s+after|care\s+for)\b/.test(t)) return 'unemployed'
+  if (saysStudying(t)) return 'student'
   if (/\b(?:full[\s-]*time carer|carer full[\s-]*time)\b/.test(t)) return 'carer_fulltime'
   if (/\bnot (?:currently )?(?:working|employed)\b|\bunemployed\b|\bno (?:job|work)\b|\blooking for (?:work|a job)\b|\bredundan|\blost my job\b|\bjob ?seek|\bcan(?:'t|not) find\b/.test(t)) return 'unemployed'
   if (/\b(?:employed|working|work|job|part[\s-]*time|full[\s-]*time|yes)\b/.test(t)) return 'employed'
@@ -328,7 +377,16 @@ function readHealth(text: string, person: PersonData): Partial<PersonData> {
  */
 export function readAnswer(id: QuestionId, text: string, person: PersonData, situations: SituationId[] = []): Partial<PersonData> {
   if (isFollowUp(id)) return readFollowUpAnswer(id, text, person)
+  const detail = topicQuestion(id)
+  if (detail) return detail.read(text, person)
   switch (id) {
+    case 'topics': {
+      // Ticks come as their labels. Words typed instead add to what is already ticked
+      const ticks = readTicks(text)
+      if (ticks) return ticked(person, ticks)
+      const found = mentionedTopics(text)
+      return found.length > 0 ? ticked(person, [...new Set([...preTicked(person, situations), ...found])]) : {}
+    }
     case 'age': {
       const age = extractFromMessage(text).age ?? numbers(text).find((n) => Number.isInteger(n) && n >= 16 && n <= 110)
       return age === undefined ? {} : { age }
@@ -376,6 +434,11 @@ export function readAnswer(id: QuestionId, text: string, person: PersonData, sit
       const t = text.toLowerCase()
       if (/\bover\s*£?16|\bmore than\s*£?16/.test(t)) return { household_capital: 20000 }
       if (/£?6,?000\s*(?:to|-|–|and)/.test(t)) return { household_capital: 10000 }
+      // "Not really, a couple of hundred" is a figure
+      const said = spelledNumbers(t)
+      const hundreds = /\bhundred\b/.test(t) ? numbers(said)[0] : undefined
+      if (hundreds !== undefined && hundreds < 6000) return { household_capital: hundreds }
+      if (said !== t && (hundreds ?? numbers(said)[0] ?? 0) >= 6000) return { household_capital: numbers(said)[0] }
       if (NO.test(t) || /\b(?:nothing|hardly any|no savings|less than|under)\b/.test(t)) return { household_capital: 0 }
       const amount = numbers(t).find((n) => n >= 100)
       if (amount !== undefined) return { household_capital: amount }
@@ -387,5 +450,7 @@ export function readAnswer(id: QuestionId, text: string, person: PersonData, sit
       const outcode = text.match(/\b([A-Z]{1,2}\d[A-Z\d]?)\b/i)
       return outcode ? { postcode: outcode[1].toUpperCase() } : {}
     }
+    default:
+      return {}
   }
 }

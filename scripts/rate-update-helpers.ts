@@ -22,6 +22,7 @@ export const EXPECTED_KEYS: Record<string, string[]> = {
     'disabled_child_higher_monthly',
     'carer_element_monthly',
     'lcwra_element_monthly',
+    'lcwra_element_new_claim_monthly',
     'childcare_one_child_max_monthly',
     'childcare_two_children_max_monthly',
     'capital_lower_threshold',
@@ -62,6 +63,18 @@ export function taxYearFor(date: Date): string {
 /** Negative if a is an earlier tax year than b, 0 if the same, positive if later. */
 export function compareTaxYears(a: string, b: string): number {
   return Number(a.slice(0, 4)) - Number(b.slice(0, 4))
+}
+
+/**
+ * Whether the year label may move on. Only the annual DWP rates count: a grant or
+ * a fee changing in May says nothing about whether this year's benefit rates are in.
+ */
+export function nextTaxYear(label: string, coreRatesUpdated: string, coreChanged: number, today: Date): { taxYear: string; bumped: boolean; stuck: boolean } {
+  const current = taxYearFor(today)
+  const behind = compareTaxYears(label, current) < 0
+  const updatedForNewYear = new Date(coreRatesUpdated) >= new Date(Date.UTC(Number(current.slice(0, 4)), 1, 1))
+  const bumped = behind && (coreChanged > 0 || updatedForNewYear)
+  return { taxYear: bumped ? current : label, bumped, stuck: behind && !bumped }
 }
 
 /** The DWP annual rates publication for a tax year. */

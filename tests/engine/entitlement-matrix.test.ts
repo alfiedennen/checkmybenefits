@@ -3,11 +3,15 @@
  * Comprehensive generative persona matrix tests for the eligibility engine.
  * Each test feeds PersonData directly into buildBundle() - no AI calls.
  */
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest'
 import { buildBundle } from '../../src/engine/bundle-builder.ts'
 import { createEmptyPerson } from '../../src/types/person.ts'
 import type { PersonData } from '../../src/types/person.ts'
 import type { SituationId } from '../../src/types/conversation.ts'
+
+// Some entries close on a date; these cases are about who they are offered to
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-03T12:00:00Z') }) })
+afterAll(() => { vi.useRealTimers() })
 
 function getAllIds(bundle: Awaited<ReturnType<typeof buildBundle>>): string[] {
   return [
@@ -59,7 +63,6 @@ describe('Group A: Nation Filtering', () => {
       expect(ids, 'council_tax_reduction_wales absent').not.toContain('council_tax_reduction_wales')
       expect(ids, 'childcare_offer_wales absent').not.toContain('childcare_offer_wales')
       expect(ids, 'flying_start_wales absent').not.toContain('flying_start_wales')
-      expect(ids, 'pupil_development_grant_wales absent').not.toContain('pupil_development_grant_wales')
       expect(ids, 'school_essentials_grant_wales absent').not.toContain('school_essentials_grant_wales')
       expect(ids, 'discretionary_assistance_fund_wales absent').not.toContain('discretionary_assistance_fund_wales')
       expect(ids, 'help_to_stay_wales absent').not.toContain('help_to_stay_wales')
@@ -94,7 +97,6 @@ describe('Group A: Nation Filtering', () => {
       const b = await buildBundle(makePerson({ ...universalPersona, nation: 'wales', postcode: 'CF10 1AA' }), ALL_SITUATIONS)
       const ids = getAllIds(b)
       expect(ids, 'council_tax_reduction_wales present').toContain('council_tax_reduction_wales')
-      expect(ids, 'help_to_stay_wales present').toContain('help_to_stay_wales')
       expect(ids, 'welsh_government_fuel_support present').toContain('welsh_government_fuel_support')
       expect(ids, 'discretionary_assistance_fund_wales present').toContain('discretionary_assistance_fund_wales')
     })
@@ -220,11 +222,6 @@ describe('Group B: Entitlement Inclusion (Golden Personas)', () => {
     it('social_tariff_broadband', async () => {
       const b = await buildBundle(makePerson({'age':25,'nation':'england','employment_status':'unemployed','income_band':'under_7400','housing_tenure':'rent_social','relationship_status':'single','children':[{'age':3}]}), ['struggling_financially'])
       expect(getAllIds(b)).toContain('social_tariff_broadband')
-    })
-
-    it('eco_home_insulation', async () => {
-      const b = await buildBundle(makePerson({'age':25,'nation':'england','employment_status':'unemployed','income_band':'under_7400','housing_tenure':'rent_social','relationship_status':'single','children':[{'age':3}]}), ['struggling_financially'])
-      expect(getAllIds(b)).toContain('eco_home_insulation')
     })
 
     it('council_tax_support_working_age', async () => {
@@ -402,7 +399,7 @@ describe('Group B: Entitlement Inclusion (Golden Personas)', () => {
     })
 
     it('ni_voluntary_contributions (age 55)', async () => {
-      const b = await buildBundle(makePerson({'age':55,'nation':'england','employment_status':'employed','income_band':'under_50270','housing_tenure':'own_outright','relationship_status':'single','children':[]}), ['struggling_financially'])
+      const b = await buildBundle(makePerson({'age':55,'nation':'england','employment_status':'self_employed','income_band':'under_50270','housing_tenure':'own_outright','relationship_status':'single','children':[]}), ['struggling_financially'])
       expect(getAllIds(b)).toContain('ni_voluntary_contributions')
     })
 
@@ -497,18 +494,13 @@ describe('Group B: Entitlement Inclusion (Golden Personas)', () => {
       expect(getAllIds(b)).toContain('school_essentials_grant_wales')
     })
 
-    it('pupil_development_grant_wales', async () => {
-      const b = await buildBundle(makePerson({'age':35,'nation':'wales','postcode':'CF10 1AA','employment_status':'unemployed','income_band':'under_7400','housing_tenure':'rent_social','relationship_status':'single','children':[{'age':8}]}), ['struggling_financially'])
-      expect(getAllIds(b)).toContain('pupil_development_grant_wales')
-    })
-
     it('discretionary_assistance_fund_wales', async () => {
       const b = await buildBundle(makePerson({'age':30,'nation':'wales','postcode':'CF10 1AA','employment_status':'unemployed','income_band':'under_12570','housing_tenure':'rent_social','relationship_status':'single','children':[]}), ['struggling_financially'])
       expect(getAllIds(b)).toContain('discretionary_assistance_fund_wales')
     })
 
-    it('help_to_stay_wales (disabled)', async () => {
-      const b = await buildBundle(makePerson({'age':50,'nation':'wales','postcode':'CF10 1AA','employment_status':'unemployed','income_band':'under_12570','housing_tenure':'own_outright','relationship_status':'single','children':[],'has_disability_or_health_condition':true}), ['disability'])
+    it('help_to_stay_wales (struggling with a mortgage)', async () => {
+      const b = await buildBundle(makePerson({'age':50,'nation':'wales','postcode':'CF10 1AA','employment_status':'unemployed','income_band':'under_12570','housing_tenure':'mortgage','relationship_status':'single','children':[]}), ['struggling_financially'])
       expect(getAllIds(b)).toContain('help_to_stay_wales')
     })
 
@@ -689,20 +681,20 @@ describe('Group C: Entitlement Exclusion', () => {
 
   })
 
-  describe('Consumer rights always excluded', () => {
-    it('delay_repay always excluded', async () => {
+  describe('Consumer rights shown apart, to anyone', () => {
+    it('delay_repay is offered', async () => {
       const b = await buildBundle(makePerson({'age':30,'nation':'england','employment_status':'employed','income_band':'under_25000','housing_tenure':'mortgage','relationship_status':'single','children':[]}), ['struggling_financially'])
-      expect(getAllIds(b)).not.toContain('delay_repay')
+      expect(getAllIds(b)).toContain('delay_repay')
     })
 
-    it('flight_compensation always excluded', async () => {
+    it('flight_compensation is offered', async () => {
       const b = await buildBundle(makePerson({'age':30,'nation':'england','employment_status':'employed','income_band':'under_25000','housing_tenure':'mortgage','relationship_status':'single','children':[]}), ['struggling_financially'])
-      expect(getAllIds(b)).not.toContain('flight_compensation_uk261')
+      expect(getAllIds(b)).toContain('flight_compensation_uk261')
     })
 
-    it('section_75_claim always excluded', async () => {
+    it('section_75_claim is offered', async () => {
       const b = await buildBundle(makePerson({'age':30,'nation':'england','employment_status':'employed','income_band':'under_25000','housing_tenure':'mortgage','relationship_status':'single','children':[]}), ['struggling_financially'])
-      expect(getAllIds(b)).not.toContain('section_75_claim')
+      expect(getAllIds(b)).toContain('section_75_claim')
     })
 
   })
@@ -762,8 +754,8 @@ describe('Group D: Boundary/Threshold Tests', () => {
     })
 
     it('NI contributions: 49 out, 50 in', async () => {
-      const bLow = await buildBundle(makePerson({'nation':'england','housing_tenure':'own_outright','relationship_status':'single','children':[],'age':49,'employment_status':'employed','income_band':'under_50270'}), ['struggling_financially'])
-      const bHigh = await buildBundle(makePerson({'nation':'england','housing_tenure':'own_outright','relationship_status':'single','children':[],'age':50,'employment_status':'employed','income_band':'under_50270'}), ['struggling_financially'])
+      const bLow = await buildBundle(makePerson({'nation':'england','housing_tenure':'own_outright','relationship_status':'single','children':[],'age':49,'employment_status':'self_employed','income_band':'under_50270'}), ['struggling_financially'])
+      const bHigh = await buildBundle(makePerson({'nation':'england','housing_tenure':'own_outright','relationship_status':'single','children':[],'age':50,'employment_status':'self_employed','income_band':'under_50270'}), ['struggling_financially'])
       expect(getAllIds(bLow)).not.toContain('ni_voluntary_contributions')
       expect(getAllIds(bHigh)).toContain('ni_voluntary_contributions')
     })
@@ -905,43 +897,15 @@ function getConfidence(bundle: Awaited<ReturnType<typeof buildBundle>>, id: stri
 }
 
 describe('Group: Deprivation-aware eligibility', () => {
-  // DEP-01: Low income + deprived area → eco_home_insulation likely
-  it('DEP-01: eco_home_insulation likely in deprived area with low income', async () => {
-    const b = await buildBundle(makePerson({age:35,nation:'england',employment_status:'unemployed',income_band:'under_12570',housing_tenure:'rent_social',relationship_status:'single',children:[],deprivation_decile:2}), ['struggling_financially'])
-    expect(getAllIds(b)).toContain('eco_home_insulation')
-    expect(getConfidence(b, 'eco_home_insulation')).toBe('likely')
-  })
-
-  // DEP-02: Low income + affluent area → eco_home_insulation possible
-  it('DEP-02: eco_home_insulation possible in affluent area with low income', async () => {
-    const b = await buildBundle(makePerson({age:35,nation:'england',employment_status:'unemployed',income_band:'under_12570',housing_tenure:'rent_social',relationship_status:'single',children:[],deprivation_decile:8}), ['struggling_financially'])
-    expect(getAllIds(b)).toContain('eco_home_insulation')
-    expect(getConfidence(b, 'eco_home_insulation')).toBe('possible')
-  })
-
-  // DEP-03: Medium income + deprived area → eco_home_insulation possible
-  it('DEP-03: eco_home_insulation possible with medium income in deprived area', async () => {
-    const b = await buildBundle(makePerson({age:35,nation:'england',employment_status:'employed',income_band:'under_25000',housing_tenure:'rent_private',relationship_status:'single',children:[],gross_annual_income:20000,deprivation_decile:2}), ['struggling_financially'])
-    expect(getAllIds(b)).toContain('eco_home_insulation')
-    expect(getConfidence(b, 'eco_home_insulation')).toBe('possible')
-  })
-
-  // DEP-04: Medium income + affluent area → eco_home_insulation worth_checking
-  it('DEP-04: eco_home_insulation worth_checking with medium income in affluent area', async () => {
-    const b = await buildBundle(makePerson({age:35,nation:'england',employment_status:'employed',income_band:'under_25000',housing_tenure:'rent_private',relationship_status:'single',children:[],gross_annual_income:20000,deprivation_decile:8}), ['struggling_financially'])
-    expect(getAllIds(b)).toContain('eco_home_insulation')
-    expect(getConfidence(b, 'eco_home_insulation')).toBe('worth_checking')
-  })
-
-  // DEP-05: Low income + deprived area → warm_home_discount likely
+  // DEP-05: Claiming Universal Credit + deprived area → warm_home_discount likely
   it('DEP-05: warm_home_discount likely in deprived area', async () => {
-    const b = await buildBundle(makePerson({age:35,nation:'england',employment_status:'unemployed',income_band:'under_12570',housing_tenure:'rent_social',relationship_status:'single',children:[],deprivation_decile:2}), ['struggling_financially'])
+    const b = await buildBundle(makePerson({age:35,nation:'england',employment_status:'unemployed',income_band:'under_12570',housing_tenure:'rent_social',relationship_status:'single',children:[],deprivation_decile:2,claimed_benefits:['universal_credit']}), ['struggling_financially'])
     expect(getAllIds(b)).toContain('warm_home_discount')
     expect(getConfidence(b, 'warm_home_discount')).toBe('likely')
   })
 
-  // DEP-06: Low income + non-deprived area → warm_home_discount possible
-  it('DEP-06: warm_home_discount possible in non-deprived area', async () => {
+  // DEP-06: Someone not yet claiming → warm_home_discount only possible
+  it('DEP-06: warm_home_discount possible before they claim', async () => {
     const b = await buildBundle(makePerson({age:35,nation:'england',employment_status:'unemployed',income_band:'under_12570',housing_tenure:'rent_social',relationship_status:'single',children:[],deprivation_decile:7}), ['struggling_financially'])
     expect(getAllIds(b)).toContain('warm_home_discount')
     expect(getConfidence(b, 'warm_home_discount')).toBe('possible')
@@ -955,23 +919,23 @@ describe('Group: Deprivation-aware eligibility', () => {
   })
 
   // DEP-08: Parent of 2yo in affluent Welsh area → flying_start_wales worth_checking
-  it('DEP-08: flying_start_wales worth_checking in affluent Welsh area', async () => {
+  it('DEP-08: flying_start_wales possible in affluent Welsh area too', async () => {
     const b = await buildBundle(makePerson({age:30,nation:'wales',postcode:'CF10 1AA',employment_status:'employed',income_band:'under_25000',housing_tenure:'own_outright',relationship_status:'couple_married',children:[{age:2}],deprivation_decile:9}), ['struggling_financially'])
     expect(getAllIds(b)).toContain('flying_start_wales')
-    expect(getConfidence(b, 'flying_start_wales')).toBe('worth_checking')
+    expect(getConfidence(b, 'flying_start_wales')).toBe('possible')
   })
 
   // DEP-09: Parent of 2yo, no deprivation data (partial postcode) → flying_start_wales worth_checking (no regression)
-  it('DEP-09: flying_start_wales worth_checking without deprivation data', async () => {
+  it('DEP-09: flying_start_wales possible without deprivation data', async () => {
     const b = await buildBundle(makePerson({age:30,nation:'wales',postcode:'CF10',employment_status:'unemployed',income_band:'under_12570',housing_tenure:'rent_social',relationship_status:'single',children:[{age:2}],postcode_partial:true}), ['struggling_financially'])
     expect(getAllIds(b)).toContain('flying_start_wales')
-    expect(getConfidence(b, 'flying_start_wales')).toBe('worth_checking')
+    expect(getConfidence(b, 'flying_start_wales')).toBe('possible')
   })
 
-  // DEP-10: Parent of 2yo in deprived England area, higher income → free_childcare_15hrs_disadvantaged eligible
-  it('DEP-10: free_childcare_15hrs_disadvantaged eligible in deprived area', async () => {
+  // DEP-10: Where they live does not make a 2 year old eligible: it takes a benefit or the child's own needs
+  it('DEP-10: free_childcare_15hrs_disadvantaged not offered for the area alone', async () => {
     const b = await buildBundle(makePerson({age:30,nation:'england',employment_status:'employed',income_band:'under_25000',housing_tenure:'rent_private',relationship_status:'single',children:[{age:2}],gross_annual_income:20000,deprivation_decile:2}), ['struggling_financially'])
-    expect(getAllIds(b)).toContain('free_childcare_15hrs_disadvantaged')
+    expect(getAllIds(b)).not.toContain('free_childcare_15hrs_disadvantaged')
   })
 
   // DEP-11: Parent of 2yo in affluent area, high income → free_childcare_15hrs_disadvantaged not eligible
@@ -980,10 +944,4 @@ describe('Group: Deprivation-aware eligibility', () => {
     expect(getAllIds(b)).not.toContain('free_childcare_15hrs_disadvantaged')
   })
 
-  // DEP-12: No deprivation data → eco_home_insulation confidence unchanged (no regression)
-  it('DEP-12: eco_home_insulation possible without deprivation data (no regression)', async () => {
-    const b = await buildBundle(makePerson({age:35,nation:'england',employment_status:'unemployed',income_band:'under_12570',housing_tenure:'rent_social',relationship_status:'single',children:[]}), ['struggling_financially'])
-    expect(getAllIds(b)).toContain('eco_home_insulation')
-    expect(getConfidence(b, 'eco_home_insulation')).toBe('possible')
-  })
 })

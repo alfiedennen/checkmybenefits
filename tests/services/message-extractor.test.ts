@@ -187,9 +187,9 @@ describe('extractFromMessage', () => {
       expect(result.employment_status).toBe('employed')
     })
 
-    it('extracts "can\'t work" as unemployed', () => {
+    it('extracts "can\'t work" with a condition as unable to work', () => {
       const result = extractFromMessage("I have MS and can't work anymore")
-      expect(result.employment_status).toBe('unemployed')
+      expect(result.employment_status).toBe('sick_disabled')
     })
 
     it('extracts "had to give up work" as unemployed', () => {

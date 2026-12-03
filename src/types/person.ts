@@ -79,6 +79,14 @@ export interface PersonData {
   household_capital?: number
   housing_tenure?: HousingTenure
   monthly_housing_cost?: number
+  /** For students: how they study. 'full_time' means we don't know the level of the course */
+  study?: 'part_time' | 'full_time' | 'full_time_advanced' | 'full_time_further' | 'not_studying'
+  /** Whether a partner studies too. 'full_time' means we don't know the level of the course */
+  partner_study?: 'full_time' | 'full_time_advanced' | 'full_time_further' | 'not_studying'
+  /** Rent only, as the person told us or answered our question */
+  monthly_rent?: number
+  /** Rental market areas the postcode may be in, with the monthly limit for a shared room and 1 to 4 bedrooms */
+  rent_areas?: Array<{ name: string; monthly: number[] }>
   children: ChildData[]
   has_disability_or_health_condition?: boolean
   disability_benefit_received?: DisabilityBenefitLevel
@@ -91,6 +99,8 @@ export interface PersonData {
   expecting_first_child?: boolean
   is_bereaved?: boolean
   deceased_relationship?: string
+  /** How long ago they died, where the person said */
+  months_since_bereavement?: number
   recently_redundant?: boolean
   ni_contribution_years?: number
   has_medical_exemption?: boolean
@@ -109,6 +119,14 @@ export interface PersonData {
   council_tax_band?: string
   weekly_childcare_costs?: number
   partner_age?: number
+  /** Parts of life ticked on the topic screen */
+  topics?: string[]
+  /** True once the topic screen has been answered */
+  topics_confirmed?: boolean
+  /** Topics their words brought up, to tick in advance */
+  mentioned_topics?: string[]
+  /** Answers to topic questions that have no field of their own */
+  details?: Record<string, string>
   lsoa?: string
   deprivation_decile?: number
   postcode_partial?: boolean

@@ -44,6 +44,55 @@ const MY_SHARE = /\bmy (?:share|half|part|bit)\b/i
 const PAYS_HALF = /\b(?:(?:i|we) (?:only )?pay half(?=\s*(?:$|[.,!;]|(?:of )?(?:it|that|the rent|the mortgage)\b))|(?:pay|paying|we're) half each|half each|(?:i|we) go halves)/i
 const SPLIT = /\bsplit(?:s|ting)? (?:it|the rent|the mortgage|between|\w+ ways)\b/i
 
+const UNIT = 'one|two|three|four|five|six|seven|eight|nine'
+const TEEN = 'ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen'
+const TY = 'twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety'
+const NUMBERS = [...UNIT.split('|'), ...TEEN.split('|')]
+const BELOW_100 = `(?:(?:${TY})(?:[\\s-]+(?:${UNIT}))?|${TEEN}|${UNIT})`
+const COUPLE = '(?:a\\s+)?couple\\s+of'
+// After the hundreds: "and fifteen", or "fifty" without the "and"
+const REST = `(?:\\s+and\\s+${BELOW_100}|\\s+(?:(?:${TY})(?:[\\s-]+(?:${UNIT}))?|${TEEN}))?`
+const HUNDRED = `(?:${COUPLE}|a|${UNIT})\\s+hundred${REST}`
+const SMALL_HUNDRED = `(?:\\s+(?:and\\s+)?(?:${COUPLE}|a|${UNIT})\\s+hundred${REST}|\\s+and\\s+${BELOW_100})`
+const SPELLED = new RegExp(
+  [
+    // "five hundred grand", "twenty thousand five hundred"
+    `\\b(?:${HUNDRED}|${COUPLE}|${BELOW_100})\\s+(?:thousand|grand)\\b(?:${SMALL_HUNDRED})?`,
+    `\\ba\\s+thousand\\b(?:${SMALL_HUNDRED})?`,
+    // "12 thousand five hundred"
+    `(?<![\\d.,])\\d{1,3}\\s+(?:thousand|grand)${SMALL_HUNDRED}`,
+    `\\b${HUNDRED}\\b`,
+  ].join('|'),
+  'gi',
+)
+
+function valueOf(phrase: string): number {
+  let total = 0
+  let run = 0
+  for (const word of phrase.toLowerCase().split(/[\s-]+/)) {
+    if (word === 'hundred') run = (run || 1) * 100
+    else if (word === 'thousand' || word === 'grand') {
+      total += (run || 1) * 1000
+      run = 0
+    } else if (word === 'couple') run += 2
+    else if (/^\d+$/.test(word)) run += Number(word)
+    else if (NUMBERS.includes(word)) run += NUMBERS.indexOf(word) + 1
+    else if (TY.split('|').includes(word)) run += (TY.split('|').indexOf(word) + 2) * 10
+  }
+  return total + run
+}
+
+/** "Two hundred and fifty pounds" is £250, and "one thousand five hundred" is £1,500 */
+export function spelledNumbers(text: string): string {
+  // Plain thousands ("eight thousand") are left for the readers that already know them
+  return text.replace(SPELLED, (phrase) => (/hundred/i.test(phrase) ? String(valueOf(phrase)) : phrase))
+}
+
+/** "I get about £900": the figure is what they receive. Not "getting charged" or "I get it for" */
+const THEY_RECEIVE = /(?:\b(?:i|we)(?:'m|'re| am| are)?|\band|[,;.]|^)\s*(?:(?:also|only|just|currently|now)\s+)?(?:get|gets|getting|receive|receives|receiving)(?:\s+(?:about|around|roughly|approximately|just|only|under|over))*\s*$/i
+
+const NOT_EARNED = /\b(?:pip|dla|esa|jsa|allowance|payments?|credits?|benefits?|jobseekers?'?|disability living|maintenance)\b|\b(?:off|from)\s+(?:my|our)\s+(?:mum|mom|mam|dad|parents?|family|ex|son|daughter|brother|sister|gran|grandad|nan)\b/i
+
 /** What the words just after, or else the nearest words before, say a figure is */
 function labelOf(before: string, after: string): Label | undefined {
   if (CHANGE_BEFORE.test(before) || CHANGE_AFTER.test(after)) return 'change'
@@ -53,6 +102,10 @@ function labelOf(before: string, after: string): Label | undefined {
     const linked = new RegExp(String.raw`^\s*(?:(?:(?:a|an|per|each|every) (?:week|month|year|hour)|weekly|monthly|pcm)\s*)?(?:(?:in|on|of|for|from)\s+)?(?:(?:my|the|a|an)\s+)?(?:\w+\s+)?(?:${words})\b`, 'i')
     if (linked.test(next)) return label
   }
+  const said = before.replace(/’/g, "'")
+  // Money from a benefit or from family is not pay, however its name is put
+  if (THEY_RECEIVE.test(said) && NOT_EARNED.test(next)) return 'benefit'
+  if (THEY_RECEIVE.test(said) && !/\b(?:rent|mortgage),?\s+(?:is\s+)?getting\b|,\s*getting\b/i.test(said)) return 'pay'
   const prior = blank(before)
   let nearest: { label: Label; end: number } | undefined
   for (const [label, words] of WORDS) {
@@ -82,7 +135,8 @@ function amountsIn(clause: Clause): Amount[] {
 
 const isPast = (c: Clause) => PAST.test(c.text)
 const couldBePay = (a: Amount) => !isPast(a.clause) && a.clause.who !== 'other' && (a.label === 'pay' || a.label === undefined)
-const couldBeHousing = (a: Amount) => !isPast(a.clause) && (a.label === 'housing' || a.label === undefined)
+// A year's figure is not a month's rent unless the words say it is rent
+const couldBeHousing = (a: Amount) => !isPast(a.clause) && (a.label === 'housing' || (a.label === undefined && a.period !== 'year'))
 
 export interface Money {
   /** Annual pay worked out from a weekly, monthly or hourly figure, or two partners' pay added up */
@@ -114,6 +168,9 @@ function annual(amount: Amount): number | undefined {
 }
 
 export function readMoney(message: string): Money {
+  message = spelledNumbers(message)
+    // One name for one benefit, which "and" would otherwise cut in two
+    .replace(/\bemployment and support allowance\b/gi, 'ESA allowance')
   // "Rent and bills come to £900" is one figure for both
   const text = message.replace(/\brent and (?:the )?bills\b/gi, 'rent including bills')
   const all = clauses(text)
@@ -141,10 +198,11 @@ export function readMoney(message: string): Money {
   const unknownShare = aboutHousing && !stated && !half && SPLIT.test(whole)
   let housing: number | undefined
   if (rent.length === 1 && !compared) {
-    const monthly = rent[0].period === 'week' ? Math.round((rent[0].value * 52) / 12) : rent[0].value
+    const { value, period } = rent[0]
+    const monthly = period === 'week' ? Math.round((value * 52) / 12) : period === 'year' ? Math.round(value / 12) : value
     const changed = figures.some((a) => isPast(a.clause)) && /\bnow\b/i.test(rent[0].clause.text)
     if (halving) housing = Math.round(monthly / 2)
-    else if (rent[0].period === 'week' || changed) housing = monthly
+    else if (period === 'week' || period === 'year' || changed) housing = monthly
   }
 
   const bare = text.trim().split(/\s+/).length <= 6

@@ -9,7 +9,11 @@ import { isPensionAge } from './state-pension-age.ts'
 import benefitRates from '../data/benefit-rates.json'
 import { incomeLimits, isCouple, minimumIncomeFloorTakeHome } from './universal-credit.ts'
 import { childrenWithFreeMeals, universalMealsAge } from './school-meals.ts'
+import { housingElement, rentLimitCategories } from './housing-costs.ts'
+import { studentClaim, studentNotes, isCouncilTaxExemptStudent, exemptionNote } from './students.ts'
+import { estimateUniversalCredit, type UniversalCreditEstimate } from './universal-credit.ts'
 import { isRenting } from './follow-ups.ts'
+import { CONSUMER_RIGHTS } from './value-types.ts'
 
 const rates = benefitRates.rates
 
@@ -19,12 +23,54 @@ const CARER_BENEFITS = ['carers_allowance', 'carer_support_payment']
 
 /** Real possibilities, but they turn on a medical assessment or on using childcare, so they are not in the bottom of the range */
 const NOT_IN_LOW_END = new Set([
+  'new_style_esa',
   'pip', 'adult_disability_payment', 'dla_child', 'child_disability_payment', 'attendance_allowance', 'pension_age_disability_payment',
   'free_childcare_15hrs_universal', 'free_childcare_15hrs_disadvantaged', 'free_childcare_30hrs', 'childcare_offer_wales', 'flying_start_wales', 'tax_free_childcare',
 ])
 
 export function lowEndOf(r: EntitlementResult): number {
   return NOT_IN_LOW_END.has(r.id) ? 0 : r.estimated_annual_value.low
+}
+
+/** What the Universal Credit figure does and does not include */
+function rentNotes(person: PersonData, estimate: UniversalCreditEstimate): string[] {
+  const grace = estimate.healthLiftsCap
+    ? 'The top of the range assumes you are awarded the health element, which lifts it.'
+    : person.recently_redundant && person.employment_status === 'unemployed'
+    ? 'The top of the range allows for 9 months without it, if you earned enough over the past year. After that it applies.'
+    : person.employment_status === 'unemployed'
+    ? 'It may not apply for the first 9 months if you earned enough over the past year.'
+    : 'Some disability and carer benefits, or enough earnings, lift it.'
+  const cap = estimate.capped ? [`The benefit cap holds this figure down. ${grace}`] : []
+  if (!isRenting(person)) return ['An estimate from your household and earnings, not including childcare costs.', ...cap]
+  const housing = housingElement(person)
+  if (!housing) {
+    const missing = !person.monthly_rent || person.housing_tenure !== 'rent_private'
+      ? []
+      : [person.postcode ? 'We do not have a local rent limit for your postcode.' : 'Add your postcode to include help with your rent: the limit depends on where you live.']
+    return ['Not including help with rent or childcare costs, which could add to this.', ...missing, ...cap]
+  }
+
+  const pounds = (n: number) => '£' + Math.round(n).toLocaleString('en-GB')
+  const range = Math.round(housing.low) === Math.round(housing.high) ? 'up to ' + pounds(housing.high) : pounds(housing.low) + ' to ' + pounds(housing.high)
+  const notes = ['Counts ' + range + ' a month towards your rent, before any reduction for earnings or the benefit cap. Not including childcare costs.', ...cap]
+  if (person.nation === 'northern_ireland') {
+    notes.push('Universal Credit does not pay rates: claim Rate Rebate for those.')
+    if (person.housing_tenure === 'rent_social') notes.push('Any spare bedroom reduction is usually made up by Welfare Supplementary Payments.')
+  }
+  if (person.housing_tenure === 'rent_private') {
+    const areas = person.rent_areas ?? []
+    if (areas.length > 1) notes.push('Your postcode could be in more than one rent area. A full postcode would narrow this down.')
+    if (housing.high < (person.monthly_rent ?? 0)) notes.push('Private rent is only covered up to the local limit' + (areas.length === 1 ? ' for the ' + areas[0].name + ' area' : '') + '.')
+    if (rentLimitCategories(person)[1] === 0) notes.push('Single and under 35, the limit is usually the rate for a room in a shared home. There are exceptions.')
+    notes.push('Rent owed to a close relative who lives with you is not covered.')
+  } else if (housing.low < housing.high) {
+    notes.push(person.nation === 'scotland'
+      ? 'A spare bedroom lowers this, but in Scotland a Discretionary Housing Payment from your council can make it up.'
+      : 'A spare bedroom lowers help with a council or housing association rent.')
+  }
+  notes.push('Other adults living with you can lower the help with rent.')
+  return notes
 }
 
 export function applyTotalRules(results: EntitlementResult[], person: PersonData, claimed: ReadonlySet<string>): void {
@@ -40,7 +86,8 @@ export function applyTotalRules(results: EntitlementResult[], person: PersonData
   }
 
   for (const r of results) {
-    if (r.confidence === 'worth_checking' && (r.value_type ?? 'recurring') === 'recurring' && r.estimated_annual_value.high > 0)
+    // One already left out has been given its own reason
+    if (r.in_total !== false && r.confidence === 'worth_checking' && (r.value_type ?? 'recurring') === 'recurring' && r.estimated_annual_value.high > 0)
       leaveOut(r.id, "We can't tell whether you'd qualify, so it isn't in your total.")
   }
 
@@ -83,9 +130,14 @@ export function applyTotalRules(results: EntitlementResult[], person: PersonData
     leaveOut('free_childcare_15hrs_universal', 'These hours are part of the 30 hours for working parents, so they are not added twice.')
   }
 
+  if (person.age !== undefined && isPensionAge(person.age) && !claimed.has('carer_support_payment')) {
+    leaveOut('carer_support_payment', 'State Pension reduces this, often to nothing, so it is not in your total.')
+  }
+
   if (person.is_carer && person.cared_for_person?.disability_benefit === 'none' && !CARER_BENEFITS.some((id) => claimed.has(id))) {
     for (const id of CARER_BENEFITS) {
-      leaveOut(id, 'Only once the person you care for gets a disability benefit such as Attendance Allowance or PIP. It would also add a carer amount to Universal Credit.')
+      const awards = person.nation === 'scotland' ? 'Pension Age or Adult Disability Payment' : 'Attendance Allowance or PIP'
+      leaveOut(id, `Only once the person you care for gets a disability benefit such as ${awards}. It would also add a carer amount to Universal Credit.`)
     }
   }
 
@@ -102,10 +154,24 @@ export function applyTotalRules(results: EntitlementResult[], person: PersonData
     note(uc, "Carer's Allowance is taken off Universal Credit, so this figure is after that.")
   }
 
+  // The discount goes by what someone was getting on a date that has passed by winter
+  if (!claimed.has('universal_credit') && !claimed.has('pension_credit') && !claimed.has('housing_benefit_legacy')) {
+    leaveOut('warm_home_discount', 'It goes by the benefits you were getting on a set date each August, so it is not added to your total.')
+  }
+
+  // Say why the help a student might expect is missing
+  const studentLoan = find('student_maintenance_loan') ?? find('scot_student_support') ?? find('scot_tuition_fees')
+  if (studentLoan && studentClaim(person) === 'cannot')
+    note(studentLoan, 'Full-time students at this level cannot usually get Universal Credit, so it is not listed.')
+  const exemptionLine = studentLoan ?? find('universal_credit') ?? find('nhs_low_income_scheme') ?? results.find((r) => !CONSUMER_RIGHTS.has(r.id))
+  if (exemptionLine && isCouncilTaxExemptStudent(person)) note(exemptionLine, exemptionNote(person))
+
   if (uc) {
-    note(uc, isRenting(person)
-      ? 'Not including help with rent or childcare costs, which could add to this.'
-      : 'An estimate from your household and earnings, not including childcare costs.')
+    for (const line of studentNotes(person)) note(uc, line)
+    // A student loan could take most of it, so none of it is certain
+    if (studentClaim(person) === 'can_claim' && person.study !== 'part_time' && person.study !== 'full_time_further')
+      uc.estimated_annual_value = { low: 0, high: uc.estimated_annual_value.high }
+    for (const line of rentNotes(person, estimateUniversalCredit(person))) note(uc, line)
     if (minimumIncomeFloorTakeHome(person) > 0)
       note(uc, 'After a year of self-employment, Universal Credit may assume you earn at least minimum wage, which is the bottom of this range.')
   }
@@ -119,9 +185,14 @@ export function applyTotalRules(results: EntitlementResult[], person: PersonData
     }
   }
 
+  if (uc && uc.in_total !== false && uc.estimated_annual_value.high > 0)
+    leaveOut('new_style_esa', 'Taken off Universal Credit pound for pound, so it is not added again.')
+  leaveOut('over_80_pension', 'The amount depends on how much basic State Pension you already get.')
+
   const pensionCredit = find('pension_credit')
   if (pensionCredit && pensionCredit.in_total !== false && pensionCredit.estimated_annual_value.high > 0)
-    leaveOut('marriage_allowance', 'Pension Credit counts your income after tax, so you would gain little while getting it.')
+    for (const id of ['marriage_allowance', 'married_couples_allowance'])
+      leaveOut(id, 'Pension Credit counts your income after tax, so you would gain little while getting it.')
 
   const childBenefit = find('child_benefit')
   const [lowest, highest] = incomeLimits(person)

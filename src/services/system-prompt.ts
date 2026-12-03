@@ -2,6 +2,7 @@ import type { PersonData } from '../types/person.ts'
 import type { ConversationStage, SituationId } from '../types/conversation.ts'
 import entitlementData from '../data/entitlements.json'
 import benefitRates from '../data/benefit-rates.json'
+import { shareable } from '../engine/private.ts'
 
 export function buildSystemPrompt(
   stage: ConversationStage,
@@ -23,7 +24,7 @@ ${OUTPUT_FORMAT}
 
 ${BENEFIT_RATES_SECTION}
 
-${currentPersonContext(personData, situations)}`
+${currentPersonContext(shareable(personData), situations)}`
 }
 
 const ROLE_AND_TONE = `<role>

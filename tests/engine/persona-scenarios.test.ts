@@ -416,7 +416,7 @@ describe('persona scenario bundle tests', () => {
     expect(ids).toContain('council_tax_reduction_wales')
     expect(ids).toContain('welsh_government_fuel_support')
     expect(ids).toContain('discretionary_assistance_fund_wales')
-    expect(ids).toContain('pupil_development_grant_wales')
+    expect(ids).toContain('school_essentials_grant_wales')
     expect(ids).toContain('free_nhs_prescriptions') // free for all in Wales
     // Should NOT get England-only entitlements
     expect(ids).not.toContain('council_tax_support_working_age')
@@ -437,7 +437,7 @@ describe('persona scenario bundle tests', () => {
     }
     const bundle = await buildBundle(scottishYouth, [])
     const ids = getAllIds(bundle)
-    expect(ids).toContain('concessionary_bus_travel')
+    expect(ids).toContain('free_bus_travel_scotland')
   })
 
   it('Scottish low-income family gets Scotland-specific entitlements', async () => {

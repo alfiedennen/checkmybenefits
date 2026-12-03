@@ -1,7 +1,9 @@
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime'
+import { callerOf, createLimiter, readRequest } from './limit.mjs'
 
 const client = new BedrockRuntimeClient({ region: 'eu-west-2' })
 const MODEL_ID = 'amazon.nova-lite-v1:0'
+const allow = createLimiter()
 
 export async function handler(event) {
   // Handle CORS preflight
@@ -13,23 +15,18 @@ export async function handler(event) {
     }
   }
 
+  if (!allow(callerOf(event))) {
+    return response(429, { error: 'Too many requests. Please wait a few minutes.' })
+  }
+
   try {
-    const body = JSON.parse(event.body || '{}')
-    const { messages, system } = body
+    const request = readRequest(event.body)
+    if (request.error) return response(request.status, { error: request.error })
+    const { system } = request
 
-    if (!messages || !system) {
-      return response(400, { error: 'Missing messages or system prompt' })
-    }
-
-    // Bedrock requires conversation to start with a user message.
-    // The frontend sends the opening assistant greeting — strip leading assistant messages.
-    const filtered = messages.filter((m) => m.role === 'user' || m.role === 'assistant')
-    const firstUserIdx = filtered.findIndex((m) => m.role === 'user')
-    const trimmed = firstUserIdx >= 0 ? filtered.slice(firstUserIdx) : filtered
-
-    const bedrockMessages = trimmed.map((m) => ({
+    const bedrockMessages = request.messages.map((m) => ({
       role: m.role,
-      content: [{ text: m.content?.trim() || '...' }],
+      content: [{ text: m.content }],
     }))
 
     const command = new ConverseCommand({

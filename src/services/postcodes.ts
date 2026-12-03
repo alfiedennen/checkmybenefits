@@ -14,7 +14,8 @@ export async function lookupPostcode(postcode: string): Promise<PostcodeLookupRe
 
   // Full postcode: 5-7 chars
   if (cleaned.length >= 5 && cleaned.length <= 7) {
-    return lookupFullPostcode(cleaned)
+    // A new or mistyped postcode still says which district, and so which nation
+    return (await lookupFullPostcode(cleaned)) ?? lookupOutcode(cleaned.slice(0, -3))
   }
 
   // Outcode: 2-4 chars matching UK outcode pattern

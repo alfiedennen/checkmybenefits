@@ -19,11 +19,13 @@ export async function sendMessage(
 ): Promise<AIResponse> {
   const system = buildSystemPrompt(stage, personData, situations, question)
 
+  // Cut to what the service keeps, so one long paste can't make every later request too large
   const apiMessages = messages
     .filter((m) => m.role === 'user' || m.role === 'assistant')
+    .slice(-40)
     .map((m) => ({
       role: m.role,
-      content: m.content,
+      content: (m.forModel ?? m.content).slice(0, 4000),
     }))
 
   const response = await fetch('/api/chat', {

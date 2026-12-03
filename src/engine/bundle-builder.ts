@@ -1,3 +1,5 @@
+import { rentAreasFor } from '../services/rent-areas.ts'
+import { housingElement } from './housing-costs.ts'
 import type { PersonData } from '../types/person.ts'
 import type {
   EntitlementBundle,
@@ -18,10 +20,12 @@ import { estimateValue } from './value-estimator.ts'
 import { mapPersonToAnswers, calculateBenefits, extractCTR } from '../services/missing-benefit.ts'
 import entitlementData from '../data/entitlements.json'
 import { fillRatePlaceholders } from '../utils/fill-rate-placeholders.ts'
-import { valueTypeFor } from './value-types.ts'
+import { CONSUMER_RIGHTS, valueTypeFor } from './value-types.ts'
 import { isFullPostcode, isRenting } from './follow-ups.ts'
 import { buildRentAdvice } from './rent-advice.ts'
+import { studentClaim } from './students.ts'
 import { applyTotalRules, countsTowardsTotal, lowEndOf } from './total-rules.ts'
+import { isPensionAge } from './state-pension-age.ts'
 
 const allEntitlements = entitlementData.entitlements as EntitlementDefinition[]
 const dependencyEdges = entitlementData.dependency_edges as DependencyEdge[]
@@ -62,6 +66,10 @@ function isCoupleRelationship(status: PersonData['relationship_status']): boolea
   )
 }
 
+export function isOpen(entitlement: { available_until?: string }, today: string): boolean {
+  return !entitlement.available_until || today <= entitlement.available_until
+}
+
 /**
  * Master orchestrator: eligibility + values + cascade + conflicts → EntitlementBundle
  */
@@ -70,11 +78,16 @@ export async function buildBundle(
   situationIds: SituationId[],
 ): Promise<EntitlementBundle> {
   const person = preprocessPersonData(personData)
+  // The local rent limit has to be known before eligibility: it can be what makes an award
+  if (person.housing_tenure === 'rent_private' && person.monthly_rent && person.postcode) {
+    person.rent_areas = await rentAreasFor(person.postcode)
+  }
 
   // 1. Filter by nation availability, then check eligibility
   const nation = person.nation ?? 'england'
+  const today = new Date().toISOString().slice(0, 10)
   const nationFiltered = allEntitlements.filter(
-    (e) => !e.available_in || e.available_in.includes(nation),
+    (e) => (!e.available_in || e.available_in.includes(nation)) && isOpen(e, today),
   )
   const eligibilityResults = checkEligibility(nationFiltered, person, situationIds)
   const eligibleIds = new Set(eligibilityResults.map((r) => r.id))
@@ -88,14 +101,19 @@ export async function buildBundle(
   // The single person discount is listed on its own, so it must not also sit inside the reduction figure
   const discountShownSeparately =
     eligibleIds.has('council_tax_single_person_discount') || claimed.has('council_tax_single_person_discount')
-  const ctrEnrichment = needsCTR && person.postcode
+  const lookup = needsCTR && person.postcode
     ? await enrichCTR(person, discountShownSeparately)
     : null
-  const ctrNote = ctrEnrichment ? undefined : ctrFallbackNote(person)
+  const ctrEnrichment = lookup && 'detail' in lookup ? lookup : null
+  const refusedBy = lookup && 'refusedBy' in lookup ? lookup.refusedBy : undefined
+  const ctrNote = ctrEnrichment ? undefined : refusedBy
+    ? `Our lookup suggests ${refusedBy}'s scheme may not give you anything, so this isn't in your total. Check with the council.`
+    : ctrFallbackNote(person)
 
   // 3. Build EntitlementResult objects with values
   const entitlementResults: EntitlementResult[] = toClaim.map((er) => {
-    const def = allEntitlements.find((e) => e.id === er.id)!
+    const found = allEntitlements.find((e) => e.id === er.id)!
+    const def = { ...found, ...found.nations?.[nation] }
     const value = estimateValue(def, person, null)
 
     // Enrich CTR entitlements with precise values from MissingBenefit
@@ -111,7 +129,7 @@ export async function buildBundle(
         confidence: ctrEnrichment.detail.confidenceScore >= 80 ? 'likely' as const : 'possible' as const,
         value_type: 'recurring' as const,
         difficulty: def.claiming_difficulty,
-        application_method: formatApplicationMethod(def.application_method),
+        application_method: formatApplicationMethod(def.application_method, def.application_url, nation),
         application_url: ctrEnrichment.applyUrl ?? def.application_url ?? undefined,
         what_you_need: getWhatYouNeed(def.id),
         timeline: getTimeline(def.id),
@@ -125,17 +143,24 @@ export async function buildBundle(
       name: def.name,
       plain_description: fillRatePlaceholders(def.short_description),
       estimated_annual_value: value,
-      confidence: er.confidence,
+      confidence: CTR_IDS.has(er.id) && refusedBy ? 'worth_checking' as const : er.confidence,
       value_type: valueTypeFor(er.id),
       value_note: CTR_IDS.has(er.id) ? ctrNote : undefined,
+      in_total: CTR_IDS.has(er.id) && refusedBy ? false : undefined,
       difficulty: def.claiming_difficulty,
-      application_method: formatApplicationMethod(def.application_method),
+      application_method: formatApplicationMethod(def.application_method, def.application_url, nation),
       application_url: def.application_url ?? undefined,
       what_you_need: getWhatYouNeed(def.id),
       timeline: getTimeline(def.id),
       why_this_matters: getWhyThisMatters(def, dependencyEdges, eligibleIds),
     }
   })
+
+  for (const r of entitlementResults) {
+    const def = allEntitlements.find((e) => e.id === r.id)
+    r.closes_on = def?.available_until
+    r.paid_for = def?.paid_for
+  }
 
   applyTotalRules(entitlementResults, person, claimed)
 
@@ -188,11 +213,11 @@ export async function buildBundle(
     rent_advice: rentAdvice,
     // Only for Universal Credit we are suggesting: someone already getting it, or
     // Housing Benefit, may have their rent help in place
-    excludes_rent: (isRenting(person) && eligibleIds.has('universal_credit') && !claimed.has('universal_credit') && !claimed.has('housing_benefit_legacy')) || undefined,
+    excludes_rent: (isRenting(person) && !housingElement(person) && eligibleIds.has('universal_credit') && !claimed.has('universal_credit') && !claimed.has('housing_benefit_legacy')) || undefined,
   }
 }
 
-function formatApplicationMethod(methods: string[]): string {
+function formatApplicationMethod(methods: string[], url?: string | null, nation?: string): string {
   const labels: Record<string, string> = {
     online: 'Online at GOV.UK',
     phone: 'By phone',
@@ -217,6 +242,9 @@ function formatApplicationMethod(methods: string[]): string {
     apply_to_water_company: 'Apply to your water company',
     apply_via_supplier_or_council: 'Apply via your supplier or council',
   }
+  // Only GOV.UK pages are GOV.UK, and Northern Ireland's councils do not run these schemes
+  if (url && !url.startsWith('https://www.gov.uk/')) labels.online = 'Online'
+  if (nation === 'northern_ireland') labels.online_council = 'Apply to the organisation linked'
   return methods.map((m) => labels[m] || m).join(' / ')
 }
 
@@ -283,7 +311,7 @@ function getTimeline(id: string): string {
     council_tax_support_working_age: 'Applied to your next bill',
     warm_home_discount: 'Credited to your electricity account',
     free_school_meals: 'Usually confirmed within 2 weeks',
-    ehcp_assessment: 'LA must decide to assess within 6 weeks; full process takes up to 20 weeks',
+    ehcp_assessment: 'The council has 20 weeks from your request to give a final plan',
     dla_child: 'Decision usually within 12 weeks',
     pip: 'Typically 3-4 months from application to decision',
     tax_free_childcare: 'Account set up within 2-3 weeks',
@@ -318,6 +346,11 @@ interface CTREnrichment {
   detail: CTRDetail
 }
 
+/** The council's own scheme, as the lookup reads it, gives them nothing */
+interface CTRRefusal {
+  refusedBy: string
+}
+
 /** Below this, MissingBenefit is guessing (national averages, a default scheme), so we don't show its figure. */
 const MIN_CTR_CONFIDENCE = 50
 
@@ -327,16 +360,20 @@ function ctrFallbackNote(person: PersonData): string {
     : "This is a rough range. With your full postcode we can try for a figure from your council."
 }
 
-async function enrichCTR(person: PersonData, discountShownSeparately: boolean): Promise<CTREnrichment | null> {
+async function enrichCTR(person: PersonData, discountShownSeparately: boolean): Promise<CTREnrichment | CTRRefusal | null> {
   try {
     const answers = mapPersonToAnswers(person)
     const response = await calculateBenefits('/api/ctr', answers)
     if (!response) return null
 
     const ctr = extractCTR(response)
-    if (!ctr || !ctr.eligible || ctr.annualAmount <= 0) return null
-
-    if (!ctr.councilName || (ctr.confidenceScore ?? 0) < MIN_CTR_CONFIDENCE) return null
+    if (!ctr?.councilName) return null
+    // Pension-age answers follow a national scheme and carry no score
+    const national = ctr.confidenceScore === undefined && person.age !== undefined && isPensionAge(person.age) &&
+      (ctr.notes ?? []).some((n) => /actual \d{4}-\d{2} Band D/i.test(n))
+    if (!national && (ctr.confidenceScore ?? 0) < MIN_CTR_CONFIDENCE) return null
+    if (!ctr.eligible) return { refusedBy: ctr.councilName }
+    if (ctr.annualAmount <= 0) return null
 
     const discount = discountShownSeparately
       ? (ctr.breakdown ?? []).find((b) => b.label.trim().toLowerCase() === 'single person discount' && b.amount > 0)?.amount ?? 0
@@ -349,7 +386,10 @@ async function enrichCTR(person: PersonData, discountShownSeparately: boolean): 
       applyUrl: ctr.applyUrl,
       detail: {
         councilName: ctr.councilName ?? 'your council',
-        breakdown: (ctr.breakdown ?? []).map((b) => ({ label: b.label, amount: b.amount })),
+        // With the discount listed on its own, a total that includes it would read as counting it twice
+        breakdown: (ctr.breakdown ?? [])
+          .filter((b) => !discount || !/^(?:single person discount|total annual saving|combined annual saving)$/i.test(b.label.trim()))
+          .map((b) => ({ label: b.label, amount: b.amount })),
         confidenceScore: ctr.confidenceScore ?? 0,
       },
     }
@@ -373,7 +413,9 @@ function buildActionPlan(
   const week1Actions = cascade.gateway_entitlements.map((gw) => ({
     entitlement_id: gw.id,
     entitlement_name: gw.name,
-    action: `Apply for ${gw.name} — ${gw.application_method}`,
+    action: gw.id === 'universal_credit' && studentClaim(personData) === 'depends'
+      ? `Check whether you can get ${gw.name} as a student`
+      : `Apply for ${gw.name} — ${gw.application_method}`,
     priority: (isUrgent ? 'critical' : 'important') as ActionPriority,
   }))
   if (week1Actions.length > 0) {
@@ -381,7 +423,7 @@ function buildActionPlan(
   }
 
   // Week 2: Independent entitlements
-  const week2Actions = cascade.independent_entitlements.map((ent) => ({
+  const week2Actions = cascade.independent_entitlements.filter((e) => !CONSUMER_RIGHTS.has(e.id)).map((ent) => ({
     entitlement_id: ent.id,
     entitlement_name: ent.name,
     action: `Apply for ${ent.name} — ${ent.application_method}`,
