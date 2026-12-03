@@ -41,6 +41,8 @@ export interface Session {
   only?: QuestionId[]
   /** Crises they have told us about, and been given help lines for */
   safety?: Risk[]
+  /** They have been told once that a message could not all be read, and why that matters */
+  toldUnread?: boolean
 }
 
 export function createSession(): Session {
@@ -492,6 +494,11 @@ async function takeTurn(before: Session, text: string, deps: TurnDeps): Promise<
     session.person = { ...session.person, local_authority: undefined, nation, ...defined(details), postcode_partial: details.postcode_partial }
     if (!details.nation) note = `I could not find the postcode ${session.person.postcode}, so I cannot work out your council or local help.`
   }
+  if (modelFailed) {
+    // The explanation is given once: after that, only the fact
+    note = [session.toldUnread ? UNREAD_AGAIN : UNREAD_NOTE, note].filter(Boolean).join('\n\n')
+    session.toldUnread = true
+  }
 
   const changed = JSON.stringify(session.person) !== JSON.stringify(before.person)
   const asking = before.complete && isQuestion(text)
@@ -520,6 +527,14 @@ async function takeTurn(before: Session, text: string, deps: TurnDeps): Promise<
 const isTicked = (id: string) => topicQuestion(id)?.ticks !== undefined || id === 'justice_which'
 
 export const FINISH = 'Show my results now'
+
+/**
+ * Said when a typed message could not be sent to the model: it is busy, at its
+ * limit for the day, or cannot be reached. The fixed questions carry on without
+ * it, but someone who wrote a lot should know that not all of it was read.
+ */
+export const UNREAD_NOTE = 'I could not read all of that just now, so I may have missed something. I will ask you one thing at a time instead.'
+export const UNREAD_AGAIN = 'I could not read all of that just now.'
 
 /** Results without these could offer things their answers would rule out */
 const BASICS: QuestionId[] = ['age', 'household', 'partner_age', 'children_ages', 'children', 'employment', 'income', 'housing', 'savings', 'postcode', 'nation']

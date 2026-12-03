@@ -36,6 +36,9 @@ export function conversationReducer(
         ],
       }
 
+    case 'TAKE_BACK_USER_MESSAGE':
+      return state.messages.at(-1)?.role === 'user' ? { ...state, messages: state.messages.slice(0, -1) } : state
+
     case 'ADD_ASSISTANT_MESSAGE':
       return {
         ...state,

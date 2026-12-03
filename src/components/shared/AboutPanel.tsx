@@ -11,7 +11,7 @@ export function AboutPanel({ isOpen, onClose }: Props) {
   if (!isOpen) return null
 
   return (
-    <div className="about-panel" role="region" aria-label="About Check My Benefits">
+    <div className="about-panel" id="about-panel" role="region" aria-label="About Check My Benefits">
       <div className="about-panel-inner">
         <div className="about-panel-header">
           <h2 className="about-panel-title">About Check My Benefits</h2>

@@ -10,6 +10,24 @@ export interface AIResponse {
   stageTransition?: ConversationStage
 }
 
+/** The chat service answered, but would not or could not take the message */
+export class ChatRefused extends Error {
+  readonly status: number
+  constructor(status: number) {
+    super(`API error: ${status}`)
+    this.name = 'ChatRefused'
+    this.status = status
+  }
+  /** Too many requests, or the day's limit reached: asking again at once only adds to it */
+  get mustWait(): boolean {
+    return this.status === 429
+  }
+  /** A fault on the service's side may pass. A request it turned down will be turned down again */
+  get worthRetrying(): boolean {
+    return this.status >= 500
+  }
+}
+
 export async function sendMessage(
   messages: Message[],
   stage: ConversationStage,
@@ -35,7 +53,7 @@ export async function sendMessage(
   })
 
   if (!response.ok) {
-    throw new Error(`API error: ${response.status}`)
+    throw new ChatRefused(response.status)
   }
 
   const data = await response.json()

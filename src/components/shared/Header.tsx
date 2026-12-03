@@ -18,8 +18,10 @@ export function Header({ onAboutToggle, isAboutOpen }: Props) {
             className="header-about-btn"
             onClick={onAboutToggle}
             aria-expanded={isAboutOpen}
+            aria-controls="about-panel"
           >
-            {isAboutOpen ? 'Close' : 'About'}
+            {/* The name stays the same, and "expanded" says whether it is open */}
+            About <span aria-hidden="true">{isAboutOpen ? '▲' : '▼'}</span>
           </button>
         </div>
       </div>
