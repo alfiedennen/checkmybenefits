@@ -34,6 +34,10 @@ export interface EntitlementResult {
   closes_on?: string
   /** How long a time-limited payment runs, such as "over up to 28 weeks" */
   paid_for?: string
+  /** A warning that claiming this can cost them, or someone else, something */
+  caution?: string
+  /** True where they should get advice before claiming, so it is never among the things to do first */
+  ask_first?: boolean
 }
 
 export interface AlreadyClaiming {
@@ -89,6 +93,10 @@ export interface EntitlementBundle {
   action_plan: ActionPlanStep[]
   already_claiming?: AlreadyClaiming[]
   rent_advice?: RentHelpAdvice
+  /** They told us about a visa or their immigration status, so the results carry a warning */
+  status_caution?: boolean
+  /** We never found out which part of the UK they live in, and used England */
+  nation_assumed?: boolean
 }
 
 // Raw data model types (matching entitlement-engine-data-model.json)

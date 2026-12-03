@@ -29,6 +29,7 @@ export function ResultRow({ row, onClaim, busy }: Props) {
         <span className="result-row-name">
           <strong>{e.name}</strong>
           {row.after && <span className="result-row-after">Opens once you get {row.after}</span>}
+          {e.caution && <span className="result-row-after result-row-warn">Read this before you claim</span>}
         </span>
         {!right && <span className={tagClass(row.tag)}>{row.tag}</span>}
         <span className="result-row-value">
@@ -39,6 +40,7 @@ export function ResultRow({ row, onClaim, busy }: Props) {
       </button>
       {/* Kept in the page when shut, so that printing includes it */}
       <div id={id} className={open ? 'result-row-detail' : 'result-row-detail result-row-shut'}>
+        {e.caution && <p className="result-caution"><strong>Before you claim:</strong> {e.caution}</p>}
         <p>{e.plain_description}</p>
         {council && <p>{council}</p>}
         {e.value_note && <p>{e.value_note}</p>}

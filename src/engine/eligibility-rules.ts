@@ -149,8 +149,8 @@ const RULE_MAP: Record<string, RuleChecker> = {
     if (caredFor && isPensionAge(caredFor.age)) {
       return { id: 'pension_credit', eligible: true, confidence: 'possible' }
     }
-    // Check if user themselves qualifies
-    if (isPensionAge(userAge)) {
+    // Check if user themselves qualifies. With a partner under State Pension age, a couple has to claim Universal Credit
+    if (isPensionAge(userAge) && !isMixedAgeCouple(person)) {
       const threshold = isCoupleish(person)
         ? benefitRates.rates.pension_credit.couple_weekly
         : benefitRates.rates.pension_credit.single_weekly
@@ -172,10 +172,14 @@ const RULE_MAP: Record<string, RuleChecker> = {
     const student = studentClaim(person)
     if (student === 'cannot')
       return { id: 'universal_credit', eligible: false, confidence: 'likely' }
-    if (age < 18 || !isWorkingAge(age))
+    const mixedAge = isMixedAgeCouple(person)
+    if (age < 18 || (!isWorkingAge(age) && !mixedAge))
       return { id: 'universal_credit', eligible: false, confidence: 'likely' }
     if ((person.household_capital ?? 0) >= 16000)
       return { id: 'universal_credit', eligible: false, confidence: 'likely' }
+    // Our sums are for working-age claimants, so for a pensioner with a younger partner we only say to look
+    if (mixedAge)
+      return { id: 'universal_credit', eligible: !hasIncomeFigure(person) || incomeLimits(person)[0] < 50270, confidence: 'worth_checking' }
     if (!hasIncomeFigure(person))
       return { id: 'universal_credit', eligible: false, confidence: 'likely' }
     const estimate = estimateUniversalCredit(person)
@@ -649,7 +653,8 @@ const RULE_MAP: Record<string, RuleChecker> = {
 
   housing_benefit_legacy: (person) => {
     const age = person.age ?? 30
-    if (!isPensionAge(age)) {
+    // A pensioner whose partner is under State Pension age is treated as working age for this
+    if (!isPensionAge(age) || isMixedAgeCouple(person)) {
       // Someone with no home of their own may be in temporary accommodation, where it can still be claimed
       // In Northern Ireland tenants must be over pension age
       const temporary = person.housing_tenure === 'homeless' && person.nation !== 'northern_ireland'
@@ -1271,5 +1276,15 @@ function isCoupleish(person: PersonData): boolean {
     person.relationship_status === 'couple_civil_partner' ||
     person.relationship_status === 'couple_cohabiting'
   )
+}
+
+/**
+ * One partner over State Pension age and the other under it. Since May 2019 such
+ * a couple cannot newly claim Pension Credit or pension-age Housing Benefit: they
+ * claim Universal Credit together.
+ */
+export function isMixedAgeCouple(person: PersonData): boolean {
+  return isCoupleish(person) && person.age !== undefined && person.partner_age !== undefined &&
+    pensionAgeStatus(person.age) === 'over' && pensionAgeStatus(person.partner_age) === 'under'
 }
 

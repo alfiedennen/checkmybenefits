@@ -24,9 +24,39 @@ export const fingerprint = (text: string): string =>
   createHash('sha256').update(text.toLowerCase().replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 16)
 
 export interface Finding {
-  kind: 'gone' | 'changed' | 'new' | 'closing' | 'review'
+  kind: 'gone' | 'changed' | 'new' | 'closing' | 'review' | 'number'
   detail: string
   entries: string[]
+}
+
+/** A phone line the app gives out, with the page its number was read from */
+export interface CheckedLine {
+  id: string
+  phone?: string
+  sms?: string
+  source?: string
+}
+
+/** True if the number is on the page, however its digits are spaced there */
+export function hasNumber(text: string, number: string): boolean {
+  const digits = number.replace(/\D/g, '').split('')
+  return new RegExp(`(?<!\\d)${digits.join('[\\s().-]*')}(?!\\d)`).test(text)
+}
+
+/**
+ * Help lines whose number is no longer on the page it came from. These pages are
+ * rewritten often, so it is the number that is watched and not every word.
+ */
+export function numberFindings(lines: CheckedLine[], text: Record<string, string>, broken: Record<string, string>): Finding[] {
+  const found: Finding[] = []
+  for (const line of lines) {
+    const number = line.phone ?? line.sms
+    if (!line.source || !number) continue
+    if (broken[line.source]) found.push({ kind: 'gone', detail: `${line.source} (${broken[line.source]})`, entries: [`help line ${line.id}`] })
+    else if (text[line.source] !== undefined && !hasNumber(text[line.source], number))
+      found.push({ kind: 'number', detail: `${number} is no longer on ${line.source}`, entries: [`help line ${line.id}`] })
+  }
+  return found
 }
 
 /** Every page the catalogue rests on, with the entries that rest on it */
@@ -73,6 +103,7 @@ const TITLES: Record<Finding['kind'], string> = {
   new: 'Pages never recorded as checked',
   closing: 'Entries closing',
   review: 'Entries due for review',
+  number: 'Help line numbers to check in src/data/helplines.json',
 }
 
 export function report(found: Finding[]): string {

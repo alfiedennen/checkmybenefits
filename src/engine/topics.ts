@@ -24,6 +24,7 @@ export const TOPICS = [
   { id: 'justice', label: 'Police, courts or prison' },
   { id: 'tax', label: 'Work costs, savings or a pension (tax back)' },
   { id: 'buy', label: 'Buying a first home' },
+  { id: 'visa', label: 'Here on a visa, or unsure of your immigration status' },
 ] as const
 
 export type TopicId = (typeof TOPICS)[number]['id']

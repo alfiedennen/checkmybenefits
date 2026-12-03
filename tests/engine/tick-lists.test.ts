@@ -87,7 +87,7 @@ describe('the follow-up tick lists', () => {
   })
 
   it('puts the lists as tick screens that can be skipped', () => {
-    const person: PersonData = { children: [], age: 40, relationship_status: 'single', children_confirmed: true, employment_status: 'employed', income_band: 'under_50270', housing_tenure: 'rent_private', has_disability_or_health_condition: true, postcode: 'LS1 1AA', topics: ['health'], topics_confirmed: true, needs_help_with_daily_living: false, mobility_difficulty: false }
+    const person: PersonData = { children: [], age: 40, relationship_status: 'single', children_confirmed: true, employment_status: 'employed', income_band: 'under_50270', housing_tenure: 'rent_private', has_disability_or_health_condition: true, postcode: 'LS1 1AA', nation: 'england', topics: ['health'], topics_confirmed: true, needs_help_with_daily_living: false, mobility_difficulty: false }
     const question = nextQuestion(person, [], { help_needed: 1, sight: 1, exemption: 1 })
     expect(question?.id).toBe('health_ticks')
     expect(question?.tickList).toMatchObject({ selected: [], canSkip: true })

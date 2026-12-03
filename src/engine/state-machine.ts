@@ -50,6 +50,8 @@ export function conversationReducer(
             tickList: action.tickList,
             facts: action.facts,
             canFinish: action.canFinish,
+            safety: action.safety,
+            contacts: action.contacts,
           },
         ],
       }

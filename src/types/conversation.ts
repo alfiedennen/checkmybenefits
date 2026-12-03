@@ -1,5 +1,7 @@
 import type { PersonData, IncomeBand, HousingTenure } from './person.ts'
 import type { EntitlementBundle } from './entitlements.ts'
+import type { SafetyNote } from '../engine/safety.ts'
+import type { ShownLine } from '../engine/helplines.ts'
 
 export type SituationId = string
 
@@ -22,6 +24,8 @@ export interface Message {
   tickList?: TickList
   facts?: Fact[]
   canFinish?: boolean
+  safety?: SafetyNote[]
+  contacts?: ShownLine[]
 }
 
 export interface TickList {
@@ -48,6 +52,10 @@ export interface Extras {
   facts?: Fact[]
   /** Whether they can skip to the results now */
   canFinish?: boolean
+  /** Said before anything else, when they have told us they are in danger or in crisis */
+  safety?: SafetyNote[]
+  /** Free advice lines, shown under the message */
+  contacts?: ShownLine[]
 }
 
 export interface QuickReply {

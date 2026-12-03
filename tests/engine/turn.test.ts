@@ -108,14 +108,16 @@ describe('other households', () => {
     expect(ids(r)).toContain('attendance_allowance')
   })
 
-  it('a homeless person is not asked for a postcode', async () => {
+  it('a homeless person is not asked for a postcode, but is asked which nation they are in', async () => {
     const { d } = deps()
     const r = await converse("I'm 24 and sleeping rough, not working", {
-      household: 'Just me', children: 'No children', income: 'Nothing', health: 'No', savings: 'No', existing_claims: 'None',
+      household: 'Just me', children: 'No children', income: 'Nothing', health: 'No', savings: 'No', existing_claims: 'None', nation: 'Scotland',
     }, d)
     expect(r.asked).not.toContain('postcode')
     expect(r.asked).not.toContain('full_postcode')
-    expect(r.bundle).toBeDefined()
+    expect(r.asked).toContain('nation')
+    expect(r.session.person.nation).toBe('scotland')
+    expect(r.bundle?.nation).toBe('scotland')
   })
 })
 

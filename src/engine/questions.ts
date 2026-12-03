@@ -23,6 +23,7 @@ export type CoreQuestionId =
   | 'caring_hours'
   | 'age'
   | 'household'
+  | 'partner_age'
   | 'children'
   | 'children_ages'
   | 'employment'
@@ -32,6 +33,7 @@ export type CoreQuestionId =
   | 'daily_help'
   | 'savings'
   | 'postcode'
+  | 'nation'
 
 export type QuestionId = CoreQuestionId | 'topics' | TopicQuestionId | FollowUpId
 
@@ -96,10 +98,19 @@ const CORE_QUESTIONS: CoreQuestion[] = [
   {
     id: 'household',
     needed: (p) => !p.relationship_status,
-    ask: () => ({
-      message: 'Who lives in your home? For example, just you, you and a partner, or you and children.',
+    ask: (p) => ({
+      // Someone with nowhere to live has no "your home" to be asked about
+      message: p.housing_tenure === 'homeless'
+        ? 'Is anyone with you? For example, a partner or children.'
+        : 'Who lives in your home? For example, just you, you and a partner, or you and children.',
       quickReplies: replies('Just me', 'Me and my partner', 'Me and my children', 'Me, my partner and children'),
     }),
+  },
+  {
+    id: 'partner_age',
+    // A couple with one partner under State Pension age claims Universal Credit, not Pension Credit
+    needed: (p) => isCouple(p) && p.partner_age === undefined && p.age !== undefined && pensionAgeStatus(p.age) !== 'under',
+    ask: () => ({ message: 'How old is your partner?' }),
   },
   {
     id: 'children_ages',
@@ -168,6 +179,15 @@ const CORE_QUESTIONS: CoreQuestion[] = [
     ask: () => ({
       message: 'What is your postcode? A full one helps most, for example to work out local help.',
       quickReplies: replies('Skip'),
+    }),
+  },
+  {
+    id: 'nation',
+    // Each nation has its own benefits, so England is never taken for granted
+    needed: (p) => !p.nation,
+    ask: () => ({
+      message: 'Which part of the UK do you live in? Help is different in each.',
+      quickReplies: replies('England', 'Scotland', 'Wales', 'Northern Ireland'),
     }),
   },
 ]
@@ -348,6 +368,15 @@ function readHousing(text: string): PersonData['housing_tenure'] | undefined {
   return extractFromMessage(text).housing_tenure
 }
 
+function readNation(text: string): PersonData['nation'] | undefined {
+  const t = text.toLowerCase()
+  if (/\bnorthern ireland\b|\bulster\b|\bni\b/.test(t)) return 'northern_ireland'
+  if (/\bscotland\b|\bscottish\b/.test(t)) return 'scotland'
+  if (/\bwales\b|\bwelsh\b|\bcymru\b/.test(t)) return 'wales'
+  if (/\bengland\b|\benglish\b/.test(t)) return 'england'
+  return undefined
+}
+
 function readHours(text: string): number | undefined {
   const t = text.toLowerCase()
   if (/^\s*(?:none|no|0\b|i don't|i do not)/.test(t)) return 0
@@ -404,6 +433,14 @@ export function readAnswer(id: QuestionId, text: string, person: PersonData, sit
     }
     case 'household':
       return readHousehold(text)
+    case 'partner_age': {
+      const age = numbers(text).find((n) => Number.isInteger(n) && n >= 16 && n <= 110)
+      return age === undefined ? {} : { partner_age: age }
+    }
+    case 'nation': {
+      const nation = readNation(text)
+      return nation ? { nation } : {}
+    }
     case 'children': {
       if (NO.test(text) || NO_CHILDREN.test(text)) return { children_confirmed: true }
       const children = extractFromMessage(text).children ?? readAges(text)

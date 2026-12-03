@@ -49,7 +49,8 @@ describe('the tick screen', () => {
   })
 
   it('every topic has at least one question', () => {
-    for (const t of TOPICS) expect(TOPIC_QUESTIONS.some((q) => q.topic === t.id)).toBe(true)
+    // Ticking the visa line asks nothing more: it marks the results that count as public funds
+    for (const t of TOPICS.filter((t) => t.id !== 'visa')) expect(TOPIC_QUESTIONS.some((q) => q.topic === t.id), t.id).toBe(true)
   })
 
   it('every offered reply can be read', () => {

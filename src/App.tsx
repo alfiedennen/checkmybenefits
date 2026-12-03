@@ -92,7 +92,7 @@ export function App() {
               onClaim={handleClaim}
               busy={state.isLoading}
             />
-            <ResultsFooter showSend={hasSendResults(state.bundle)} nation={state.bundle?.nation} />
+            <ResultsFooter showSend={hasSendResults(state.bundle)} nation={state.bundle.nation_assumed ? undefined : state.bundle.nation} />
           </div>
         )}
       </main>

@@ -86,7 +86,8 @@ export function viewOf(bundle: EntitlementBundle, today = new Date()): ResultVie
   const rows = all.filter((r) => r.group !== 'rights')
 
   // What opens other help comes first, then new regular money, surest and largest first
-  const worthDoing = (r: Row) => r.group !== 'rights' && countsTowardsTotal(r.entitlement) && r.entitlement.estimated_annual_value.high > 0
+  // Nothing they should take advice on before claiming is put forward as a first step
+  const worthDoing = (r: Row) => r.group !== 'rights' && !r.entitlement.ask_first && countsTowardsTotal(r.entitlement) && r.entitlement.estimated_annual_value.high > 0
   const ranked = others.filter(worthDoing).sort((a, b) =>
     Number(b.entitlement.confidence === 'likely') - Number(a.entitlement.confidence === 'likely') ||
     b.entitlement.estimated_annual_value.high - a.entitlement.estimated_annual_value.high)

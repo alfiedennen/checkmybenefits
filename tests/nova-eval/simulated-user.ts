@@ -45,6 +45,8 @@ export function simulatedReply(id: QuestionId, facts: Partial<PersonData>): stri
     case 'caring_hours': return facts.carer_hours_per_week ? `${facts.carer_hours_per_week} hours` : 'None'
     case 'age': return String(facts.age ?? 40)
     case 'household': return couple ? 'Me and my partner' : 'Just me'
+    case 'partner_age': return String(facts.partner_age ?? facts.age ?? 70)
+    case 'nation': return { england: 'England', scotland: 'Scotland', wales: 'Wales', northern_ireland: 'Northern Ireland' }[facts.nation ?? 'england']
     case 'children': return ages.length ? `Aged ${ages.join(' and ')}` : 'No children'
     case 'children_ages': return ages.length ? ages.join(' and ') : '6'
     case 'employment': return EMPLOYMENT[facts.employment_status ?? 'unemployed']

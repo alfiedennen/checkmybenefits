@@ -10,6 +10,7 @@ import type { Fact } from '../types/conversation.ts'
 import { sendMessage } from '../services/ai.ts'
 import { lookupPostcode, countryToNation } from '../services/postcodes.ts'
 import { getDeprivationDecile } from '../services/deprivation.ts'
+import { adviceLines, inWords } from '../engine/helplines.ts'
 
 const OPENING_MESSAGE = `What's going on in your life right now? Tell me in your own words, or pick one of these to get started.`
 
@@ -22,9 +23,12 @@ const SITUATION_QUICK_REPLIES: QuickReply[] = [
   { label: "Something else", value: "I need help but my situation doesn't fit these categories" },
 ]
 
-const OFFLINE_MESSAGE = `You appear to be offline. Please check your internet connection and try again. If you need immediate help, you can call Citizens Advice on 0800 144 8848.`
+/** Each nation's free advice line, since these are said before we may know where someone lives */
+const ADVICE = adviceLines().map(inWords).join('; ')
 
-const BUNDLE_ERROR_MESSAGE = `We couldn't generate your results right now. You can still contact Citizens Advice on 0800 144 8848 or visit citizensadvice.org.uk for a benefits check.`
+const OFFLINE_MESSAGE = `You appear to be offline. Please check your internet connection and try again. If you need help now, you can ring for free advice: ${ADVICE}.`
+
+const BUNDLE_ERROR_MESSAGE = `We couldn't generate your results right now. You can still get a free benefits check by phone: ${ADVICE}.`
 
 const API_TIMEOUT_MS = 15_000
 
@@ -42,9 +46,12 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-/** Nation, council and deprivation details for a postcode. If the lookup fails: Northern Ireland for a BT postcode, otherwise England. */
+/**
+ * Nation, council and deprivation details for a postcode. If the lookup fails, only
+ * a BT postcode tells us the nation: England is not assumed, and the app asks.
+ */
 async function postcodeDetails(postcode: string): Promise<Partial<PersonData>> {
-  const assumed: Partial<PersonData> = { nation: /^\s*BT\d/i.test(postcode) ? 'northern_ireland' : 'england' }
+  const assumed: Partial<PersonData> = /^\s*BT\d/i.test(postcode) ? { nation: 'northern_ireland' } : {}
   try {
     const result = await lookupPostcode(postcode)
     if (!result) return assumed
