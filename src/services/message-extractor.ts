@@ -108,6 +108,17 @@ export function mergeExtraction(
   modelData: Partial<PersonData> | undefined,
   codeData: Partial<PersonData>,
 ): Partial<PersonData> {
+  const merged = mergeSources(modelData, codeData)
+  // Whenever there is an amount, the band follows from it: the model has filed
+  // £28,000 as "under £25,000"
+  if (merged.gross_annual_income === undefined) return merged
+  return { ...merged, income_band: deriveBand(merged.gross_annual_income) }
+}
+
+function mergeSources(
+  modelData: Partial<PersonData> | undefined,
+  codeData: Partial<PersonData>,
+): Partial<PersonData> {
   if (!modelData || Object.keys(modelData).length === 0) {
     return codeData
   }
@@ -130,12 +141,6 @@ export function mergeExtraction(
       }
       (merged as Record<string, unknown>)[key] = value
     }
-  }
-
-  // If we have gross_annual_income from either source, ensure income_band is derived
-  const finalIncome = merged.gross_annual_income
-  if (finalIncome !== undefined && !merged.income_band) {
-    merged.income_band = deriveBand(finalIncome)
   }
 
   return merged
