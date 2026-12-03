@@ -8,9 +8,10 @@ import { forModel, correctionForModel } from '../engine/private.ts'
 import type { TopicId } from '../engine/topics.ts'
 import type { Fact } from '../types/conversation.ts'
 import { sendMessage } from '../services/ai.ts'
+import { createModelCaller } from '../services/model-call.ts'
 import { lookupPostcode, countryToNation } from '../services/postcodes.ts'
 import { getDeprivationDecile } from '../services/deprivation.ts'
-import { adviceLines, inWords } from '../engine/helplines.ts'
+import { adviceLines } from '../engine/helplines.ts'
 
 const OPENING_MESSAGE = `What's going on in your life right now? Tell me in your own words, or pick one of these to get started.`
 
@@ -23,12 +24,15 @@ const SITUATION_QUICK_REPLIES: QuickReply[] = [
   { label: "Something else", value: "I need help but my situation doesn't fit these categories" },
 ]
 
-/** Each nation's free advice line, since these are said before we may know where someone lives */
-const ADVICE = adviceLines().map(inWords).join('; ')
-
-const OFFLINE_MESSAGE = `You appear to be offline. Please check your internet connection and try again. If you need help now, you can ring for free advice: ${ADVICE}.`
-
-const BUNDLE_ERROR_MESSAGE = `We couldn't generate your results right now. You can still get a free benefits check by phone: ${ADVICE}.`
+/**
+ * Said when what the person sent could not be dealt with at all. Their message is
+ * taken back and, if they typed it, put back in the box, so nothing has to be
+ * typed twice. Each nation's free advice line is shown as a number to tap, since
+ * these are said before we may know where someone lives.
+ */
+export const OFFLINE_MESSAGE = 'You appear to be offline, so that was not sent. Please check your internet connection and try again.'
+export const FAILED_MESSAGE = 'Sorry, something went wrong on our side and that did not go through. Please try again in a moment.'
+const NOT_SENT = { contacts: adviceLines() }
 
 const API_TIMEOUT_MS = 15_000
 
@@ -40,10 +44,6 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
       (err) => { clearTimeout(timer); reject(err) },
     )
   })
-}
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
 /**
@@ -93,38 +93,35 @@ export function useConversation() {
 
   const busyRef = useRef(false)
 
-  /** Records what the person did, runs one step of the conversation and shows what came of it */
-  const step = useCallback(async (said: string, run: (session: Session, deps: TurnDeps) => Promise<TurnResult>, withheld?: string) => {
-    if (busyRef.current) return
-    busyRef.current = true
+  // Decides when the chat service is tried again and when it is left alone
+  const callerRef = useRef(createModelCaller())
+
+  /**
+   * Records what the person did, runs one step of the conversation and shows what came of it.
+   * Answers whether it was dealt with: if not, what they sent is still theirs to send again.
+   */
+  const step = useCallback(async (said: string, run: (session: Session, deps: TurnDeps) => Promise<TurnResult>, withheld?: string): Promise<boolean> => {
+    if (busyRef.current) return false
     // If this step fails, the question they were on must still be answerable
     const last = [...stateRef.current.messages].reverse().find((m) => m.role === 'assistant')
     const still = { quickReplies: last?.quickReplies, tickList: last?.tickList, canFinish: last?.canFinish }
+    if (!navigator.onLine) {
+      dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: OFFLINE_MESSAGE, ...still, ...NOT_SENT })
+      return false
+    }
+    busyRef.current = true
     dispatch({ type: 'ADD_USER_MESSAGE', content: said, forModel: withheld })
     dispatch({ type: 'SET_LOADING', isLoading: true })
 
     const history = [...stateRef.current.messages, { id: 'pending', role: 'user' as const, content: said, forModel: withheld, timestamp: Date.now() }]
     const deps: TurnDeps = {
-      // Send with timeout + 1 retry
-      callModel: async (_text, context) => {
-        const send = () => withTimeout(sendMessage(history, context.stage, context.person, context.situations, context.question), API_TIMEOUT_MS)
-        try {
-          return await send()
-        } catch {
-          await delay(2000)
-          return await send()
-        }
-      },
+      callModel: (_text, context) =>
+        callerRef.current(() => withTimeout(sendMessage(history, context.stage, context.person, context.situations, context.question), API_TIMEOUT_MS)),
       postcodeDetails,
       buildBundle,
     }
 
     try {
-      // Offline check
-      if (!navigator.onLine) {
-        dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: OFFLINE_MESSAGE, ...still })
-        return
-      }
       const result = await run(sessionRef.current, deps)
       sessionRef.current = result.session
       dispatch({ type: 'SET_PERSON', person: result.session.person })
@@ -134,10 +131,14 @@ export function useConversation() {
       // Results built on a fact being corrected must not stay on screen
       else if (!result.session.complete) dispatch({ type: 'CLEAR_BUNDLE' })
       dispatch({ type: 'ADD_ASSISTANT_MESSAGE', ...result.reply })
+      return true
     } catch (error) {
       console.error('Conversation error:', error)
-      dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: BUNDLE_ERROR_MESSAGE, ...still })
+      // Nothing was changed by it, so their message is taken back rather than left as if it had been read
+      dispatch({ type: 'TAKE_BACK_USER_MESSAGE' })
+      dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: FAILED_MESSAGE, ...still, ...NOT_SENT })
       dispatch({ type: 'SET_ERROR', error: 'Failed to get response' })
+      return false
     } finally {
       busyRef.current = false
       dispatch({ type: 'SET_LOADING', isLoading: false })
@@ -177,7 +178,7 @@ export function useConversation() {
 
   const handleQuickReply = useCallback(
     (reply: QuickReply) => {
-      handleSendMessage(reply.label)
+      void handleSendMessage(reply.label)
     },
     [handleSendMessage],
   )

@@ -464,13 +464,19 @@ Uses the local API proxy (`dev-server.js`) which forwards chat to Nova Lite via 
 
 ## Accessibility
 
-- Skip-to-content link
-- Semantic HTML throughout (header, main, footer, nav)
-- ARIA labels on all interactive elements
-- Focus-visible styles on all focusable elements
-- Touch targets minimum 44px
-- Colour contrast WCAG 2.1 AA compliant
-- Print stylesheet (hide UI chrome, show results only)
+What the app does for people using a keyboard, a screen reader, zoom or print:
+
+- **Focus has one look.** A dark line with yellow either side, set once in `src/App.css` for everything the keyboard can reach, so it shows on white, on the green header and on the dark footer
+- **Focus is never left on nothing.** When an answer button goes away, focus moves to the app's new message; when results appear, to the "Your results" heading; after "I already get this", to the next result. Someone typing keeps their place in the message box (`src/hooks/useFocusAfterTurn.ts`, `src/utils/focus.ts`)
+- **Screen readers hear messages once.** The conversation is a log holding only the messages. "Working on it", filter changes and removed results are said through quiet status lines. Nothing interrupts: there is no `role="alert"`
+- **A message that fails is not lost.** Offline, or when a send fails, the message is taken back out of the conversation and put back in the box, with phone numbers to use instead. A refusal is not retried, and after "too many requests" the app stops calling the model for two minutes and carries on with its fixed questions (`src/services/model-call.ts`)
+- **Reduced motion is respected**: no animation and no gliding scrolls when the device asks for less motion
+- **Print** shows the site name, the date the results were worked out and that they are estimates, with web addresses written out
+- Skip-to-content link, headings in order, named buttons and links (each "Apply" link says what it is for)
+
+`tests/engine/accessibility.test.ts` works the contrast of every colour pair out from the stylesheet and fails if one drops below the WCAG 2.2 AA figures (4.5:1 for text, 3:1 for the focus ring and control borders), if a second focus style appears, if an alert is added, or if a scroll ignores reduced motion. `tests/components/keyboard-and-screen-reader.test.tsx` checks where focus goes and what is announced.
+
+Not yet done: it has not been tested by people using assistive technology, or with a real screen reader. There is no undo for "I already get this", and some wording ("Skip", "None of these") could be clearer.
 
 ## Privacy
 

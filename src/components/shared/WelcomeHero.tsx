@@ -19,7 +19,7 @@ export function WelcomeHero({ onGetStarted }: Props) {
           be getting — and exactly how to claim it.
         </p>
 
-        <button className="welcome-hero-cta" onClick={onGetStarted}>
+        <button type="button" className="welcome-hero-cta" onClick={onGetStarted}>
           Check now — it takes 2 minutes
         </button>
         <p className="welcome-hero-trust">Free · Private · No sign-up needed</p>
@@ -57,14 +57,15 @@ export function WelcomeHero({ onGetStarted }: Props) {
 
         <div className="welcome-hero-covers">
           <h3 className="welcome-hero-section-heading">What we cover</h3>
-          <div className="welcome-hero-chips">
-            <span className="welcome-hero-chip">Income & work</span>
-            <span className="welcome-hero-chip">Housing</span>
-            <span className="welcome-hero-chip">Health & disability</span>
-            <span className="welcome-hero-chip">Children & family</span>
-            <span className="welcome-hero-chip">Carers</span>
-            <span className="welcome-hero-chip">Older people</span>
-          </div>
+          {/* A plain list: these are not buttons, and must not look like the answer buttons */}
+          <ul className="welcome-hero-before-start-list welcome-hero-covers-list">
+            <li>Income and work</li>
+            <li>Housing</li>
+            <li>Health and disability</li>
+            <li>Children and family</li>
+            <li>Carers</li>
+            <li>Older people</li>
+          </ul>
         </div>
 
         <div className="welcome-hero-before-start">

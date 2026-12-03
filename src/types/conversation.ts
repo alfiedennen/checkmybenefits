@@ -85,6 +85,8 @@ export interface ConversationState {
 
 export type ConversationAction =
   | { type: 'ADD_USER_MESSAGE'; content: string; forModel?: string }
+  /** Takes back the person's message when nothing could be done with it, so that sending it again does not show it twice */
+  | { type: 'TAKE_BACK_USER_MESSAGE' }
   | ({ type: 'ADD_ASSISTANT_MESSAGE'; content: string } & Extras)
   | { type: 'CLEAR_BUNDLE' }
   /** The whole record, so that a fact taken away goes too */

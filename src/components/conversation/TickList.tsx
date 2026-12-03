@@ -5,9 +5,11 @@ import { NO_TOPICS } from '../../engine/topics.ts'
 interface Props {
   list: Ticks
   onDone: (reply: string) => void
+  /** The id of the message that asked, so a screen reader can say what is being answered */
+  describedBy?: string
 }
 
-export function TickList({ list, onDone }: Props) {
+export function TickList({ list, onDone, describedBy }: Props) {
   const [on, setOn] = useState(() => new Set(list.selected))
   const toggle = (id: string) => {
     const next = new Set(on)
@@ -17,7 +19,7 @@ export function TickList({ list, onDone }: Props) {
   const send = () => onDone(list.options.filter((o) => on.has(o.id)).map((o) => o.label).join('; ') || NO_TOPICS)
 
   return (
-    <div className="tick-list" role="group" aria-label="Tick any that apply">
+    <div className="tick-list" role="group" aria-label="Tick any that apply" aria-describedby={describedBy}>
       {list.options.map((o) => (
         <button key={o.id} type="button" className="tick-option" aria-pressed={on.has(o.id)} onClick={() => toggle(o.id)}>
           <span className="tick-mark" aria-hidden="true">{on.has(o.id) ? '✓' : ''}</span>

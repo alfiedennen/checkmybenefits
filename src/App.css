@@ -1,7 +1,8 @@
 /* ===== CSS Custom Properties ===== */
 :root {
   --color-primary: #1a6b3c;
-  --color-primary-light: #34a85a;
+  /* For hover: white text on it must stay readable (tests/engine/accessibility.test.ts) */
+  --color-primary-dark: #145530;
   --color-primary-bg: #e8f5ed;
   --color-text: #1a1a2e;
   --color-text-light: #555;
@@ -10,9 +11,13 @@
   --color-surface: #fff;
   --color-border: #e0e0e0;
   --color-border-light: #f0f0f0;
+  /* The edge of anything that is typed in or pressed must show against the page */
+  --color-control-border: #6f777b;
+  --color-focus: #0b0c0c;
+  --color-focus-halo: #ffdd00;
   --color-warning: #b45309;
   --color-warning-bg: #fef3c7;
-  --color-danger: #dc2626;
+  --color-danger: #b91c1c;
   --color-danger-bg: #fef2f2;
   --color-info: #1d4ed8;
   --color-info-bg: #eff6ff;
@@ -33,6 +38,9 @@
 /* ===== Reset & Base ===== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* Whatever the keyboard moves to is not left under the header, which stays at the top */
+html { scroll-padding-top: 6rem; }
+
 body {
   font-family: var(--font-body);
   color: var(--color-text);
@@ -42,7 +50,7 @@ body {
 }
 
 a { color: var(--color-primary); }
-a:hover { color: var(--color-primary-light); }
+a:hover { color: var(--color-primary-dark); }
 
 /* ===== Screen Reader Only ===== */
 .sr-only {
@@ -71,21 +79,26 @@ a:hover { color: var(--color-primary-light); }
   border-radius: 0 0 var(--radius-sm) var(--radius-sm);
 }
 
-.skip-link:focus {
-  left: 16px;
-  outline: 2px solid #fff;
+.skip-link:focus { left: 16px; }
+
+/* ===== Focus =====
+   One ring for everything the keyboard can reach: a dark line with yellow on both
+   sides of it, so that it shows on white, on the green header and on the dark
+   footer. No other rule may set its own (tests/engine/accessibility.test.ts). */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--color-focus-halo);
 }
 
-/* ===== Focus Styles ===== */
-.quick-reply-btn:focus-visible,
-.privacy-banner-dismiss:focus-visible,
-.text-input-send:focus-visible,
-.apply-link:focus-visible {
-  outline: 3px solid #ffdd00;
-  outline-offset: 0;
-  box-shadow: inset 0 0 0 2px #0b0c0c;
+/* A whole row of a list, whose edges the list would cut off: the ring is drawn inside it */
+.result-row-head:focus-visible {
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px var(--color-focus-halo);
 }
+
+/* The page's main part takes the keyboard only to give it a starting place */
+.main:focus-visible { outline: none; box-shadow: none; }
 
 /* ===== App Layout ===== */
 .app {
@@ -93,6 +106,8 @@ a:hover { color: var(--color-primary-light); }
   display: flex;
   flex-direction: column;
 }
+
+.main { flex: 1; }
 
 .main-content {
   max-width: 960px;
@@ -136,7 +151,7 @@ a:hover { color: var(--color-primary-light); }
 
 .header-about-btn {
   background: none;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.75);
   color: #fff;
   padding: 6px 14px;
   border-radius: var(--radius-sm);
@@ -148,7 +163,6 @@ a:hover { color: var(--color-primary-light); }
 }
 
 .header-about-btn:hover { background: rgba(255, 255, 255, 0.1); }
-.header-about-btn:focus-visible { outline: 3px solid #ffdd00; outline-offset: 0; }
 
 .header-subtitle {
   font-size: 0.875rem;
@@ -179,7 +193,7 @@ a:hover { color: var(--color-primary-light); }
 }
 
 .info-banner a:hover {
-  color: rgba(255, 255, 255, 0.8);
+  text-decoration-thickness: 3px;
 }
 
 /* ===== Privacy Banner ===== */
@@ -199,7 +213,7 @@ a:hover { color: var(--color-primary-light); }
 
 .privacy-banner-dismiss {
   background: none;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-control-border);
   padding: 4px 12px;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -314,8 +328,7 @@ a:hover { color: var(--color-primary-light); }
   margin-bottom: 12px;
 }
 
-.welcome-hero-cta:hover { background: var(--color-primary-light); }
-.welcome-hero-cta:focus-visible { outline: 3px solid #ffdd00; outline-offset: 0; }
+.welcome-hero-cta:hover { background: var(--color-primary-dark); }
 
 .welcome-hero-trust {
   text-align: center;
@@ -333,22 +346,7 @@ a:hover { color: var(--color-primary-light); }
   line-height: 1.5;
 }
 
-.welcome-hero-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 24px;
-}
-
-.welcome-hero-chip {
-  background: var(--color-primary-bg);
-  color: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
+.welcome-hero-covers-list { margin-bottom: 24px; }
 
 .welcome-hero-before-start-list {
   padding-left: 20px;
@@ -487,7 +485,7 @@ a:hover { color: var(--color-primary-light); }
 
 .about-panel-close {
   background: none;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-control-border);
   padding: 4px 12px;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -496,7 +494,6 @@ a:hover { color: var(--color-primary-light); }
 }
 
 .about-panel-close:hover { background: var(--color-bg); }
-.about-panel-close:focus-visible { outline: 3px solid #ffdd00; outline-offset: 0; }
 
 .about-panel-content {
   display: flex;
@@ -641,7 +638,7 @@ a:hover { color: var(--color-primary-light); }
 .text-input {
   flex: 1;
   padding: 12px 16px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-control-border);
   border-radius: var(--radius-md);
   font-family: var(--font-body);
   font-size: 1rem;
@@ -652,10 +649,12 @@ a:hover { color: var(--color-primary-light); }
   line-height: 1.4;
 }
 
-.text-input:focus {
-  border-color: #0b0c0c;
-  outline: 3px solid #ffdd00;
-  outline-offset: 0;
+.text-input::placeholder { color: var(--color-text-muted); opacity: 1; }
+
+/* How to send, for someone with a keyboard. A phone's own keyboard shows a send key */
+.text-input-hint { display: none; margin-top: 6px; font-size: 0.8125rem; color: var(--color-text-muted); }
+@media (hover: hover) and (pointer: fine) {
+  .text-input-hint { display: block; }
 }
 
 .text-input-send {
@@ -676,7 +675,7 @@ a:hover { color: var(--color-primary-light); }
 }
 
 .text-input-send:hover:not(:disabled) {
-  background: var(--color-primary-light);
+  background: var(--color-primary-dark);
 }
 
 /* ===== Results Section ===== */
@@ -731,12 +730,16 @@ a:hover { color: var(--color-primary-light); }
   align-items: flex-start;
 }
 .results-card h3 { font-size: 1.05rem; }
+.results-title { font-size: 1.5rem; line-height: 1.3; }
+.print-only { display: none; }
 .results-heading { font-size: 1.2rem; margin-bottom: 8px; }
 .results-small { font-size: 0.875rem; font-weight: 400; color: var(--color-text-light); }
 .results-warning { background: var(--color-warning-bg); border-color: #f59e0b; border-left: 4px solid #d4351c; }
 .result-caution { background: var(--color-warning-bg); border-left: 4px solid #d4351c; padding: 8px 12px; color: var(--color-text); }
 .result-row-after.result-row-warn { color: var(--color-warning); font-weight: 600; }
-.results-total { font-size: 2rem; line-height: 1.2; color: var(--color-primary); }
+.results-figure { font-size: 1rem; font-weight: 400; }
+.results-figure-label { display: block; }
+.results-total { display: block; font-size: 2rem; font-weight: 700; line-height: 1.2; color: var(--color-primary); }
 .results-counts { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 
 .result-tag { display: inline-block; font-size: 0.8125rem; font-weight: 600; padding: 3px 10px; border-radius: 12px; white-space: nowrap; }
@@ -780,7 +783,7 @@ a:hover { color: var(--color-primary-light); }
 .result-row-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
 .result-button {
-  min-height: 44px; padding: 0 14px; border-radius: var(--radius-sm); border: 1px solid #b9c4be;
+  min-height: 44px; padding: 0 14px; border-radius: var(--radius-sm); border: 1px solid var(--color-control-border);
   background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.875rem; cursor: pointer;
 }
 .results-link {
@@ -791,15 +794,15 @@ a:hover { color: var(--color-primary-light); }
 .results-facts > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; padding: 6px 0; border-top: 1px solid var(--color-border-light); }
 .results-facts dt { grid-column: 1; font-size: 0.8125rem; color: var(--color-text-light); }
 .results-facts dd { grid-column: 1; font-size: 0.9rem; font-weight: 600; overflow-wrap: anywhere; }
-.results-facts button { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.results-facts .results-fact-action { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 
 /* ===== Picked up and tick screen ===== */
-.picked-up { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 12px; }
+.picked-up { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 12px; }
 .picked-up p { width: 100%; font-weight: 600; }
 .tick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; padding: 8px 0; }
 .tick-option {
   min-height: 46px; display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 12px;
-  border-radius: var(--radius-md); border: 1px solid #cdd5d0; background: var(--color-surface); color: var(--color-text); font: inherit; cursor: pointer;
+  border-radius: var(--radius-md); border: 1px solid var(--color-control-border); background: var(--color-surface); color: var(--color-text); font: inherit; cursor: pointer;
 }
 .tick-option[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary-bg); }
 .tick-mark {
@@ -816,9 +819,6 @@ a:hover { color: var(--color-primary-light); }
 }
 .finish-now { align-self: center; }
 
-.results-chip:focus-visible, .result-row-head:focus-visible, .result-button:focus-visible,
-.results-link:focus-visible, .tick-option:focus-visible, .tick-done:focus-visible, .tick-skip:focus-visible { outline: 3px solid #ffdd00; outline-offset: 0; }
-
 /* ===== Apply Link ===== */
 .apply-link {
   display: inline-block;
@@ -832,7 +832,7 @@ a:hover { color: var(--color-primary-light); }
   transition: background 0.15s;
 }
 
-.apply-link:hover { background: var(--color-primary-light); color: #fff; }
+.apply-link:hover { background: var(--color-primary-dark); color: #fff; }
 
 .apply-method {
   font-size: 0.875rem;
@@ -931,14 +931,36 @@ a:hover { color: var(--color-primary-light); }
 
 @media (max-width: 480px) {
   .conflict-options { flex-direction: column; }
-  .conflict-vs { display: none; }
   .site-footer-links { flex-direction: column; gap: 8px; }
 }
 
-/* ===== Print ===== */
+/* A short window, such as a phone on its side or a page zoomed far in: the header scrolls away with the page */
+@media (max-height: 480px) {
+  .header { position: static; }
+  html { scroll-padding-top: 1rem; }
+}
+
+/* ===== Less movement, for anyone who has asked their device for it ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .typing-dot { animation: none; opacity: 0.7; }
+}
+
+/* ===== Print =====
+   Printing is how people keep their results. Browsers leave backgrounds out, so
+   nothing may rely on one to be read. */
 @media print {
   body { background: #fff; color: #000; }
-  .header { position: static; }
+  .header { position: static; background: none; padding: 0 0 8px; margin-bottom: 12px; border-bottom: 2px solid #000; }
+  .header-title { color: #000; }
+  .header-subtitle { color: #333; }
+  .print-only { display: block; }
+  :focus-visible { outline: none; box-shadow: none; }
   .skip-link,
   .info-banner,
   .privacy-banner,
@@ -954,7 +976,7 @@ a:hover { color: var(--color-primary-light); }
   .results-section { margin-top: 0; }
   .main-content { max-width: 100%; padding: 0 20px; }
   .apply-link { color: #000; background: none; border: 1px solid #333; }
-  a[href]::after { content: " (" attr(href) ")"; font-size: 0.875rem; color: #555; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.875rem; color: #555; }
   .disclaimer { background: #f9f9f9; border-color: #ccc; }
   .result-row-shut { display: flex; }
   .results-group-hidden { display: block; }

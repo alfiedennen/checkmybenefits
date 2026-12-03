@@ -1,7 +1,8 @@
 export function PreResultsDisclaimer() {
   return (
-    <div className="disclaimer pre-results-disclaimer" role="alert">
-      <h3 className="disclaimer-heading">Before we show your results</h3>
+    // Not an alert: an alert is read out over everything else, including being told that the results are there
+    <div className="disclaimer pre-results-disclaimer">
+      <h3 className="disclaimer-heading">Before you read your results</h3>
       <p>
         This tool helps you discover support you might be entitled to. It is not benefits
         advice and cannot guarantee eligibility.

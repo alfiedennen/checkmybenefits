@@ -21,7 +21,7 @@ export function StaleDataWarning() {
     : `${currentYear - 1}-${currentYear.toString().slice(2)}`
 
   return (
-    <div className="stale-data-warning" role="alert">
+    <div className="stale-data-warning" role="note">
       <strong>Note:</strong> The benefit rates used in these estimates are from the {taxYear} tax
       year. Updated rates for {currentTaxYear} may differ. Check GOV.UK for current rates.
     </div>

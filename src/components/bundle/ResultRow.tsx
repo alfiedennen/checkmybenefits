@@ -10,6 +10,8 @@ interface Props {
 }
 
 export const tagClass = (tag: Row['tag']) => `result-tag result-tag-${tag.split(' ')[0].toLowerCase()}`
+/** The id of a result's own button, where the keyboard goes when the result above it is taken out */
+export const rowHeadId = (entitlementId: string) => `result-${entitlementId}`
 
 export function ResultRow({ row, onClaim, busy }: Props) {
   const [open, setOpen] = useState(false)
@@ -25,7 +27,7 @@ export function ResultRow({ row, onClaim, busy }: Props) {
 
   return (
     <li className="result-row">
-      <button type="button" className="result-row-head" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+      <button type="button" className="result-row-head" id={rowHeadId(e.id)} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         <span className="result-row-name">
           <strong>{e.name}</strong>
           {row.after && <span className="result-row-after">Opens once you get {row.after}</span>}
@@ -49,8 +51,8 @@ export function ResultRow({ row, onClaim, busy }: Props) {
         {needs.length > 0 && <p><strong>What you need:</strong> {needs.join(', ')}</p>}
         {known(e.timeline) && <p>{e.timeline}</p>}
         <div className="result-row-actions">
-          <ApplyLink url={e.application_url} method={e.application_method} label={right ? 'Read how to claim' : undefined} />
-          {!right && <button type="button" className="result-button" disabled={busy} onClick={() => onClaim(e.id)}>I already get this</button>}
+          <ApplyLink url={e.application_url} method={e.application_method} label={right ? 'Read how to claim' : undefined} name={e.name} />
+          {!right && <button type="button" className="result-button" disabled={busy} aria-label={`I already get this: ${e.name}`} onClick={() => onClaim(e.id)}>I already get this</button>}
         </div>
       </div>
     </li>
