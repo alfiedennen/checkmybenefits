@@ -374,7 +374,7 @@ interface EmploymentResult {
 }
 
 function extractEmployment(text: string): EmploymentResult | undefined {
-  const lower = text.toLowerCase()
+  const lower = text.toLowerCase().replace(/’/g, "'")
   if (/\b(?:made|been)\s+redundant\b/.test(lower) || /\bredundancy\b/.test(lower)) {
     return { status: 'unemployed', recentlyRedundant: true }
   }
@@ -430,6 +430,13 @@ function extractEmployment(text: string): EmploymentResult | undefined {
   ) {
     return { status: 'employed' }
   }
+  // "We're both working", "we both work", "I have a job" — but not "working on my CV"
+  const inWork = [
+    /\b(?:i'm|i am|we're|we are)\s+(?:both\s+)?(?:currently\s+|still\s+)?working\b(?!\s+(?:on|out|towards?|with|through|to)\b)/,
+    /\bboth\s+(?:of\s+us\s+)?(?:(?:are\s+)?(?:currently\s+|still\s+)?working|work|have\s+(?:a\s+)?jobs?)\b(?!\s+(?:on|out|towards?|with|through|to)\b)/,
+    /\bi(?:\s+have|\s+have\s+got|'ve\s+got)\s+a\s+(?:part[\s-]*time\s+|full[\s-]*time\s+)?job\b/,
+  ]
+  if (inWork.some((p) => affirms(lower, p))) return { status: 'employed' }
   return undefined
 }
 
