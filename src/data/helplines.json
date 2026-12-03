@@ -1,0 +1,32 @@
+{
+  "_about": "Phone lines the app points people to. Each number is read from `source`, which the weekly page check re-reads: it reports when the page changes and when the number is no longer on it. Only add a number whose source page a script can read.",
+  "lines": [
+    { "id": "emergency", "name": "Emergency services", "phone": "999", "note": "if you or someone else is in danger right now" },
+    { "id": "samaritans", "name": "Samaritans", "phone": "116 123", "note": "free, any time, day or night", "source": "https://www.samaritans.org/how-we-can-help/contact-samaritan/" },
+    { "id": "shout", "name": "Shout", "sms": "85258", "sms_word": "SHOUT", "note": "free, any time, if you would rather text than talk", "source": "https://giveusashout.org/get-help/" },
+    { "id": "lifeline_ni", "name": "Lifeline", "phone": "0808 808 8000", "note": "free, any time", "nations": ["northern_ireland"], "source": "https://www.nidirect.gov.uk/articles/mental-health-emergency-if-youre-crisis-or-despair" },
+
+    { "id": "abuse_england", "name": "National Domestic Abuse Helpline", "phone": "0808 2000 247", "note": "free, any time", "nations": ["england"], "source": "https://www.gov.uk/guidance/domestic-abuse-how-to-get-help" },
+    { "id": "abuse_wales", "name": "Live Fear Free helpline", "phone": "0808 80 10 800", "note": "free, any time", "nations": ["wales"], "source": "https://www.gov.wales/live-fear-free/contact-live-fear-free" },
+    { "id": "abuse_scotland", "name": "Scotland's Domestic Abuse and Forced Marriage Helpline", "phone": "0800 027 1234", "note": "free, any time", "nations": ["scotland"], "source": "https://www.gov.uk/guidance/domestic-abuse-how-to-get-help" },
+    { "id": "abuse_ni", "name": "Domestic and Sexual Abuse Helpline", "phone": "0808 802 1414", "note": "free, any time", "nations": ["northern_ireland"], "source": "https://www.gov.uk/guidance/domestic-abuse-how-to-get-help" },
+    { "id": "mens_advice", "name": "Men's Advice Line", "phone": "0808 801 0327", "note": "free, for men experiencing domestic abuse", "source": "https://www.gov.uk/guidance/domestic-abuse-how-to-get-help" },
+
+    { "id": "shelter_england", "name": "Shelter", "phone": "0808 800 4444", "note": "free housing helpline", "nations": ["england"], "source": "https://england.shelter.org.uk/get_help/helpline" },
+    { "id": "shelter_scotland", "name": "Shelter Scotland", "phone": "0808 800 4444", "note": "free housing helpline", "nations": ["scotland"], "source": "https://scotland.shelter.org.uk/about_us/contact_us/call_our_free_helpline" },
+    { "id": "shelter_cymru", "name": "Shelter Cymru", "url": "https://sheltercymru.org.uk/get-advice/", "note": "free housing advice", "nations": ["wales"] },
+    { "id": "housing_ni", "name": "Housing Executive", "phone": "03448 920 900", "note": "say you are homeless", "nations": ["northern_ireland"], "source": "https://www.nidirect.gov.uk/contacts/northern-ireland-housing-executive" },
+
+    { "id": "hardship", "name": "Help through Hardship helpline", "phone": "0808 208 2138", "note": "free; can refer you to a food bank", "nations": ["england", "wales"], "source": "https://www.trussell.org.uk/help-and-advice/help-through-hardship-helpline" },
+    { "id": "daf_wales", "name": "Discretionary Assistance Fund", "phone": "0800 859 5924", "note": "free; emergency payments from the Welsh Government", "nations": ["wales"], "source": "https://www.gov.wales/discretionary-assistance-fund-daf/contact-us" },
+    { "id": "welfare_fund_scotland", "name": "Scottish Welfare Fund", "url": "https://www.mygov.scot/scottish-welfare-fund", "note": "a crisis grant, through your council", "nations": ["scotland"] },
+    { "id": "discretionary_ni", "name": "Discretionary Support", "phone": "0800 587 2750", "note": "free; emergency grants and loans", "nations": ["northern_ireland"], "source": "https://www.nidirect.gov.uk/articles/discretionary-support" },
+
+    { "id": "advice_england", "name": "Citizens Advice", "phone": "0800 144 8848", "url": "https://www.citizensadvice.org.uk", "note": "free", "nations": ["england"], "source": "https://www.citizensadvice.org.uk/contact-us/" },
+    { "id": "advice_wales", "name": "Citizens Advice Cymru", "phone": "0800 702 2020", "url": "https://www.citizensadvice.org.uk/wales/", "note": "free", "nations": ["wales"], "source": "https://www.citizensadvice.org.uk/wales/about-us/contact-us/" },
+    { "id": "advice_scotland", "name": "Citizens Advice Scotland", "phone": "0800 028 1456", "url": "https://www.citizensadvice.org.uk/scotland/", "note": "free", "nations": ["scotland"], "source": "https://www.citizensadvice.org.uk/scotland/about-us/contact-us/" },
+    { "id": "advice_ni", "name": "Advice NI", "phone": "0800 915 4604", "url": "https://www.adviceni.net", "note": "free", "nations": ["northern_ireland"], "source": "https://www.adviceni.net/" },
+
+    { "id": "immigration_adviser", "name": "Find a registered immigration adviser", "url": "https://www.gov.uk/find-an-immigration-adviser" }
+  ]
+}

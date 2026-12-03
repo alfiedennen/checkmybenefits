@@ -116,6 +116,19 @@ export async function fetchPage(url: string, get: typeof fetch = fetch): Promise
   return { text: textOf(html), updated: data.public_updated_at, withdrawn: Boolean(data.withdrawn_notice?.withdrawn_at) }
 }
 
+/**
+ * Every word on a page, with the headers and footers that `fetchPage` leaves out:
+ * a contact number is often kept in one.
+ */
+export async function fetchAllWords(url: string, get: typeof fetch = fetch): Promise<string> {
+  if (url.startsWith(GOV_UK)) return (await fetchPage(url, get)).text
+  const res = await fetchOnce(url, get)
+  if (!res.ok) throw new Error(`${res.status}`)
+  const $ = cheerio.load(await res.text())
+  $('script,style,noscript').remove()
+  return $.root().text()
+}
+
 const asFigure = (found: string): number | undefined => {
   const value = Number(found.replace(/,/g, ''))
   return Number.isFinite(value) ? value : undefined

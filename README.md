@@ -132,7 +132,7 @@ Bedrock spend is tracked with a $50/month budget and email alerts:
 | `deploy.yml` | Push to `main` | Build site, sync to S3, invalidate CloudFront, deploy Lambdas (chat + CTR + email) |
 | `eval.yml` | Weekly + manual | Run 105 single-turn + 23 multi-turn AI evals + MB comparison eval |
 | `update-rates.yml` | Weekly cron + on demand | Fetch GOV.UK benefit rates, validate, open a pull request if changed |
-| `check-pages.yml` | Weekly cron | Re-read the pages entries rest on and keep one issue listing what changed, closed or fell due |
+| `check-pages.yml` | Weekly cron | Re-read the pages entries rest on and keep one issue listing what changed, closed or fell due. Also checks that each help line number in `src/data/helplines.json` is still on its source page, and that the GOV.UK list of public funds behind `src/data/public-funds.json` has not changed |
 | `check-dwp-feed.yml` | Daily cron | Check whether our rates are behind the current tax year, trigger the update if so |
 
 ### Rate Auto-Update Pipeline

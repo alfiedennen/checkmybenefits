@@ -7,6 +7,7 @@ import type { Fact } from '../types/conversation.ts'
 import type { QuestionId } from './questions.ts'
 import { TOPICS, topicQuestion } from './topics.ts'
 import { isCouple } from './universal-credit.ts'
+import { nationName } from './helplines.ts'
 import entitlementData from '../data/entitlements.json'
 
 const pounds = (n: number) => '£' + Math.round(n).toLocaleString('en-GB')
@@ -29,6 +30,7 @@ export function describeFacts(p: PersonData): Fact[] {
 
   add('age', 'Your age', p.age === undefined ? undefined : String(p.age))
   add('household', 'Relationship', p.relationship_status && RELATIONSHIP[p.relationship_status])
+  add('partner_age', "Your partner's age", p.partner_age === undefined ? undefined : String(p.partner_age))
   const ages = p.children.map((c) => (c.age === 0 ? 'under 1' : String(c.age)))
   add('children', p.children.length > 0 ? "Children's ages" : 'Children', p.children.length > 0
     ? (ages.length > 1 ? `${ages.slice(0, -1).join(', ')} and ${ages.at(-1)}` : ages[0])
@@ -45,6 +47,9 @@ export function describeFacts(p: PersonData): Fact[] {
   add('caring', 'Caring', p.carer_hours_per_week ? `About ${p.carer_hours_per_week} hours a week` : undefined)
   add('bereaved', 'Bereavement', p.is_bereaved ? 'Someone close has died' : undefined, true)
   add('postcode', 'Postcode', p.postcode && [p.postcode, p.local_authority].filter(Boolean).join(', '))
+  // Where the postcode did not tell us
+  add('nation', 'Where you live', p.nation && !p.local_authority ? nationName(p.nation) : undefined)
+  add('status', 'Immigration status', p.details?.status === 'said' ? 'You mentioned a visa or your immigration status' : undefined, true)
   add('claims', 'Already getting', p.claims_confirmed || p.claimed_benefits?.length ? (p.claimed_benefits?.map(claimName).join(', ') || 'Nothing') : undefined)
   add('topics', 'Topics ticked', p.topics_confirmed ? (TOPICS.filter((t) => p.topics?.includes(t.id)).map((t) => t.label).join('; ') || 'None') : undefined)
   for (const [id, label] of TICKED_FACTS) add(id, label, tickedValue(p, id))
@@ -82,7 +87,10 @@ interface Undo {
 
 const UNDO: Record<string, Undo> = {
   age: { fields: ['age'], asked: ['age'] },
-  household: { fields: ['relationship_status', 'children', 'children_confirmed', 'has_children_without_ages'], asked: ['household', 'children', 'children_ages'] },
+  household: { fields: ['relationship_status', 'partner_age', 'children', 'children_confirmed', 'has_children_without_ages'], asked: ['household', 'partner_age', 'children', 'children_ages'] },
+  partner_age: { fields: ['partner_age'], asked: ['partner_age'] },
+  nation: { fields: ['nation'], asked: ['nation'] },
+  status: { fields: [], details: ['status'], asked: [] },
   children: { fields: ['children', 'children_confirmed', 'has_children_without_ages'], asked: ['children', 'children_ages'] },
   pregnancy: { fields: ['is_pregnant', 'expecting_first_child'], details: ['who_birth', 'baby_when'], asked: [], topic: 'baby' },
   work: { fields: ['employment_status', 'recently_redundant', 'study'], details: ['apprentice', 'course_ticks'], asked: ['employment', 'study', 'study_level', 'course_ticks'] },
@@ -95,7 +103,7 @@ const UNDO: Record<string, Undo> = {
   cared_for: { fields: ['cared_for_person'], details: ['cared_benefit', 'care_ticks', 'cared_lives'], asked: ['cared_for', 'cared_benefit', 'care_ticks'] },
   caring: { fields: ['is_carer', 'carer_hours_per_week'], details: ['by_tick_care'], asked: ['caring_hours'] },
   bereaved: { fields: ['is_bereaved', 'deceased_relationship', 'months_since_bereavement'], details: ['by_tick_death', 'death_who'], asked: [], topic: 'death' },
-  postcode: { fields: ['postcode', 'nation', 'local_authority', 'lsoa', 'deprivation_decile', 'postcode_partial'], asked: ['postcode', 'full_postcode'] },
+  postcode: { fields: ['postcode', 'nation', 'local_authority', 'lsoa', 'deprivation_decile', 'postcode_partial'], asked: ['postcode', 'full_postcode', 'nation'] },
   claims: { fields: ['claimed_benefits', 'claims_confirmed'], asked: ['existing_claims'] },
   topics: { fields: ['topics_confirmed'], asked: ['topics'] },
   health_ticks: { fields: [], details: ['health_ticks'], asked: ['health_ticks'] },

@@ -1,7 +1,17 @@
+import { dial, linesFor } from '../../engine/helplines.ts'
+
+const [emergency, samaritans] = linesFor(['emergency', 'samaritans'])
+
 export function Footer() {
   return (
     <footer className="site-footer">
       <div className="site-footer-inner">
+        {/* On every page, whatever they have or have not told us */}
+        <p className="site-footer-crisis">
+          If you are in danger, call <a href={dial(emergency.phone!)}>{emergency.phone}</a>. If you are
+          struggling to cope, {samaritans.name} are free to call at any time on{' '}
+          <a href={dial(samaritans.phone!)}>{samaritans.phone}</a>.
+        </p>
         <nav className="site-footer-links" aria-label="Footer links">
           <a href="https://www.gov.uk/browse/benefits" target="_blank" rel="noopener noreferrer">
             Benefits on GOV.UK

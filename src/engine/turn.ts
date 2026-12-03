@@ -20,6 +20,10 @@ import { applyHomelessDefaults, looksLikeCompletion } from './critical-fields.ts
 import { nextQuestion, questionFor, isCore, readAnswer, readChildrenMention, isRefusal, isFollowUp, MAX_ASKS_PER_QUESTION, type AskCounts, type Question, type QuestionId } from './questions.ts'
 import { mentionedTopics, preTicked, readTicks, saidWhoBirth, ticked, topicQuestion, TOPIC_QUESTIONS, type TopicId } from './topics.ts'
 import { describeFacts, forget } from './facts.ts'
+import { adviceLines, linesFor, type ShownLine } from './helplines.ts'
+import { risksIn, safetyNotes, type Risk } from './safety.ts'
+import { mentionsStatus, statusFlagged, withStatus } from './cautions.ts'
+import { adviceTopic, isHypothetical, isQuestion, ANSWERS, WHAT_IF, OWN_CASE } from './after-results.ts'
 
 export interface Session {
   person: PersonData
@@ -35,6 +39,8 @@ export interface Session {
   removed?: Array<keyof PersonData>
   /** They asked for results early, so only these questions may still be put */
   only?: QuestionId[]
+  /** Crises they have told us about, and been given help lines for */
+  safety?: Risk[]
 }
 
 export function createSession(): Session {
@@ -134,6 +140,8 @@ export function trustedModelData(data: Partial<PersonData> | undefined, text: st
   if (result.cared_for_person !== undefined && !hasAge(result.cared_for_person)) delete result.cared_for_person
 
   const compact = text.replace(/[\s,]/g, '').toUpperCase()
+  // A partner's age decides between Pension Credit and Universal Credit, so it has to have been said
+  if (result.partner_age !== undefined && !compact.includes(String(result.partner_age))) delete result.partner_age
   if (result.age !== undefined && fromCode.age === undefined) {
     const said = new RegExp(`\\b${Number(result.age)}\\b`)
     // "She's 80" is not their own age
@@ -293,7 +301,80 @@ function apply(person: PersonData, incoming: Partial<PersonData>, corrections: P
 const defined = (data: Partial<PersonData>): Partial<PersonData> =>
   Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined)) as Partial<PersonData>
 
+/** Said every time, not only the first: someone who repeats these must not be passed over */
+const NEVER_SKIPPED: Risk[] = ['suicide', 'abuse']
+const CARRY_ON = 'When you are ready, I can carry on checking what money and support you could get.'
+const STATUS_NOTE = 'Your immigration status can limit what you are allowed to claim. I will mark the results where that matters.'
+const REASKED = /^Sorry, I did not catch that\. /
+
+/**
+ * One turn, with what must come before anything else: if they have told us they
+ * are in danger or in crisis, the reply opens with who can help, in fixed words.
+ */
 export async function runTurn(before: Session, text: string, deps: TurnDeps): Promise<TurnResult> {
+  const result = await takeTurn(before, text, deps)
+  const { session, reply } = result
+
+  // The first they have said of their status, part-way through the questions
+  const statusNote = session.pending && statusFlagged(session.person) && !statusFlagged(before.person) ? STATUS_NOTE : ''
+
+  const said = risksIn(text)
+  if (session.person.housing_tenure === 'homeless' && before.person.housing_tenure !== 'homeless' && !said.includes('roofless')) said.push('roofless')
+  const risks = said.filter((r) => NEVER_SKIPPED.includes(r) || !before.safety?.includes(r))
+
+  if (risks.length === 0) {
+    // The model's own words about a visa are not wanted beside ours
+    if (statusNote) reply.content = `${statusNote}\n\n${session.pending!.message}`
+    return result
+  }
+
+  session.safety = [...new Set([...(before.safety ?? []), ...risks])]
+  reply.safety = safetyNotes(risks, session.person.nation)
+  if (session.pending) {
+    // What they said was not a failed answer, so the question is put as if for the first time
+    if (session.pending.id === before.pending?.id) session.asked[session.pending.id] = before.asked[session.pending.id] ?? 1
+    session.pending = { ...session.pending, message: session.pending.message.replace(REASKED, '') }
+    reply.content = [CARRY_ON, statusNote, session.pending.message].filter(Boolean).join('\n\n')
+  } else {
+    reply.content = result.bundle ? 'Your results are below.' : 'Your results are still below.'
+  }
+  return result
+}
+
+/** The advice lines for where they live, or every nation's when we do not know */
+const adviceFor = (person: PersonData): ShownLine[] => adviceLines(person.nation)
+
+/**
+ * After results, some messages get words written here and never the model's:
+ * questions whose wrong answer could cost someone money or their right to stay,
+ * and "what if"s, which must not change what the results are based on.
+ */
+async function fixedAnswer(session: Session, text: string, deps: TurnDeps): Promise<TurnResult | undefined> {
+  const topic = adviceTopic(text)
+  if (topic === 'status') {
+    session.person = withStatus(session.person)
+    const contacts = [...linesFor(['immigration_adviser']), ...adviceFor(session.person)]
+    return { session, reply: { content: ANSWERS.status, contacts }, bundle: await build(session, deps), usedModel: false }
+  }
+  if (topic === 'moving_to_uc') {
+    // What they already get is a fact, not a "what if", and it puts the warning on their results
+    const claimed = mergeClaimedBenefits(session.person.claimed_benefits, extractClaimedBenefits(text))
+    const told = claimed !== undefined && claimed.length !== (session.person.claimed_benefits?.length ?? 0)
+    if (told) session.person = { ...session.person, claimed_benefits: claimed }
+    return { session, reply: { content: ANSWERS[topic], contacts: adviceFor(session.person) }, bundle: told ? await build(session, deps) : undefined, usedModel: false }
+  }
+  if (topic) return { session, reply: { content: ANSWERS[topic], contacts: adviceFor(session.person) }, usedModel: false }
+  if (isHypothetical(text)) return { session, reply: { content: WHAT_IF, contacts: adviceFor(session.person) }, usedModel: false }
+  return undefined
+}
+
+/** The results for this session. Not knowing which nation they live in, England's are built and marked as a guess. */
+async function build(session: Session, deps: Pick<TurnDeps, 'buildBundle'>): Promise<EntitlementBundle> {
+  const bundle = await deps.buildBundle({ ...session.person, nation: session.person.nation ?? 'england' }, session.situations)
+  return session.person.nation ? bundle : { ...bundle, nation_assumed: true }
+}
+
+async function takeTurn(before: Session, text: string, deps: TurnDeps): Promise<TurnResult> {
   const session: Session = { ...before, asked: { ...before.asked } }
   const pending = session.pending
   session.pending = null
@@ -301,6 +382,11 @@ export async function runTurn(before: Session, text: string, deps: TurnDeps): Pr
   if (pending && text.trim() === FINISH && canFinish(session)) {
     session.only = []
     return respond(session, deps)
+  }
+
+  if (session.complete && !pending) {
+    const fixed = await fixedAnswer(session, text, deps)
+    if (fixed) return fixed
   }
 
   const read = pending ? readAnswer(pending.id, text, session.person, session.situations) : {}
@@ -379,22 +465,39 @@ export async function runTurn(before: Session, text: string, deps: TurnDeps): Pr
     session.person.has_disability_or_health_condition ??= true
   }
 
+  // "My husband hits me" says who is hurting them, not who they would be claiming with, so that is asked
+  if (!before.person.relationship_status && !answer.relationship_status && session.person.relationship_status?.startsWith('couple') && risksIn(text).includes('abuse')) {
+    session.person = { ...session.person, relationship_status: undefined }
+  }
+
+  // The tick list's own label is not them telling us in words
+  if (ticks === null && mentionsStatus(text)) session.person = withStatus(session.person)
+
+  let note = ''
   if (session.person.postcode && session.person.postcode !== before.person.postcode) {
     const details = await deps.postcodeDetails(session.person.postcode)
-    // A council name from an earlier postcode must not outlive it
-    session.person = { ...session.person, local_authority: undefined, ...details, postcode_partial: details.postcode_partial }
+    // A council or nation from an earlier postcode must not outlive it
+    const nation = before.person.local_authority ? undefined : session.person.nation
+    session.person = { ...session.person, local_authority: undefined, nation, ...defined(details), postcode_partial: details.postcode_partial }
+    if (!details.nation) note = `I could not find the postcode ${session.person.postcode}, so I cannot work out your council or local help.`
   }
 
   const changed = JSON.stringify(session.person) !== JSON.stringify(before.person)
+  const asking = before.complete && isQuestion(text)
   // After results are shown, a message that changes nothing is just a chat reply
   if (session.complete && !changed) {
     const content = modelText.trim() || (modelFailed
       ? 'Sorry, I cannot reply just now. Your results are still below.'
       : 'Your results are below. Tell me if anything about your situation is different.')
-    return { session, reply: { content }, usedModel }
+    return { session, reply: { content, contacts: asking ? adviceFor(session.person) : undefined }, usedModel }
   }
 
-  const result = await respond(session, deps, modelText, pending?.id)
+  const result = await respond(session, deps, modelText, pending?.id, note)
+  // Their question is not answered by new results, so say who can answer it
+  if (asking && result.bundle) {
+    result.reply.content = `${result.reply.content} ${OWN_CASE}`
+    result.reply.contacts = adviceFor(result.session.person)
+  }
   // Show what the opening message was taken to mean, so it can be put right at once
   if (!before.pending && !before.shown && Object.keys(before.asked).length === 0 && result.session.pending) {
     result.reply.facts = describeFacts(result.session.person)
@@ -408,7 +511,7 @@ const isTicked = (id: string) => topicQuestion(id)?.ticks !== undefined || id ==
 export const FINISH = 'Show my results now'
 
 /** Results without these could offer things their answers would rule out */
-const BASICS: QuestionId[] = ['age', 'household', 'children_ages', 'children', 'employment', 'income', 'housing', 'savings', 'postcode']
+const BASICS: QuestionId[] = ['age', 'household', 'partner_age', 'children_ages', 'children', 'employment', 'income', 'housing', 'savings', 'postcode', 'nation']
 
 function canFinish({ person, situations, asked }: Session): boolean {
   const counts = asked.postcode ? { ...asked, postcode: MAX_ASKS_PER_QUESTION } : asked
@@ -458,9 +561,10 @@ function noteHousehold(person: PersonData, text: string): void {
 }
 
 /** Ask the next question, or build the results */
-async function respond(session: Session, deps: TurnDeps, modelText = '', previous?: QuestionId): Promise<TurnResult> {
+async function respond(session: Session, deps: TurnDeps, modelText = '', previous?: QuestionId, note = ''): Promise<TurnResult> {
   const wasComplete = session.complete
-  const question = session.complete ? null : nextQuestion(applyHomelessDefaults({ ...session.person }), session.situations, session.asked, session.only)
+  // Someone with no home is still asked about work and income: assuming them is for when they will not say
+  const question = session.complete ? null : nextQuestion(session.person, session.situations, session.asked, session.only)
 
   if (question) {
     session.pending = question
@@ -470,7 +574,7 @@ async function respond(session: Session, deps: TurnDeps, modelText = '', previou
     return {
       session,
       reply: {
-        content: lead ? `${lead}\n\n${question.message}` : question.message,
+        content: [note, lead, question.message].filter(Boolean).join('\n\n'),
         quickReplies: question.quickReplies,
         tickList: question.tickList,
         canFinish: canFinish(session) || undefined,
@@ -479,14 +583,12 @@ async function respond(session: Session, deps: TurnDeps, modelText = '', previou
     }
   }
 
-  const person = applyHomelessDefaults({ ...session.person })
-  person.nation ??= 'england'
-  session.person = person
-  const bundle = await deps.buildBundle(person, session.situations)
-  const content = session.shown || wasComplete ? 'Thanks. I have updated your results below.' : 'Thanks. Your results are below.'
+  session.person = applyHomelessDefaults({ ...session.person })
+  const bundle = await build(session, deps)
+  const thanks = session.shown || wasComplete ? 'Thanks. I have updated your results below.' : 'Thanks. Your results are below.'
   session.complete = true
   session.shown = true
-  return { session, reply: { content }, bundle, usedModel: false }
+  return { session, reply: { content: [note, thanks].filter(Boolean).join('\n\n') }, bundle, usedModel: false }
 }
 
 /** A question set aside by a correction has not had its turn */
@@ -536,6 +638,5 @@ export async function addTopic(before: Session, topic: TopicId, deps: TurnDeps):
 export async function markClaimed(before: Session, entitlementId: string, deps: Pick<TurnDeps, 'buildBundle'>): Promise<TurnResult> {
   const session: Session = { ...before, asked: { ...before.asked } }
   session.person = { ...session.person, claimed_benefits: [...new Set([...(session.person.claimed_benefits ?? []), entitlementId])] }
-  const bundle = await deps.buildBundle({ ...session.person, nation: session.person.nation ?? 'england' }, session.situations)
-  return { session, reply: { content: 'Thanks. I have updated your results below.' }, bundle, usedModel: false }
+  return { session, reply: { content: 'Thanks. I have updated your results below.' }, bundle: await build(session, deps), usedModel: false }
 }

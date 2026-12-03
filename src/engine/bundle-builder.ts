@@ -26,6 +26,7 @@ import { buildRentAdvice } from './rent-advice.ts'
 import { studentClaim } from './students.ts'
 import { applyTotalRules, countsTowardsTotal, lowEndOf } from './total-rules.ts'
 import { isPensionAge } from './state-pension-age.ts'
+import { cautionFor, statusFlagged } from './cautions.ts'
 
 const allEntitlements = entitlementData.entitlements as EntitlementDefinition[]
 const dependencyEdges = entitlementData.dependency_edges as DependencyEdge[]
@@ -101,7 +102,8 @@ export async function buildBundle(
   // The single person discount is listed on its own, so it must not also sit inside the reduction figure
   const discountShownSeparately =
     eligibleIds.has('council_tax_single_person_discount') || claimed.has('council_tax_single_person_discount')
-  const lookup = needsCTR && person.postcode
+  // The council lookup works out a figure for a UK or Irish citizen, which may not be this person
+  const lookup = needsCTR && person.postcode && !statusFlagged(person)
     ? await enrichCTR(person, discountShownSeparately)
     : null
   const ctrEnrichment = lookup && 'detail' in lookup ? lookup : null
@@ -160,6 +162,11 @@ export async function buildBundle(
     const def = allEntitlements.find((e) => e.id === r.id)
     r.closes_on = def?.available_until
     r.paid_for = def?.paid_for
+    const caution = cautionFor(r.id, person)
+    if (caution) {
+      r.caution = caution.text
+      if (caution.hold) r.ask_first = true
+    }
   }
 
   applyTotalRules(entitlementResults, person, claimed)
@@ -206,6 +213,7 @@ export async function buildBundle(
   return {
     total_estimated_annual_value: { low: totalLow, high: totalHigh },
     nation: person.nation,
+    status_caution: statusFlagged(person) || undefined,
     ...cascade,
     conflicts,
     action_plan: actionPlan,

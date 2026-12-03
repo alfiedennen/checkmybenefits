@@ -12,6 +12,10 @@ export function PreResultsDisclaimer() {
         circumstances.
       </p>
       <p>
+        The results assume you are allowed to claim benefits in the UK. If you are here on a
+        visa, or are not sure of your immigration status, get advice before you claim anything.
+      </p>
+      <p>
         Always check with the organisation that runs the scheme before making any decisions
         based on what you see here. If your situation is complex or you're unsure, we
         recommend speaking to a professional adviser.

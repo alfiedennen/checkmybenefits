@@ -14,11 +14,13 @@
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { fetchPage, type Page } from './sourced-rates.js'
-import { pagesOf, findings, report, fingerprint, type CheckedEntry, type Seen } from './page-check-helpers.js'
+import { fetchPage, fetchAllWords, type Page } from './sourced-rates.js'
+import { pagesOf, findings, numberFindings, report, fingerprint, type CheckedEntry, type CheckedLine, type Seen } from './page-check-helpers.js'
 
 const here = import.meta.dirname ?? '.'
 const CATALOGUE = resolve(here, '../src/data/entitlements.json')
+const HELPLINES = resolve(here, '../src/data/helplines.json')
+const PUBLIC_FUNDS = resolve(here, '../src/data/public-funds.json')
 const BASELINE = resolve(here, 'page-checks.json')
 
 async function main() {
@@ -29,7 +31,11 @@ async function main() {
     console.error('Name the pages you reviewed, or add --all if you reviewed every one.')
     process.exit(1)
   }
-  const entries = (JSON.parse(readFileSync(CATALOGUE, 'utf-8')) as { entitlements: CheckedEntry[] }).entitlements
+  const catalogue = (JSON.parse(readFileSync(CATALOGUE, 'utf-8')) as { entitlements: CheckedEntry[] }).entitlements
+  // The Home Office list of what counts as public funds is watched like any entry's page
+  const publicFunds = JSON.parse(readFileSync(PUBLIC_FUNDS, 'utf-8')) as { source: string }
+  const entries: CheckedEntry[] = [...catalogue, { id: 'public funds list (src/data/public-funds.json)', verified_on: [publicFunds.source] }]
+  const lines = (JSON.parse(readFileSync(HELPLINES, 'utf-8')) as { lines: CheckedLine[] }).lines
   const baseline: Record<string, Seen> = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf-8')) : {}
   const now: Record<string, Seen> = {}
   const broken: Record<string, string> = {}
@@ -54,6 +60,19 @@ async function main() {
   }
 
   const found = findings(entries, baseline, now, broken, new Date().toISOString().slice(0, 10))
+
+  // Each help line's number must still be on the page it was read from
+  const words: Record<string, string> = {}
+  const unread: Record<string, string> = {}
+  for (const source of new Set(lines.map((l) => l.source).filter((s): s is string => Boolean(s)))) {
+    try {
+      words[source] = await fetchAllWords(source)
+    } catch (err) {
+      unread[source] = (err as Error).message
+    }
+  }
+  found.push(...numberFindings(lines, words, unread))
+
   const text = report(found)
   console.log(text)
   if (process.env.PAGES_REPORT_PATH) writeFileSync(process.env.PAGES_REPORT_PATH, text + '\n', 'utf-8')

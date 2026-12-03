@@ -1,14 +1,16 @@
 /**
  * Some answers are about health under the Mental Health Act, memory, bladder
- * control, hormones or contact with the police. The app reads them itself, and
- * neither they nor anything recorded from them goes to the AI model.
+ * control, hormones, contact with the police or immigration status. The app reads
+ * them itself, and neither they nor anything recorded from them goes to the AI model.
  */
 import type { PersonData } from '../types/person.ts'
 import { TOPICS, NO_TOPICS, readTicks, type TopicId } from './topics.ts'
 import type { QuestionId } from './questions.ts'
 
 const PRIVATE_QUESTIONS: ReadonlyArray<string> = ['health_ticks', 'care_ticks', 'justice_which']
-const PRIVATE_TOPICS: ReadonlyArray<string> = ['justice'] satisfies TopicId[]
+const PRIVATE_TOPICS: ReadonlyArray<string> = ['justice', 'visa'] satisfies TopicId[]
+/** Kept under `details` by the app itself, not as the answer to a question */
+const PRIVATE_DETAILS: ReadonlyArray<string> = ['status']
 
 /** Entries only these answers bring up, so marking one as claimed would give the answer away */
 const FROM_PRIVATE_ANSWERS: ReadonlyArray<string> = [
@@ -48,6 +50,6 @@ export function shareable(person: PersonData): PersonData {
   if (next.topics) next.topics = open(next.topics)
   if (next.mentioned_topics) next.mentioned_topics = open(next.mentioned_topics)
   if (next.claimed_benefits) next.claimed_benefits = next.claimed_benefits.filter((id) => !FROM_PRIVATE_ANSWERS.includes(id))
-  if (next.details) next.details = Object.fromEntries(Object.entries(next.details).filter(([k]) => !PRIVATE_QUESTIONS.includes(k)))
+  if (next.details) next.details = Object.fromEntries(Object.entries(next.details).filter(([k]) => !PRIVATE_QUESTIONS.includes(k) && !PRIVATE_DETAILS.includes(k)))
   return next
 }

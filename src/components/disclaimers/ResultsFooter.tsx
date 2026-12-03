@@ -1,6 +1,9 @@
 import benefitRates from '../../data/benefit-rates.json'
+import { adviceLines, type Nation } from '../../engine/helplines.ts'
+import { HelpLines } from '../HelpLines.tsx'
 
-export function ResultsFooter({ showSend = false, nation }: { showSend?: boolean; nation?: string }) {
+/** `nation` is left out when we do not know where they live, and every nation's advice line is then listed */
+export function ResultsFooter({ showSend = false, nation }: { showSend?: boolean; nation?: Nation }) {
   const northernIreland = nation === 'northern_ireland'
   return (
     <footer className="results-footer">
@@ -13,21 +16,10 @@ export function ResultsFooter({ showSend = false, nation }: { showSend?: boolean
         Rent area data contains OS, Royal Mail and National Statistics data © Crown copyright
         and database rights 2026, used under the Open Government Licence.
       </p>
-      <p>For detailed advice tailored to your circumstances:</p>
+      <p>For free advice on your own situation:</p>
+      <HelpLines lines={adviceLines(nation)} />
+      <p>To check the figures or look for more:</p>
       <ul>
-        {northernIreland ? (
-        <li>
-          <strong>Advice NI</strong> — free independent advice
-        </li>
-        ) : (
-        <li>
-          <strong>Citizens Advice</strong> —{' '}
-          <a href="https://www.citizensadvice.org.uk" target="_blank" rel="noopener noreferrer">
-            citizensadvice.org.uk
-          </a>{' '}
-          or call 0800 144 8848
-        </li>
-        )}
         <li>
           <strong>Turn2us</strong> —{' '}
           <a href="https://www.turn2us.org.uk" target="_blank" rel="noopener noreferrer">

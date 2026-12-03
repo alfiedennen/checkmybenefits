@@ -6,6 +6,11 @@ import { GROUPS, viewOf, amount, valueText, type GroupId } from '../../engine/re
 import { ResultRow, tagClass } from './ResultRow.tsx'
 import { ApplyLink } from './ApplyLink.tsx'
 import { ConflictCard } from './ConflictCard.tsx'
+import { HelpLines } from '../HelpLines.tsx'
+import { adviceLines, linesFor } from '../../engine/helplines.ts'
+import { PUBLIC_FUNDS_URL } from '../../engine/cautions.ts'
+
+const [immigrationAdviser] = linesFor(['immigration_adviser'])
 
 interface Props {
   bundle: EntitlementBundle
@@ -29,6 +34,25 @@ export function BundleView({ bundle, facts, topics, onCorrect, onAddTopic, onCla
   return (
     <div className="bundle-view" aria-label="Your entitlements bundle">
       <div className="results-main">
+        {bundle.status_caution && (
+          <section className="results-card results-warning" aria-label="Your immigration status">
+            <h3>Check before you claim</h3>
+            <p>
+              You told us about a visa or your immigration status. We have not checked whether your status lets you claim.
+              If your visa says "no recourse to public funds", claiming some benefits can break its conditions and affect
+              later applications. We have marked those results.
+            </p>
+            <p><a href={PUBLIC_FUNDS_URL} target="_blank" rel="noopener noreferrer">What counts as public funds, on GOV.UK (opens in new tab)</a></p>
+            <p><a href={immigrationAdviser.url} target="_blank" rel="noopener noreferrer">{immigrationAdviser.name} (opens in new tab)</a></p>
+          </section>
+        )}
+        {bundle.nation_assumed && (
+          <section className="results-card results-warning" aria-label="Where you live">
+            <h3>These results are for England</h3>
+            <p>We do not know which part of the UK you live in. Scotland, Wales and Northern Ireland have different help.</p>
+            <button type="button" className="result-button" disabled={busy} onClick={() => onCorrect({ id: 'nation', label: 'Where you live', value: 'Not known' })}>Tell us where you live</button>
+          </section>
+        )}
         <section className="results-card results-summary" aria-label="Summary">
           {high > 0 ? (
             <>
@@ -36,6 +60,7 @@ export function BundleView({ bundle, facts, topics, onCorrect, onAddTopic, onCla
               <h2 className="results-total">{amount(low, high)} a year</h2>
               <p className="results-small">Not counting what you already get, one-off grants, loans or help only paid if needed.</p>
               {bundle.excludes_rent && <p className="results-small">Help with your rent through Universal Credit is not included, and could add much more.</p>}
+              {bundle.status_caution && <p className="results-small">This figure assumes you are allowed to claim public funds.</p>}
             </>
           ) : (
             <h2 className="results-total">{rows.length > 0 ? 'Here is what to look at' : 'We did not find anything'}</h2>
@@ -47,9 +72,10 @@ export function BundleView({ bundle, facts, topics, onCorrect, onAddTopic, onCla
               ))}
             </ul>
           ) : (
-            <p>
-              Check with <a href="https://www.citizensadvice.org.uk" target="_blank" rel="noopener noreferrer">Citizens Advice (opens in new tab)</a> for a fuller assessment.
-            </p>
+            <>
+              <p>For a fuller check, these give free advice:</p>
+              <HelpLines lines={adviceLines(bundle.nation_assumed ? undefined : bundle.nation)} />
+            </>
           )}
           <button type="button" className="result-button print-btn" onClick={() => window.print()}>Print / save as PDF</button>
         </section>
@@ -74,6 +100,7 @@ export function BundleView({ bundle, facts, topics, onCorrect, onAddTopic, onCla
                     <span>{[valueText(e), tag.toLowerCase()].filter(Boolean).join(' · ')}</span>
                     {e.why_this_matters && <span className="results-small">{e.why_this_matters}</span>}
                     {e.value_note && <span className="results-small">{e.value_note}</span>}
+                    {e.caution && <span className="results-small result-caution"><strong>Before you claim:</strong> {e.caution}</span>}
                   </div>
                   <ApplyLink url={e.application_url} method={e.application_method} />
                 </li>

@@ -451,6 +451,8 @@ function extractHousingTenure(text: string): PersonData['housing_tenure'] | unde
   if (/\b(?:sleeping|sleep)\s+rough\b/.test(lower)) return 'homeless'
   if (/\bsofa\s+surf(?:ing)?\b/.test(lower)) return 'homeless'
   if (/\brough\s+sleep(?:ing|er)?\b/.test(lower)) return 'homeless'
+  if (/\b(?:sleeping|living)\s+in\s+(?:my|the|a|our)\s+(?:car|van|tent)\b/.test(lower)) return 'homeless'
+  if (/\bnowhere\s+to\s+sleep\b/.test(lower)) return 'homeless'
   if (/\bhomeless\b/.test(lower)) return 'homeless'
   if (/\bnowhere\s+to\s+(?:go|live|stay)\b/.test(lower)) return 'homeless'
   if (/\bon\s+the\s+streets?\b/.test(lower)) return 'homeless'

@@ -1809,5 +1809,9 @@
   "https://www.nidirect.gov.uk/articles/child-funeral-fund": {
     "updated": null,
     "hash": "a38dd5db00f363dd"
+  },
+  "https://www.gov.uk/government/publications/public-funds--2/public-funds": {
+    "updated": "2025-04-09T00:01:04+01:00",
+    "hash": "78e3dc80f9c8ef3f"
   }
 }
