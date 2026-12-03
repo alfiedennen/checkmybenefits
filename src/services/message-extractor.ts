@@ -414,8 +414,31 @@ function extractRelationship(
   return undefined
 }
 
+const PARENTS = String.raw`(?:mum|mom|mam|mother|dad|father|parents?|folks)`
+/** "I live with my dad", "living at my parents' home". Not "my mum lives with me" */
+const IN_PARENTS_HOME = new RegExp(
+  String.raw`(?:^|[.!?;,]\s*|\b(?:i|i'm|i am|i've|i have|we|we're|we've|and|now|currently|am)\s+)(?:\d+\s+and\s+)?(?:(?:still|currently|now|back)\s+)*` +
+  String.raw`(?:live|living|stay|staying|moved(?:\s+back)?)\s+(?:back\s+)?(?:in\s+)?(?:home\s+)?` +
+  String.raw`(?:with\s+(?:my\s+)?${PARENTS}\b|(?:at|in)\s+(?:my\s+)?${PARENTS}(?:'s|s'|')?\s+(?:home|house|place|flat)\b|(?:at|with)\s+(?:my\s+)?${PARENTS}(?:'s|s')(?!\s+\w))`,
+)
+const PARENTS_OWN_IT = new RegExp(String.raw`\bmy\s+${PARENTS}(?:\s+and\s+(?:my\s+)?${PARENTS})?\s+owns?\s+(?:the|this|our)\s+(?:house|home|flat|property)\b`)
+/** The parent is the landlord and lives somewhere else */
+const PARENT_ELSEWHERE = /(?:\bnot|n't)\s+(?:\w+\s+)?(?:present|there|here)\b|(?:\bnot|n't|\bnever)\s+(?:\w+\s+)?lives?\s+(?:there|here|with)\b|\blives?\s+(?:elsewhere|abroad|somewhere else)\b/
+const OWN_HOME = /\b(?:i|we)\s+(?:own|have\s+a\s+mortgage|pay\s+(?:the|a|our)\s+mortgage)\b|\b(?:my|our)\s+(?:own\s+)?(?:house|flat|mortgage|tenancy)\b/
+
+/** Whose home it is, where a parent comes into it. A parent in the home pays its bills, rent or no rent */
+function parentsHome(lower: string): PersonData['housing_tenure'] | undefined {
+  const said = lower.replace(/’/g, "'")
+  const theirs = PARENTS_OWN_IT.test(said)
+  if (theirs && PARENT_ELSEWHERE.test(said)) return /\brent\w*\b|\blandlord\b/.test(said) ? 'rent_private' : undefined
+  if (OWN_HOME.test(said) || /\bused\s+to\b|\bany\s?more\b/.test(said)) return undefined
+  return affirms(said, IN_PARENTS_HOME) ? 'living_with_family' : undefined
+}
+
 function extractHousingTenure(text: string): PersonData['housing_tenure'] | undefined {
   const lower = text.toLowerCase()
+  const family = parentsHome(lower)
+  if (family) return family
   if (/\bmortgage\b/.test(lower)) return 'mortgage'
   if (/\b(?:rent|renting)\s*(?:from\s*)?(?:the\s*)?council\b/.test(lower)) return 'rent_social'
   if (/\bcouncil\s+(?:flat|house|property)\b/.test(lower)) return 'rent_social'
