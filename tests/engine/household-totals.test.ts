@@ -16,7 +16,7 @@ async function run(facts: Partial<PersonData>) {
     ...bundle.independent_entitlements,
   ]
   const line = (id: string) => all.find((e) => e.id === id)
-  return { total: bundle.total_estimated_annual_value, line }
+  return { total: bundle.total_estimated_annual_value, line, excludesRent: bundle.excludes_rent }
 }
 
 const married = 'couple_married' as const
@@ -121,6 +121,14 @@ describe('rules the re-mark caught', () => {
 })
 
 describe('household totals', () => {
+  it('warns that rent help is left out only when Universal Credit is newly suggested', async () => {
+    const renter = { age: 52, relationship_status: 'single' as const, employment_status: 'unemployed' as const, income_band: 'under_7400' as const, gross_annual_income: 0, housing_tenure: 'rent_private' as const }
+    expect((await run(renter)).excludesRent).toBe(true)
+    expect((await run({ ...renter, claimed_benefits: ['universal_credit'] })).excludesRent).toBeUndefined()
+    expect((await run({ ...renter, claimed_benefits: ['housing_benefit_legacy'] })).excludesRent).toBeUndefined()
+    expect((await run({ ...renter, housing_tenure: 'mortgage' })).excludesRent).toBeUndefined()
+  })
+
   it('stays modest for a working couple expecting a first baby', async () => {
     const { total, line } = await run({ age: 30, relationship_status: married, employment_status: 'employed', income_band: 'under_25000', gross_annual_income: 22000, is_pregnant: true, expecting_first_child: true, housing_tenure: 'rent_private' })
     expect(total.high).toBeLessThan(4000)

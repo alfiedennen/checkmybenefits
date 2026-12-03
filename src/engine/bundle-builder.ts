@@ -186,7 +186,9 @@ export async function buildBundle(
     action_plan: actionPlan,
     already_claiming: alreadyClaiming.length > 0 ? alreadyClaiming : undefined,
     rent_advice: rentAdvice,
-    excludes_rent: isRenting(person) && (claimed.has('universal_credit') || eligibleIds.has('universal_credit')) || undefined,
+    // Only for Universal Credit we are suggesting: someone already getting it, or
+    // Housing Benefit, may have their rent help in place
+    excludes_rent: (isRenting(person) && eligibleIds.has('universal_credit') && !claimed.has('universal_credit') && !claimed.has('housing_benefit_legacy')) || undefined,
   }
 }
 

@@ -667,3 +667,17 @@ describe('mergeExtraction', () => {
     expect(result.income_band).toBe('under_7400')
   })
 })
+
+describe('saying you are in work', () => {
+  it.each(["We're both working", 'We’re both working', 'We both work', 'My partner and I are both working', 'Both of us have jobs', "I'm currently working", "I've got a part-time job"])('reads %s as employed', (text) => {
+    expect(extractFromMessage(text).employment_status).toBe('employed')
+  })
+
+  it.each(["We're both not working", "I'm not currently working", "We're not both working", "I'm working on my CV", "I'm working out what I can claim", "I haven't got a job"])('does not read %s as employed', (text) => {
+    expect(extractFromMessage(text).employment_status).not.toBe('employed')
+  })
+
+  it('keeps self-employment', () => {
+    expect(extractFromMessage("We're both working, I'm self-employed").employment_status).toBe('self_employed')
+  })
+})
