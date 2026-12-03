@@ -1,9 +1,19 @@
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime'
+import { DynamoDBClient, UpdateItemCommand } from '@aws-sdk/client-dynamodb'
 import { callerOf, createLimiter, readRequest } from './limit.mjs'
+import { MAX_OUTPUT_TOKENS, createMeter, mostItCouldCost, whatItCost } from './spend.mjs'
 
 const client = new BedrockRuntimeClient({ region: 'eu-west-2' })
 const MODEL_ID = 'amazon.nova-lite-v1:0'
 const allow = createLimiter()
+const database = new DynamoDBClient({ region: 'eu-west-2' })
+const meter = process.env.SPEND_TABLE
+  ? createMeter({
+      update: (input) => database.send(new UpdateItemCommand(input)),
+      table: process.env.SPEND_TABLE,
+      capUsd: Number(process.env.DAILY_CAP_USD) || 5,
+    })
+  : null
 
 export async function handler(event) {
   // Handle CORS preflight
@@ -24,6 +34,21 @@ export async function handler(event) {
     if (request.error) return response(request.status, { error: request.error })
     const { system } = request
 
+    let reserved
+    if (meter) {
+      // The words in capitals are what the CloudWatch alarm looks for
+      try {
+        reserved = await meter.reserve(mostItCouldCost(request))
+      } catch (err) {
+        console.error('SPEND_METER_FAILED', err)
+        return response(503, { error: 'Chat is unavailable' })
+      }
+      if (!reserved) {
+        console.error('SPEND_CAP_REACHED')
+        return response(429, { error: "Today's limit has been reached" })
+      }
+    }
+
     const bedrockMessages = request.messages.map((m) => ({
       role: m.role,
       content: [{ text: m.content }],
@@ -33,14 +58,19 @@ export async function handler(event) {
       modelId: MODEL_ID,
       system: [{ text: system }],
       messages: bedrockMessages,
-      inferenceConfig: { maxTokens: 4096, temperature: 0.7 },
+      inferenceConfig: { maxTokens: MAX_OUTPUT_TOKENS, temperature: 0.7 },
       guardrailConfig: {
         guardrailIdentifier: process.env.GUARDRAIL_ID,
         guardrailVersion: process.env.GUARDRAIL_VERSION,
       },
     })
 
+    // If the call fails, what was set aside stays counted
     const result = await client.send(command)
+    if (reserved && result.usage) {
+      const reply = result.output?.message?.content?.map((block) => block.text ?? '').join('') ?? ''
+      await reserved.settle(whatItCost(request, result.usage, reply)).catch((err) => console.error('SPEND_METER_FAILED', err))
+    }
 
     // Handle guardrail intervention
     if (result.stopReason === 'guardrail_intervened') {

@@ -179,13 +179,22 @@ resource "aws_lambda_function" "chat" {
   runtime          = "nodejs22.x"
   memory_size      = 256
   timeout          = 30
-  source_code_hash = filebase64sha256("${path.module}/../lambda/chat/chat-lambda.zip")
 
   environment {
     variables = {
       GUARDRAIL_ID      = aws_bedrock_guardrail.chat.guardrail_id
       GUARDRAIL_VERSION = aws_bedrock_guardrail_version.chat.version
+      SPEND_TABLE       = aws_dynamodb_table.chat_spend.name
+      DAILY_CAP_USD     = var.daily_cap
     }
+  }
+  # The most copies that can run at once
+  reserved_concurrent_executions = 10
+
+  # The deploy workflow publishes the code. Without this, an apply would replace
+  # it with whatever zip happens to be on the machine
+  lifecycle {
+    ignore_changes = [filename, source_code_hash]
   }
 }
 
@@ -318,12 +327,17 @@ resource "aws_lambda_function" "missing_benefit" {
   runtime          = "nodejs22.x"
   memory_size      = 256
   timeout          = 30
-  source_code_hash = filebase64sha256("${path.module}/../lambda/missing-benefit/missing-benefit-lambda.zip")
 
   environment {
     variables = {
       MISSING_BENEFIT_API_KEY = var.missing_benefit_api_key
     }
+  }
+
+  # The deploy workflow publishes the code. Without this, an apply would replace
+  # it with whatever zip happens to be on the machine
+  lifecycle {
+    ignore_changes = [filename, source_code_hash]
   }
 }
 
@@ -834,13 +848,18 @@ resource "aws_lambda_function" "email_forwarder" {
   runtime          = "nodejs22.x"
   memory_size      = 128
   timeout          = 10
-  source_code_hash = filebase64sha256("${path.module}/../lambda/email-forwarder/email-forwarder.zip")
 
   environment {
     variables = {
       FORWARD_TO  = var.alert_email
       EMAIL_BUCKET = aws_s3_bucket.email.id
     }
+  }
+
+  # The deploy workflow publishes the code. Without this, an apply would replace
+  # it with whatever zip happens to be on the machine
+  lifecycle {
+    ignore_changes = [filename, source_code_hash]
   }
 }
 
@@ -971,4 +990,89 @@ resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
   }
 
   alarm_actions = [aws_sns_topic.cost_alerts.arn]
+}
+
+# -----------------------------------------------------------------------------
+# Daily spend limit on the model: lambda/chat/spend.mjs refuses calls once the
+# day's total reaches var.daily_cap
+# -----------------------------------------------------------------------------
+
+resource "aws_dynamodb_table" "chat_spend" {
+  name         = "checkmybenefits-chat-spend"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "day"
+
+  attribute {
+    name = "day"
+    type = "S"
+  }
+
+  ttl {
+    attribute_name = "expires"
+    enabled        = true
+  }
+}
+
+resource "aws_iam_role_policy" "lambda_spend" {
+  name = "chat-spend"
+  role = aws_iam_role.lambda.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "dynamodb:UpdateItem"
+        Resource = aws_dynamodb_table.chat_spend.arn
+      }
+    ]
+  })
+}
+
+resource "aws_cloudwatch_log_metric_filter" "spend_cap" {
+  name           = "checkmybenefits-spend-cap"
+  log_group_name = "/aws/lambda/${aws_lambda_function.chat.function_name}"
+  pattern        = "?SPEND_CAP_REACHED ?SPEND_METER_FAILED"
+
+  metric_transformation {
+    name      = "SpendCapRefusals"
+    namespace = "CheckMyBenefits"
+    value     = "1"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "spend_cap" {
+  alarm_name          = "checkmybenefits-daily-spend-cap"
+  alarm_description   = "The chat model is switched off: today's spend limit was reached, or the spend total could not be kept"
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 1
+  metric_name         = aws_cloudwatch_log_metric_filter.spend_cap.metric_transformation[0].name
+  namespace           = "CheckMyBenefits"
+  period              = 60
+  statistic           = "Sum"
+  threshold           = 0
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.cost_alerts.arn]
+}
+
+# AWS's own count of the same money, hours behind, in case ours is wrong
+resource "aws_budgets_budget" "bedrock_daily" {
+  name         = "checkmybenefits-bedrock-daily"
+  budget_type  = "COST"
+  limit_amount = var.daily_cap
+  limit_unit   = "USD"
+  time_unit    = "DAILY"
+
+  cost_filter {
+    name   = "Service"
+    values = ["Amazon Bedrock"]
+  }
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 100
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = [var.alert_email]
+  }
 }

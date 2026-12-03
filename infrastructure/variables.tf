@@ -27,3 +27,9 @@ variable "missing_benefit_api_key" {
   type        = string
   sensitive   = true
 }
+
+variable "daily_cap" {
+  description = "The most the chat model may cost in one day, in USD"
+  type        = string
+  default     = "5"
+}
