@@ -8,8 +8,8 @@ export function PrivacyBanner() {
   return (
     <div className="privacy-banner" role="status">
       <p>
-        We don't store your information. This conversation exists only in your browser.
-        No data is saved when you close this page.
+        We don't store your conversation, and it goes when you close this page. What you type
+        is sent to an AI model so we can understand it.
       </p>
       <button
         className="privacy-banner-dismiss"

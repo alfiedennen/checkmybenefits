@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { lookupPostcode, lookupOutcode, countryToNation } from '../../src/services/postcodes.ts'
 
 describe('postcodes service', () => {
@@ -226,5 +226,21 @@ describe('postcodes service', () => {
 
       vi.unstubAllGlobals()
     })
+  })
+})
+
+describe('a postcode the service does not know', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('falls back to the district, so a Scot is not taken for English', async () => {
+    vi.stubGlobal('fetch', async (url: string) => url.includes('/outcodes/HS1')
+      ? new Response(JSON.stringify({ status: 200, result: { outcode: 'HS1', country: ['Scotland'], admin_district: ['Na h-Eileanan Siar'] } }))
+      : new Response('{}', { status: 404 }))
+    expect(await lookupPostcode('HS1 2AB')).toMatchObject({ country: 'Scotland', partial: true })
+  })
+
+  it('gives nothing when the district is unknown too', async () => {
+    vi.stubGlobal('fetch', async () => new Response('{}', { status: 404 }))
+    expect(await lookupPostcode('ZZ99 9ZZ')).toBeNull()
   })
 })

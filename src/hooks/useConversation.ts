@@ -3,7 +3,10 @@ import type { QuickReply } from '../types/conversation.ts'
 import type { PersonData } from '../types/person.ts'
 import { conversationReducer, createInitialState } from '../engine/state-machine.ts'
 import { buildBundle } from '../engine/bundle-builder.ts'
-import { createSession, runTurn, type TurnDeps } from '../engine/turn.ts'
+import { createSession, runTurn, correctFact, addTopic, markClaimed, type Session, type TurnDeps, type TurnResult } from '../engine/turn.ts'
+import { forModel, correctionForModel } from '../engine/private.ts'
+import type { TopicId } from '../engine/topics.ts'
+import type { Fact } from '../types/conversation.ts'
 import { sendMessage } from '../services/ai.ts'
 import { lookupPostcode, countryToNation } from '../services/postcodes.ts'
 import { getDeprivationDecile } from '../services/deprivation.ts'
@@ -39,11 +42,12 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-/** Nation, council and deprivation details for a postcode. Defaults to England if the lookup fails. */
+/** Nation, council and deprivation details for a postcode. If the lookup fails: Northern Ireland for a BT postcode, otherwise England. */
 async function postcodeDetails(postcode: string): Promise<Partial<PersonData>> {
+  const assumed: Partial<PersonData> = { nation: /^\s*BT\d/i.test(postcode) ? 'northern_ireland' : 'england' }
   try {
     const result = await lookupPostcode(postcode)
-    if (!result) return { nation: 'england' }
+    if (!result) return assumed
     const decile = result.lsoa ? getDeprivationDecile(result.lsoa) : null
     return {
       nation: countryToNation(result.country),
@@ -53,7 +57,7 @@ async function postcodeDetails(postcode: string): Promise<Partial<PersonData>> {
       postcode_partial: result.partial || undefined,
     }
   } catch {
-    return { nation: 'england' }
+    return assumed
   }
 }
 
@@ -80,18 +84,19 @@ export function useConversation() {
 
   const sessionRef = useRef(createSession())
 
-  const handleSendMessage = useCallback(async (text: string) => {
-    dispatch({ type: 'ADD_USER_MESSAGE', content: text })
+  const busyRef = useRef(false)
+
+  /** Records what the person did, runs one step of the conversation and shows what came of it */
+  const step = useCallback(async (said: string, run: (session: Session, deps: TurnDeps) => Promise<TurnResult>, withheld?: string) => {
+    if (busyRef.current) return
+    busyRef.current = true
+    // If this step fails, the question they were on must still be answerable
+    const last = [...stateRef.current.messages].reverse().find((m) => m.role === 'assistant')
+    const still = { quickReplies: last?.quickReplies, tickList: last?.tickList, canFinish: last?.canFinish }
+    dispatch({ type: 'ADD_USER_MESSAGE', content: said, forModel: withheld })
     dispatch({ type: 'SET_LOADING', isLoading: true })
 
-    // Offline check
-    if (!navigator.onLine) {
-      dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: OFFLINE_MESSAGE })
-      dispatch({ type: 'SET_LOADING', isLoading: false })
-      return
-    }
-
-    const history = [...stateRef.current.messages, { id: 'pending', role: 'user' as const, content: text, timestamp: Date.now() }]
+    const history = [...stateRef.current.messages, { id: 'pending', role: 'user' as const, content: said, forModel: withheld, timestamp: Date.now() }]
     const deps: TurnDeps = {
       // Send with timeout + 1 retry
       callModel: async (_text, context) => {
@@ -108,19 +113,58 @@ export function useConversation() {
     }
 
     try {
-      const result = await runTurn(sessionRef.current, text, deps)
+      // Offline check
+      if (!navigator.onLine) {
+        dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: OFFLINE_MESSAGE, ...still })
+        return
+      }
+      const result = await run(sessionRef.current, deps)
       sessionRef.current = result.session
-      dispatch({ type: 'UPDATE_PERSON_DATA', data: result.session.person })
+      dispatch({ type: 'SET_PERSON', person: result.session.person })
       dispatch({ type: 'SET_SITUATIONS', situations: result.session.situations })
       dispatch({ type: 'SET_STAGE', stage: result.session.complete ? 'complete' : 'questions' })
       if (result.bundle) dispatch({ type: 'SET_BUNDLE', bundle: result.bundle })
-      dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: result.reply.content, quickReplies: result.reply.quickReplies })
+      // Results built on a fact being corrected must not stay on screen
+      else if (!result.session.complete) dispatch({ type: 'CLEAR_BUNDLE' })
+      dispatch({ type: 'ADD_ASSISTANT_MESSAGE', ...result.reply })
     } catch (error) {
       console.error('Conversation error:', error)
-      dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: BUNDLE_ERROR_MESSAGE })
+      dispatch({ type: 'ADD_ASSISTANT_MESSAGE', content: BUNDLE_ERROR_MESSAGE, ...still })
       dispatch({ type: 'SET_ERROR', error: 'Failed to get response' })
     } finally {
+      busyRef.current = false
       dispatch({ type: 'SET_LOADING', isLoading: false })
+    }
+  }, [])
+
+  const handleSendMessage = useCallback(
+    (text: string) => step(text, (session, deps) => runTurn(session, text, deps), forModel(sessionRef.current.pending?.id, text)),
+    [step],
+  )
+
+  const handleCorrect = useCallback(
+    (fact: Fact) => step(`${fact.remove ? 'Remove' : 'Change'}: ${fact.label}`, (session, deps) => correctFact(session, fact.id, deps), correctionForModel(fact.id)),
+    [step],
+  )
+
+  const handleAddTopic = useCallback(
+    (id: TopicId, label: string) => step(`Also check: ${label}`, (session, deps) => addTopic(session, id, deps), forModel('topics', label) === undefined ? undefined : 'Also check: another topic'),
+    [step],
+  )
+
+  // Done in place: adding to the conversation would scroll them away from the results
+  const handleClaim = useCallback(async (id: string) => {
+    if (busyRef.current) return
+    busyRef.current = true
+    try {
+      const result = await markClaimed(sessionRef.current, id, { buildBundle })
+      sessionRef.current = result.session
+      dispatch({ type: 'SET_PERSON', person: result.session.person })
+      if (result.bundle) dispatch({ type: 'SET_BUNDLE', bundle: result.bundle })
+    } catch (error) {
+      console.error('Could not update the results:', error)
+    } finally {
+      busyRef.current = false
     }
   }, [])
 
@@ -135,5 +179,8 @@ export function useConversation() {
     state,
     handleSendMessage,
     handleQuickReply,
+    handleCorrect,
+    handleAddTopic,
+    handleClaim,
   }
 }

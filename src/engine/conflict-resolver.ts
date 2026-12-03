@@ -1,7 +1,7 @@
 import type { ConflictEdge, ConflictResolution } from '../types/entitlements.ts'
 import type { PersonData } from '../types/person.ts'
 import type { PolicyEngineCalculatedBenefits } from '../types/policyengine.ts'
-import { pensionAgeStatus } from './state-pension-age.ts'
+import { pensionAgeStatus, isPensionAge } from './state-pension-age.ts'
 
 const NEAR_PENSION_AGE_ADVICE =
   'State Pension age is rising from 66 to 67, so which applies depends on your date of birth. Check yours at gov.uk/state-pension-age.'
@@ -38,6 +38,11 @@ function resolveSpecificConflict(
   personData: PersonData,
   peResults?: PolicyEngineCalculatedBenefits | null,
 ): ConflictResolution | null {
+  // Where one is for the person and the other for someone they care for, there is nothing to choose
+  const forCaredFor = hasIds(idA, idB, 'pension_credit', 'universal_credit') || hasIds(idA, idB, 'pip', 'attendance_allowance')
+  if (forCaredFor && personData.cared_for_person && isPensionAge(personData.cared_for_person.age) &&
+      personData.age !== undefined && pensionAgeStatus(personData.age) === 'under') return null
+
   switch (true) {
     case hasIds(idA, idB, 'tax_free_childcare', 'universal_credit'):
       return resolveTfcVsUc(personData, peResults)

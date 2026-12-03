@@ -3,6 +3,7 @@ import { createSession, runTurn, acknowledgement, trustedModelData, type Session
 import { readAnswer, readIncome, nextQuestion, type QuestionId } from '../../src/engine/questions.ts'
 import { buildBundle } from '../../src/engine/bundle-builder.ts'
 import { createEmptyPerson } from '../../src/types/person.ts'
+import { topicQuestion } from '../../src/engine/topics.ts'
 import type { PersonData } from '../../src/types/person.ts'
 import type { AIResponse } from '../../src/services/ai.ts'
 
@@ -25,7 +26,8 @@ async function converse(opening: string, answers: Partial<Record<QuestionId, str
   for (let i = 0; i < 20 && result.session.pending; i++) {
     const id = result.session.pending.id
     asked.push(id)
-    const reply = answers[id]
+    // Unless a test says otherwise, the tick screen and its questions are passed over
+    const reply = answers[id] ?? (id === 'topics' || topicQuestion(id) ? 'Skip' : undefined)
     if (reply === undefined) throw new Error(`No answer prepared for "${id}": ${result.session.pending.message}`)
     result = await runTurn(result.session, reply, d)
   }
@@ -84,8 +86,10 @@ describe('other households', () => {
     const r = await converse("I've just lost my job and I have two children", {
       age: '34', household: 'Me and my partner', children_ages: '3 and 7', income: '£12,500 to £25,000',
       housing: 'Rent from council or housing association', health: 'No', savings: 'No', postcode: 'LS1 1BA',
-      existing_claims: 'None', full_postcode: 'Skip',
+      existing_claims: 'None', rent_amount: '£600', full_postcode: 'Skip',
     }, d)
+    expect(r.asked).toContain('rent_amount')
+    expect(r.session.person.monthly_rent).toBe(600)
     expect(r.asked).toContain('children_ages')
     expect(r.session.person.children.map((c) => c.age)).toEqual([3, 7])
     expect(ids(r)).toContain('child_benefit')
@@ -274,7 +278,7 @@ describe('income the model reports', () => {
   })
 
   it('accepts a bare figure in reply to the income question', () => {
-    expect(trustedModelData({ gross_annual_income: 28000 }, 'roughly 28 between the two of us I think', {}, true)).toEqual({ gross_annual_income: 28000 })
+    expect(trustedModelData({ gross_annual_income: 28000 }, 'roughly 28 between the two of us I think', {}, 'income')).toEqual({ gross_annual_income: 28000 })
   })
 
   it('takes its band from the amount, not from the model', async () => {
@@ -303,5 +307,32 @@ describe('a reply the safety filter blocked', () => {
 
   it('leaves the notice about the message itself', () => {
     expect(acknowledgement('I can only help with questions about UK benefits and entitlements. Please rephrase your question.')).toContain('UK benefits')
+  })
+})
+
+describe('details the model leaves out', () => {
+  it('reads a child with no disability award as having none', () => {
+    const bare = { children: [{ age: 3 }, { age: 17 }], cared_for_person: { relationship: 'parent', age: 80 } } as unknown as Partial<PersonData>
+    const trusted = trustedModelData(bare, 'My kids are 3 and 17 and I care for my mum who is 80', {})
+    expect(trusted.children).toEqual([
+      { age: 3, has_additional_needs: false, disability_benefit: 'none', in_education: false },
+      { age: 17, has_additional_needs: false, disability_benefit: 'none', in_education: true },
+    ])
+    expect(trusted.cared_for_person?.disability_benefit).toBe('none')
+  })
+})
+
+describe('model data that breaks the shape', () => {
+  const text = 'My kids are 5 and 8'
+  it.each<[string, unknown]>([['a number', 2], ['a null entry', [null]], ['bare ages', [5, 8]], ['empty entries', [{}]]])('ignores children given as %s', (_what, children) => {
+    expect(trustedModelData({ children } as unknown as Partial<PersonData>, text, {}).children).toBeUndefined()
+  })
+
+  it('treats an unknown award as none, and drops what only a postcode lookup may set', () => {
+    const odd = { children: [{ age: 5, disability_benefit: '' }], disability_benefit_received: 'yes', local_authority: 'Hackney' } as unknown as Partial<PersonData>
+    const trusted = trustedModelData(odd, text, {})
+    expect(trusted.children?.[0].disability_benefit).toBe('none')
+    expect(trusted.disability_benefit_received).toBeUndefined()
+    expect(trusted.local_authority).toBeUndefined()
   })
 })

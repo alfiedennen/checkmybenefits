@@ -4,7 +4,7 @@ A conversational web app that helps UK citizens discover what benefits and suppo
 
 **Live:** [checkmybenefits.uk](https://checkmybenefits.uk)
 
-**Status:** V1.0 — 76 entitlements across England, Wales and Scotland. 48 eligibility rules. 647 deterministic tests + 105 single-turn + 23 multi-turn AI evals. Precise Council Tax Reduction calculations via MissingBenefit MCP server. Auto-updating benefit rates. Bedrock Guardrails for content safety.
+**Status:** V1.1 (in preparation) — 329 entries across England, Wales, Scotland and Northern Ireland, with deterministic eligibility rules, council-specific Council Tax figures via the MissingBenefit MCP server, benefit rates and source pages re-read on a schedule, and Bedrock Guardrails for content safety.
 
 ## What It Does
 
@@ -27,7 +27,7 @@ The gateway cascade — "claim X first because it unlocks Y and Z" — is the co
 
 ## Situations Covered
 
-Any life situation is supported. The engine evaluates all 76 entitlements across DWP, HMRC, NHS, DfE, DfT, MoJ, and devolved nation schemes (Wales, Scotland) based on the user's data. Common situations include:
+Any life situation is supported. The engine evaluates the whole catalogue (government departments, the NHS, councils and the Welsh, Scottish and Northern Ireland schemes) based on the user's data. Common situations include:
 
 | Situation | Example trigger | Key entitlements |
 |-----------|----------------|-----------------|
@@ -104,6 +104,10 @@ The chat API is protected by a Bedrock Guardrail that runs server-side, filterin
 - **PII blocking** — NI numbers, credit/debit card numbers, NHS numbers
 - **Profanity filter** — AWS managed word list
 
+### Limits on the chat service
+
+The page calls the chat service without signing in, so two limits bound what anyone can run up. API Gateway throttles each route to 2 requests a second (burst 20) for the whole service, set in `infrastructure/main.tf` and applied with `terraform apply` (the deploy workflow does not run Terraform). `lambda/chat/limit.mjs` allows one connection 60 requests in 10 minutes and caps the size of a request. A refused request gets a 429 and the app carries on without the model.
+
 ### Cost Monitoring
 
 Bedrock spend is tracked with a $50/month budget and email alerts:
@@ -119,13 +123,14 @@ Bedrock spend is tracked with a $50/month budget and email alerts:
 | `deploy.yml` | Push to `main` | Build site, sync to S3, invalidate CloudFront, deploy Lambdas (chat + CTR + email) |
 | `eval.yml` | Weekly + manual | Run 105 single-turn + 23 multi-turn AI evals + MB comparison eval |
 | `update-rates.yml` | Weekly cron + on demand | Fetch GOV.UK benefit rates, validate, open a pull request if changed |
+| `check-pages.yml` | Weekly cron | Re-read the pages entries rest on and keep one issue listing what changed, closed or fell due |
 | `check-dwp-feed.yml` | Daily cron | Check whether our rates are behind the current tax year, trigger the update if so |
 
 ### Rate Auto-Update Pipeline
 
 Benefit rates are kept current by an automated pull request:
 
-1. **Weekly cron** — `scripts/update-rates.ts` fetches the GOV.UK Content API and parses 41 rate values. Any expected value it cannot find is reported (and fails the job) rather than silently keeping last year's figure
+1. **Weekly cron** — `scripts/update-rates.ts` fetches the GOV.UK Content API and parses rate values, and re-reads every figure listed with its page in `scripts/rate-sources.json`, waiting between requests as long as each site asks. Any expected value it cannot find is reported (and fails the job) rather than silently keeping last year's figure
 2. **Daily rates watch** — `scripts/check-dwp-feed.ts` checks whether the rates file is labelled with an older tax year than the current one (new rates take effect on 6 April) and triggers the update straight away
 3. **Validation** — `scripts/validate-rates.ts` checks parsed values against expected ranges
 4. **Pull request** — If rates changed and pass validation and the test suite, the job pushes the `automation/update-benefit-rates` branch and opens a pull request listing every change. `main` is protected, so the job cannot commit to it directly. **Merging the pull request deploys the new rates**
@@ -170,7 +175,7 @@ npm run dev:full
 | `npm run dev:full` | Both dev server + API proxy |
 | `npm run build` | TypeScript compile + Vite production build |
 | `npm run preview` | Preview production build locally |
-| `npm test` | Run unit tests (Vitest, 647 tests) |
+| `npm test` | Run unit tests (Vitest) |
 | `npm run test:watch` | Watch mode tests |
 | `npm run eval` | Run 105 single-turn AI eval scenarios (requires Bedrock) |
 | `npm run eval:multi-turn` | Run 23 multi-turn AI eval scenarios (requires Bedrock) |
@@ -217,7 +222,7 @@ src/
 │
 ├── engine/                     # Entitlement engine (deterministic)
 │   ├── bundle-builder.ts       # Orchestrator: eligibility → values → cascade → conflicts → plan
-│   ├── eligibility-rules.ts    # 48 rules covering 76 entitlements
+│   ├── eligibility-rules.ts    # Core eligibility rules (more in the *-rules.ts files)
 │   ├── cascade-resolver.ts     # Groups entitlements by gateway dependency
 │   ├── conflict-resolver.ts    # Resolves mutually exclusive entitlements
 │   ├── value-estimator.ts      # Calculates estimated annual values from benefit rates
@@ -247,7 +252,7 @@ src/
 │   └── policyengine.ts         # PE API types
 │
 ├── data/
-│   ├── entitlements.json       # 76 entitlements (England/Wales/Scotland), 45 dependency edges, 5 conflicts
+│   ├── entitlements.json       # The catalogue, dependency edges and conflicts
 │   ├── benefit-rates.json      # GOV.UK rates for 2025–26 (auto-updated)
 │   ├── imd-lookup.json         # 41K LSOA/data zone → deprivation decile (IMD 2019 + WIMD 2025 + SIMD 2020v2)
 │   └── quick-replies.ts        # Suggested quick reply options
@@ -268,7 +273,7 @@ tests/
 │   ├── conversation-replay.test.ts # 12 multi-turn conversation replays (deterministic)
 │   ├── policyengine-integration.test.ts
 │   ├── persona-scenarios.test.ts
-│   └── entitlement-matrix.test.ts  # 134 matrix tests (all 76 entitlements × 3 nations)
+│   └── entitlement-matrix.test.ts  # Entitlements tested across nations
 ├── services/
 │   ├── message-extractor.test.ts
 │   ├── missing-benefit.test.ts     # 31 MissingBenefit service tests
@@ -329,7 +334,7 @@ The app decides what to ask; the model only understands what people say.
 
 When the conversation reaches `complete`, `buildBundle()` runs:
 
-1. **Eligibility check** — Run deterministic rules against PersonData for all 76 entitlements (filtered by nation)
+1. **Eligibility check** — Run deterministic rules against PersonData for the catalogue (filtered by nation)
 2. **CTR enrichment** — If Council Tax Reduction is eligible and a postcode is available, call the MissingBenefit MCP server for a precise council-specific calculation (silent fallback to heuristic range on failure)
 3. **Value estimation** — Calculate estimated annual value using GOV.UK benefit rates (or precise MB values for CTR)
 4. **Cascade resolution** — Group entitlements by their gateway (what unlocks what)
@@ -361,7 +366,7 @@ Claiming Pension Credit first can unlock £3,000–5,000+ in additional entitlem
 
 The master data file defines:
 
-- **76 entitlements** with eligibility rules, application methods, GOV.UK URLs, difficulty ratings, nation availability
+- **Entries** with eligibility rules, application methods, GOV.UK URLs, difficulty ratings, nation availability
 - **45 dependency edges** — which entitlements unlock which (gateway, strengthens, qualifies)
 - **5 conflict edges** — mutually exclusive pairs with resolution logic
 - **10+ situations** with trigger phrases and primary/secondary entitlements
@@ -369,11 +374,11 @@ The master data file defines:
 
 ### benefit-rates.json
 
-Current GOV.UK rates (auto-updated weekly). Covers 31+ rate values across all major benefits including Welsh and Scottish schemes.
+Current rates for all four nations, re-read weekly. A test requires every figure to be re-read automatically or listed as worked by hand.
 
 ### imd-lookup.json
 
-40,959 LSOA/data zone to deprivation decile mappings across three nations: English IMD 2019, Welsh WIMD 2025, and Scottish SIMD 2020v2. Used to boost eligibility confidence for area-based schemes (ECO4, Warm Home Discount, Flying Start Wales, disadvantaged childcare).
+40,959 LSOA/data zone to deprivation decile mappings across three nations: English IMD 2019, Welsh WIMD 2025, and Scottish SIMD 2020v2. Used to boost eligibility confidence for area-based schemes (such as Flying Start Wales).
 
 ## Testing
 
@@ -381,7 +386,7 @@ The project has four test layers providing comprehensive coverage of both the de
 
 | Layer | Count | What it tests | Runs |
 |-------|-------|---------------|------|
-| Deterministic tests (Vitest) | 647 | Engine, extraction, postcodes, CTR enrichment, prompt guardrails, entitlement matrix | Every push |
+| Deterministic tests (Vitest) | 1,200+ | Engine, extraction, postcodes, CTR enrichment, prompt guardrails, entitlement matrix | Every push |
 | Single-turn AI evals | 105 | LLM extraction quality across 21 categories | Weekly + manual |
 | Multi-turn AI evals | 23 | Full AI conversation management (field collection, gate compliance) | Weekly + manual |
 | MB comparison eval | 23 | Our engine vs MissingBenefit MCP server agreement on entitlements | Weekly + manual |
@@ -391,8 +396,8 @@ The project has four test layers providing comprehensive coverage of both the de
 
 | Metric | Value |
 |--------|-------|
-| Entitlements tested | 76/76 (all directly tested via matrix) |
-| Nations tested | England, Wales, Scotland (all entitlements × all nations) |
+| Nations tested | England, Wales, Scotland, Northern Ireland |
+| Facts found on 49 test messages | 99.7% on the messages the rules were tuned against (3 December 2026) |
 | Deterministic test runtime | <1s (no API calls) |
 | Single-turn AI eval score | **96.1%** (105/105 pass, model + code fallback) |
 | Multi-turn AI eval score | **96.2%** (16/16 pass) |
@@ -407,7 +412,7 @@ The question planner asks for age, household, work, income, housing and postcode
 ### Running Tests
 
 ```bash
-npm test                  # 647 deterministic tests (Vitest)
+npm test                  # deterministic tests (Vitest)
 npm run eval              # 105 single-turn AI eval scenarios (requires Bedrock)
 npm run eval:multi-turn   # 23 multi-turn AI eval scenarios (requires Bedrock)
 npm run eval:mb-comparison # MissingBenefit comparison eval (requires API key)
@@ -464,7 +469,7 @@ Uses the local API proxy (`dev-server.js`) which forwards chat to Nova Lite via 
 ## Limitations
 
 - **Guidance, not advice** — results are estimates, not formal benefits advice
-- **England, Wales, Scotland** — Northern Ireland has separate schemes (not yet covered)
+- **Coverage** — England, Wales, Scotland and Northern Ireland. What is left out, and why, is listed in `docs/coverage/`
 - **Council Tax Reduction** — now enriched with precise council-specific values via MissingBenefit MCP server for 296 councils (Band D rates). Falls back to heuristic range if the MCP server is unavailable.
 - **No application submission** — we show what to claim and link to GOV.UK, but can't submit for you
 

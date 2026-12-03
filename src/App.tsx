@@ -7,10 +7,10 @@ import { WelcomeHero } from './components/shared/WelcomeHero.tsx'
 import { ConversationView } from './components/conversation/ConversationView.tsx'
 import { PreResultsDisclaimer } from './components/disclaimers/PreResultsDisclaimer.tsx'
 import { BundleView } from './components/bundle/BundleView.tsx'
-import { ActionPlanView } from './components/action-plan/ActionPlanView.tsx'
 import { ResultsFooter } from './components/disclaimers/ResultsFooter.tsx'
 import { StaleDataWarning } from './components/disclaimers/StaleDataWarning.tsx'
 import { useConversation } from './hooks/useConversation.ts'
+import { describeFacts } from './engine/facts.ts'
 import type { QuickReply } from './types/conversation.ts'
 
 const SEND_IDS = new Set(['ehcp_assessment', 'dla_child', 'child_disability_payment'])
@@ -25,7 +25,7 @@ function hasSendResults(bundle: EntitlementBundle): boolean {
 }
 
 export function App() {
-  const { state, handleSendMessage, handleQuickReply } = useConversation()
+  const { state, handleSendMessage, handleQuickReply, handleCorrect, handleAddTopic, handleClaim } = useConversation()
   const [showHero, setShowHero] = useState(true)
   const [showAbout, setShowAbout] = useState(false)
 
@@ -68,6 +68,7 @@ export function App() {
           isLoading={state.isLoading}
           onSendMessage={handleSendWithHeroDismiss}
           onQuickReply={handleQuickReplyWithHeroDismiss}
+          onCorrect={handleCorrect}
         />
 
         {state.bundle && (
@@ -82,9 +83,16 @@ export function App() {
                 </p>
               </div>
             )}
-            <BundleView bundle={state.bundle} />
-            <ActionPlanView steps={state.bundle.action_plan} />
-            <ResultsFooter showSend={hasSendResults(state.bundle)} />
+            <BundleView
+              bundle={state.bundle}
+              facts={describeFacts(state.personData)}
+              topics={state.personData.topics ?? []}
+              onCorrect={handleCorrect}
+              onAddTopic={handleAddTopic}
+              onClaim={handleClaim}
+              busy={state.isLoading}
+            />
+            <ResultsFooter showSend={hasSendResults(state.bundle)} nation={state.bundle?.nation} />
           </div>
         )}
       </main>

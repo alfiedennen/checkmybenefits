@@ -4,18 +4,22 @@
  *   reply → understand it (code, plus the model for free text) → ask the next
  *   question, or build the results
  */
-import type { PersonData } from '../types/person.ts'
-import type { ConversationStage, QuickReply, SituationId } from '../types/conversation.ts'
+import type { PersonData, ChildData, DisabilityBenefitLevel } from '../types/person.ts'
+import type { ConversationStage, Extras, SituationId } from '../types/conversation.ts'
 import type { EntitlementBundle } from '../types/entitlements.ts'
 import type { AIResponse } from '../services/ai.ts'
 import { createEmptyPerson } from '../types/person.ts'
-import { extractFromMessage, mergeExtraction, CHILD_MINDING } from '../services/message-extractor.ts'
+import { extractFromMessage, mergeExtraction, ageInYears, CHILD_MINDING } from '../services/message-extractor.ts'
 import { onlyAboutOthers, ownWords } from '../services/clauses.ts'
 import { readMoney, isOneOf } from '../services/money.ts'
 import { extractClaimedBenefits, mergeClaimedBenefits } from '../services/claimed-benefits.ts'
 import { affirms } from '../services/negation.ts'
+import { supportsRelationship, supportsTenure, supportedSituations } from '../services/model-support.ts'
+import { saysStudying } from '../services/study-text.ts'
 import { applyHomelessDefaults, looksLikeCompletion } from './critical-fields.ts'
-import { nextQuestion, readAnswer, readChildrenMention, isRefusal, isFollowUp, MAX_ASKS_PER_QUESTION, type AskCounts, type Question } from './questions.ts'
+import { nextQuestion, questionFor, isCore, readAnswer, readChildrenMention, isRefusal, isFollowUp, MAX_ASKS_PER_QUESTION, type AskCounts, type Question, type QuestionId } from './questions.ts'
+import { mentionedTopics, preTicked, readTicks, saidWhoBirth, ticked, topicQuestion, TOPIC_QUESTIONS, type TopicId } from './topics.ts'
+import { describeFacts, forget } from './facts.ts'
 
 export interface Session {
   person: PersonData
@@ -23,7 +27,14 @@ export interface Session {
   /** The question waiting for an answer */
   pending: Question | null
   asked: AskCounts
+  /** No more questions to ask */
   complete: boolean
+  /** Results have been shown at least once */
+  shown?: boolean
+  /** Facts taken back, which only the person's own later words may restore */
+  removed?: Array<keyof PersonData>
+  /** They asked for results early, so only these questions may still be put */
+  only?: QuestionId[]
 }
 
 export function createSession(): Session {
@@ -39,7 +50,7 @@ export interface TurnDeps {
 
 export interface TurnResult {
   session: Session
-  reply: { content: string; quickReplies?: QuickReply[] }
+  reply: { content: string } & Extras
   /** Present when results should be shown or refreshed */
   bundle?: EntitlementBundle
   /** Whether the model was consulted this turn */
@@ -49,6 +60,10 @@ export interface TurnResult {
 /** A short reply that answers the question needs no model. */
 const SHORT_REPLY_WORDS = 6
 
+/** "My husband works full time" is not someone being looked after */
+const PARTNERS_WORK = /\b(?:my|our)\s+(?:husband|wife|partner)\s+(?:works?|is working)\b[^,.;]*?(?=\bbut\b|\band\b|[,.;]|$)/gi
+const AGE_WORDS = /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)\b/i
+const NEEDS_HELP = /\bneeds?\s+(?:a lot of\s+)?(?:help|care)\b/i
 const NUMBER_WORDS = /\d|\b(?:grand|thousand|hundred|nothing|zero|none|no (?:income|earnings|money)|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)/i
 const HEALTH_WORDS = /\b(?:health|disab\w*|condition|ill|illness)\b/i
 /** Someone who could be the person being cared for */
@@ -69,22 +84,66 @@ function supportsIncome(income: number | undefined, text: string, askedIncome: b
   return income === 0 ? NO_INCOME.test(t) : MONEY_TALK.test(t)
 }
 
+const AWARD = /^(?:none|dla_(?:lower|middle|higher)_care|dla_(?:lower|higher)_mobility|pip_(?:daily_living|mobility)_(?:standard|enhanced)|attendance_allowance_(?:lower|higher))$/
+const isAward = (value: unknown): value is DisabilityBenefitLevel => typeof value === 'string' && AWARD.test(value)
+const hasAge = (value: unknown): boolean => typeof value === 'object' && value !== null && Number.isFinite((value as { age?: unknown }).age)
+
 /** Drop anything the model "extracted" that the person's words don't support. */
-export function trustedModelData(data: Partial<PersonData> | undefined, text: string, fromCode: Partial<PersonData>, askedIncome = false): Partial<PersonData> {
+export function trustedModelData(data: Partial<PersonData> | undefined, text: string, fromCode: Partial<PersonData>, asked?: string): Partial<PersonData> {
   if (!data) return {}
   const result: Partial<PersonData> = { ...data }
   // These come only from the app's own questions and code
   delete result.claimed_benefits
   delete result.claims_confirmed
   delete result.rent_help
+  delete result.monthly_rent
+  delete result.study
+  delete result.partner_study
+  delete result.months_since_bereavement
+  delete result.rent_areas
   delete result.children_confirmed
+  delete result.topics
+  delete result.topics_confirmed
+  delete result.mentioned_topics
+  delete result.details
   delete result.has_children_without_ages
+  // A certificate is not something to work out from an illness: code reads it, or the app asks
+  delete result.has_medical_exemption
+  // These come from looking the postcode up
+  delete result.local_authority
+  delete result.lsoa
+  delete result.deprivation_decile
+  delete result.postcode_partial
+  if (result.disability_benefit_received !== undefined && !isAward(result.disability_benefit_received)) delete result.disability_benefit_received
+  // An unprompted "no" would stop the app asking
+  if (result.is_pregnant === false) delete result.is_pregnant
+  if (result.recently_redundant === false) delete result.recently_redundant
+  // "I used to earn £45,000 but now I make £9,000" is not unemployed
+  if (fromCode.employment_status === 'employed' && result.employment_status === 'unemployed') delete result.employment_status
+  // "My dad owns the house and I pay him rent" is not owning it
+  if (result.housing_tenure === 'own_outright' && /\brent\b/i.test(text) && !/\b(?:i|we)\s+own\b/i.test(text)) delete result.housing_tenure
+  // The model calls someone too ill to work unemployed
+  if (fromCode.employment_status === 'sick_disabled' && result.employment_status === 'unemployed') delete result.employment_status
+  if (result.children !== undefined) {
+    const listed: unknown[] = Array.isArray(result.children) ? result.children : []
+    result.children = listed.filter(hasAge) as ChildData[]
+    if (result.children.length === 0) delete result.children
+  }
+  if (result.cared_for_person !== undefined && !hasAge(result.cared_for_person)) delete result.cared_for_person
 
   const compact = text.replace(/[\s,]/g, '').toUpperCase()
-  if (result.age !== undefined && fromCode.age === undefined && !compact.includes(String(result.age))) delete result.age
+  if (result.age !== undefined && fromCode.age === undefined) {
+    const said = new RegExp(`\\b${Number(result.age)}\\b`)
+    // "She's 80" is not their own age
+    if (!compact.includes(String(result.age)) || onlyAboutOthers(text, said)) delete result.age
+  }
+  // Someone whose partner has died is not still half of a couple, whatever the words "my wife" suggest
+  if (fromCode.relationship_status === 'widowed' && result.relationship_status?.startsWith('couple')) delete result.relationship_status
+  // A letter or two is not a postcode: the model offers "G" for Glasgow
+  if (result.postcode && !/^[A-Z]{1,2}\d/i.test(String(result.postcode).trim())) delete result.postcode
   if (result.postcode && !compact.includes(String(result.postcode).replace(/\s/g, '').toUpperCase())) delete result.postcode
   if (result.income_band !== undefined || result.gross_annual_income !== undefined) {
-    if (fromCode.income_band === undefined && !supportsIncome(result.gross_annual_income, text, askedIncome)) {
+    if (fromCode.income_band === undefined && !supportsIncome(result.gross_annual_income, text, asked === 'income')) {
       delete result.income_band
       delete result.gross_annual_income
     }
@@ -93,9 +152,42 @@ export function trustedModelData(data: Partial<PersonData> | undefined, text: st
   if (result.has_disability_or_health_condition && HEALTH_WORDS.test(text) && !affirms(text, HEALTH_WORDS)) delete result.has_disability_or_health_condition
   if (result.cared_for_person && (!result.cared_for_person.age || !CARED_FOR_WORDS.test(text))) delete result.cared_for_person
   if (result.age !== undefined && VAGUE_AGE.test(text) && !DECADE.test(text)) delete result.age
-  if (result.children && !NUMBER_WORDS.test(text) && !/\b(?:baby|newborn)\b/i.test(text)) delete result.children
+  if (result.children && !NUMBER_WORDS.test(text) && !AGE_WORDS.test(text) && !/\b(?:baby|newborn)\b/i.test(text)) delete result.children
+  // "None living here" in reply is not a child of nought
+  if (result.children && asked === 'children' && /^\s*(?:no|none|nope)\b/i.test(text)) delete result.children
+  // In reply to the question about it, the model may read words we don't list
+  if (result.relationship_status !== undefined && asked !== 'household' && result.relationship_status !== fromCode.relationship_status && !supportsRelationship(result.relationship_status, text)) {
+    delete result.relationship_status
+  }
+  if (result.housing_tenure !== undefined && asked !== 'housing' && result.housing_tenure !== fromCode.housing_tenure && !supportsTenure(result.housing_tenure, text)) {
+    delete result.housing_tenure
+  }
+  if (result.children) result.children = childrenInYears(result.children, text, fromCode.children)
+  if (result.children === undefined) delete result.children
   dropOthersFacts(result, text)
+  // "She needs help washing" says nothing about the person writing
+  if (onlyAboutOthers(text, NEEDS_HELP) && !CONDITION_WORDS.test(ownWords(text))) {
+    delete result.has_disability_or_health_condition
+    delete result.needs_help_with_daily_living
+  }
   dropMisreadMoney(result, text, fromCode)
+  // The model often gives only an age. A missing disability award must read as
+  // none: left blank, the rules took it that there was one
+  if (result.children) {
+    result.children = result.children.map((c) => ({
+      ...c,
+      has_additional_needs: c.has_additional_needs ?? false,
+      disability_benefit: isAward(c.disability_benefit) ? c.disability_benefit : 'none',
+      in_education: c.in_education ?? (c.age >= 4 && c.age <= 18),
+    }))
+  }
+  if (result.cared_for_person) {
+    result.cared_for_person = {
+      ...result.cared_for_person,
+      disability_benefit: isAward(result.cared_for_person.disability_benefit) ? result.cared_for_person.disability_benefit : 'none',
+      needs_help_daily_living: result.cared_for_person.needs_help_daily_living ?? false,
+    }
+  }
   return result
 }
 
@@ -103,8 +195,31 @@ const WORK_WORDS = /\b(?:work\w*|job|employed|unemployed|redundan\w*|student|stu
 const PREGNANCY_WORDS = /\b(?:pregnan\w*|expecting)\b/i
 const CONDITION_WORDS = /\b(?:health|disab\w*|condition|ill|illness|depress\w*|anxiety|dementia|cancer|autis\w*|adhd|diabet\w*|epilep\w*|arthritis|stroke|sclerosis|pip|dla)\b/i
 const REDUNDANCY_WORDS = /\b(?:redundant|redundancy(?!\s+(?:money|pay\w*|package))|laid off|lost (?:his|her|their|my|me) job)\b/i
+/** Ways of saying a job was taken away */
+const JOB_ENDED = /\b(?:redundan\w*|laid off|let (?:me )?go|lost (?:\w+\s){0,2}(?:job|role|post)|(?:job|role|post|position|contract)(?:'s|’s| has| was| is)?\s+(?:been )?(?:ended|gone|went|cut|finished)|(?:company|firm|business|factory|shop|employer)(?:\s+\w+){0,4}?\s+(?:closed|folded|shut|went under|gone under|went bust|gone bust)|(?:closed|shut)(?: down)? the (?:company|firm|business|factory|shop|office|site))\b/i
 /** They describe their own work in words we don't list: "I am a bus driver" */
 const OWN_ROLE = /\bi(?:'m| am| work as)\s+an?\s+\w+|\bi (?:do|drive|clean|teach|run)\b|\bmy (?:job|post|role)\b/i
+
+const IN_MONTHS = /\b(\d{1,2})\s*[-–]?\s*(months?|mths?|weeks?|wks?)\b(?!\s*(?:ago|pregnant|gone|along))/gi
+/** A span of time rather than anyone's age: "for 12 months", "in the last 6 weeks" */
+const SPAN_BEFORE = /\b(?:for|last|past|in|within|after|every|than|over|about to be)\s+(?:(?:the|about|around|nearly|almost)\s+)*$/i
+const OF_A_CHILD = /\b(?:kids?|children|child|son|daughter|baby|girl|boy|twins?|youngest|aged?)\b[^.!?;]{0,25}$/i
+
+/** The model records a 4-month-old as 4 */
+function childrenInYears(children: ChildData[], text: string, fromCode: ChildData[] | undefined): ChildData[] | undefined {
+  const young = [...text.matchAll(IN_MONTHS)].filter((m) => {
+    const before = text.slice(0, m.index)
+    return !SPAN_BEFORE.test(before) && (OF_A_CHILD.test(before) || /^\s*[-–]?\s*old\b/i.test(text.slice(m.index + m[0].length)))
+  })
+  if (young.length === 0) return children
+  // Code reads these ages properly, so its list stands unless the model found more children
+  if (fromCode && fromCode.length >= children.length) return undefined
+  const rest = text.replace(IN_MONTHS, ' ')
+  return children.map((c) => {
+    const found = young.find((m) => Number(m[1]) === c.age)
+    return found && !new RegExp(`\\b${c.age}\\b`).test(rest) ? { ...c, age: ageInYears(c.age, found[2]), in_education: false } : c
+  })
+}
 
 /** Someone else's job, pregnancy or health is not theirs */
 function dropOthersFacts(result: Partial<PersonData>, text: string): void {
@@ -118,11 +233,14 @@ function dropOthersFacts(result: Partial<PersonData>, text: string): void {
     delete result.disability_benefit_received
     delete result.has_medical_exemption
   }
-  if (result.recently_redundant && (onlyAboutOthers(text, REDUNDANCY_WORDS) || (REDUNDANCY_WORDS.test(text) && !affirms(text, REDUNDANCY_WORDS)))) {
+  // A long spell out of work is not a redundancy: it has to be said
+  if (result.recently_redundant && (!JOB_ENDED.test(text) || onlyAboutOthers(text, REDUNDANCY_WORDS) || onlyAboutOthers(text, JOB_ENDED, true) || (REDUNDANCY_WORDS.test(text) && !affirms(text, REDUNDANCY_WORDS)))) {
     delete result.recently_redundant
   }
   const minding = new RegExp(CHILD_MINDING.source, 'i')
-  if (result.is_carer && minding.test(text) && !CARED_FOR_WORDS.test(text.replace(CHILD_MINDING, ' '))) delete result.is_carer
+  if (result.is_carer && minding.test(text) && !CARED_FOR_WORDS.test(text.replace(CHILD_MINDING, ' ').replace(PARTNERS_WORK, ' '))) delete result.is_carer
+  // A new baby is not one still expected
+  if (result.expecting_first_child && !/\b(?:expecting|pregnan\w*|due|first)\b/i.test(text)) delete result.expecting_first_child
 }
 
 /** A debt, a past wage or a benefit is not pay; a wage is not rent */
@@ -149,6 +267,8 @@ const BLOCKED_NOTICE = /generate a helpful response|try rephrasing/i
 export function acknowledgement(text: string): string {
   return (text.match(/[^.!?]+[.!?]*/g) ?? [])
     .map((s) => s.trim())
+    // "Here's what I've got" introduces a list that is not there
+    .filter((s) => s && !/\bhere(?:'s|’s| is) what\b/i.test(s))
     .filter((s) => s && !s.endsWith('?') && !looksLikeCompletion(s) && !BLOCKED_NOTICE.test(s) && !/^(?:sorry,? i\b|for example)/i.test(s) && !/\b(?:tell me|let me know|could you|can you|first,|next,)\b/i.test(s))
     .slice(0, 2)
     .join(' ')
@@ -176,10 +296,33 @@ export async function runTurn(before: Session, text: string, deps: TurnDeps): Pr
   const pending = session.pending
   session.pending = null
 
-  const answer = pending ? defined(readAnswer(pending.id, text, session.person, session.situations)) : {}
-  const refused = pending !== null && isRefusal(text)
+  if (pending && text.trim() === FINISH && canFinish(session)) {
+    session.only = []
+    return respond(session, deps)
+  }
+
+  const read = pending ? readAnswer(pending.id, text, session.person, session.situations) : {}
+  // Typing in place of ticking: ask once more, rather than lose the answer
+  if (pending && isTicked(pending.id) && Object.keys(read).length === 0 && !isRefusal(text) && (session.asked[pending.id] ?? 1) < MAX_ASKS_PER_QUESTION) {
+    session.asked[pending.id] = MAX_ASKS_PER_QUESTION
+    session.pending = pending
+    const content = `Sorry, I did not catch that. ${pending.message}`
+    return { session, reply: { content, quickReplies: pending.quickReplies, tickList: pending.tickList, canFinish: canFinish(session) || undefined }, usedModel: false }
+  }
+  // Unticking takes facts back, which it does by clearing them
+  const answer: Partial<PersonData> = pending?.id === 'topics' ? read : defined(read)
+  const ticks = pending?.id === 'topics' ? readTicks(text) : null
+  const refused = pending !== null && ticks === null && isRefusal(text)
   const answered = Object.keys(answer).length > 0
-  if (pending && (refused || isFollowUp(pending.id))) session.asked[pending.id] = MAX_ASKS_PER_QUESTION
+  // Follow-ups and topic questions are put once
+  const once = pending !== null && (isFollowUp(pending.id) || topicQuestion(pending.id) !== undefined)
+  if (pending && (refused || once)) session.asked[pending.id] = MAX_ASKS_PER_QUESTION
+  // Passing over the tick screen leaves what was ticked in advance
+  if (pending?.id === 'topics' && refused) Object.assign(answer, ticked(session.person, preTicked(session.person, session.situations)))
+
+  if (pending?.id === 'topics' && answer.topics) {
+    allow(session, answer.topics.filter((t) => !before.person.topics?.includes(t)) as TopicId[])
+  }
 
   const words = text.trim().split(/\s+/).length
   const answerIsEnough = pending !== null && (answered || refused) && words <= SHORT_REPLY_WORDS
@@ -188,7 +331,7 @@ export async function runTurn(before: Session, text: string, deps: TurnDeps): Pr
   let usedModel = false
   let modelFailed = false
 
-  if (answerIsEnough || (pending && isFollowUp(pending.id))) {
+  if (answerIsEnough || once || ticks !== null) {
     // A short answer means only what the question asked: "None" is not an income
     session.person = { ...session.person, ...answer }
   } else {
@@ -207,7 +350,9 @@ export async function runTurn(before: Session, text: string, deps: TurnDeps): Pr
       console.error('Model unavailable, continuing without it:', err)
       modelFailed = true
     }
-    const fromModel = trustedModelData(model?.personData, text, fromCode, pending?.id === 'income')
+    const fromModel = trustedModelData(model?.personData, text, fromCode, pending?.id)
+    // The model reads the whole history, so it offers again what has been taken back
+    for (const field of session.removed ?? []) if (!(field in fromCode)) delete fromModel[field]
     const incoming = defined(mergeExtraction(fromModel, fromCode))
     session.person = apply(session.person, incoming, { ...fromCode, ...answer })
     session.person = { ...session.person, ...answer }
@@ -216,8 +361,16 @@ export async function runTurn(before: Session, text: string, deps: TurnDeps): Pr
     }
     const claimed = mergeClaimedBenefits(session.person.claimed_benefits, extractClaimedBenefits(text))
     if (claimed) session.person.claimed_benefits = claimed
-    if (model?.situations?.length) session.situations = [...new Set([...session.situations, ...model.situations])]
+    if (model?.situations?.length) session.situations = [...new Set([...session.situations, ...supportedSituations(model.situations, text)])]
+    noteTopics(session.person, text)
+    noteHousehold(session.person, text)
     modelText = model?.text ?? ''
+  }
+
+  if (session.person.study === 'not_studying' && session.person.details?.apprentice !== 'yes' &&
+      (saysStudying(text) || (pending?.id === 'employment' && answer.employment_status === 'student'))) {
+    session.person.study = undefined
+    session.person.employment_status = 'student'
   }
 
   if (session.person.claimed_benefits?.some((b) => b === 'pip' || b === 'adult_disability_payment')) {
@@ -226,24 +379,11 @@ export async function runTurn(before: Session, text: string, deps: TurnDeps): Pr
 
   if (session.person.postcode && session.person.postcode !== before.person.postcode) {
     const details = await deps.postcodeDetails(session.person.postcode)
-    session.person = { ...session.person, ...details, postcode_partial: details.postcode_partial }
+    // A council name from an earlier postcode must not outlive it
+    session.person = { ...session.person, local_authority: undefined, ...details, postcode_partial: details.postcode_partial }
   }
 
   const changed = JSON.stringify(session.person) !== JSON.stringify(before.person)
-  const question = session.complete ? null : nextQuestion(applyHomelessDefaults({ ...session.person }), session.situations, session.asked)
-
-  if (question) {
-    session.pending = question
-    session.asked[question.id] = (session.asked[question.id] ?? 0) + 1
-    // When we are asking again, the question already says so; a second apology reads badly
-    const lead = question.id === pending?.id ? '' : acknowledgement(modelText)
-    return {
-      session,
-      reply: { content: lead ? `${lead}\n\n${question.message}` : question.message, quickReplies: question.quickReplies },
-      usedModel,
-    }
-  }
-
   // After results are shown, a message that changes nothing is just a chat reply
   if (session.complete && !changed) {
     const content = modelText.trim() || (modelFailed
@@ -252,11 +392,148 @@ export async function runTurn(before: Session, text: string, deps: TurnDeps): Pr
     return { session, reply: { content }, usedModel }
   }
 
+  const result = await respond(session, deps, modelText, pending?.id)
+  // Show what the opening message was taken to mean, so it can be put right at once
+  if (!before.pending && !before.shown && Object.keys(before.asked).length === 0 && result.session.pending) {
+    result.reply.facts = describeFacts(result.session.person)
+  }
+  return { ...result, usedModel }
+}
+
+/** Questions answered by picking, where a typed reply is easily unreadable */
+const isTicked = (id: string) => topicQuestion(id)?.ticks !== undefined || id === 'justice_which'
+
+export const FINISH = 'Show my results now'
+
+/** Results without these could offer things their answers would rule out */
+const BASICS: QuestionId[] = ['age', 'household', 'children_ages', 'children', 'employment', 'income', 'housing', 'savings', 'postcode']
+
+function canFinish({ person, situations, asked }: Session): boolean {
+  const counts = asked.postcode ? { ...asked, postcode: MAX_ASKS_PER_QUESTION } : asked
+  return nextQuestion(applyHomelessDefaults({ ...person }), situations, counts, BASICS) === null
+}
+
+/** Lets a session that finished early ask about topics ticked since */
+function allow(session: Session, topics: TopicId[]): void {
+  if (!session.only) return
+  const ids: QuestionId[] = TOPIC_QUESTIONS.filter((q) => topics.includes(q.topic)).map((q) => q.id)
+  if (topics.includes('care')) ids.push('cared_for', 'caring_hours')
+  session.only = [...new Set([...session.only, ...ids])]
+}
+
+/** Keeps what their words say about topics, and about who is having a baby */
+function noteTopics(person: PersonData, text: string): void {
+  const mentioned = mentionedTopics(text)
+  if (mentioned.length > 0) person.mentioned_topics = [...new Set([...(person.mentioned_topics ?? []), ...mentioned])]
+  const who = saidWhoBirth(text)
+  if (!who || person.details?.who_birth) return
+  person.details = { ...person.details, who_birth: who }
+  if (who === 'partner') {
+    person.is_pregnant = false
+    if (person.children.length === 0) person.expecting_first_child = true
+  }
+}
+
+const RELATIVE = 'mum|mom|mam|dad|mother|father|gran|grandad|grandma|nan|brother|sister'
+
+/** Whether the person they look after is said to live with them, not somebody else who does */
+function caredLivesWithThem(raw: string): boolean {
+  const text = raw.replace(/’/g, "'")
+  const cared = [...text.matchAll(/\b(?:care\s+for|look(?:s|ing|ed)?\s+after|caring\s+for|carer\s+(?:for|to|of))\s+(?:my|our)\s+(\w+)/gi)].map((m) => m[1])
+  const who = cared.length > 0 ? cared.join('|') : RELATIVE
+  // Nothing between that denies it, or brings in somebody else
+  const between = String.raw`(?:(?!\b(?:never|not|no longer|my|partner|but)\b|n't)[^.!?;]){0,60}?`
+  return new RegExp(String.raw`\b(?:s?he|${who})\b${between}\b(?:(?:lives|living)\s+(?:in\s+)?|moved\s+in\s+)with\s+(?:me|us)\b`, 'i').test(text)
+}
+
+/** Facts about who is in the home that would otherwise be asked, or missed */
+function noteHousehold(person: PersonData, text: string): void {
+  // Asking who else lives there, after "our first baby", reads as not listening
+  if (person.expecting_first_child && person.children.length === 0 && !/\btogether\b/i.test(text)) person.children_confirmed = true
+  if ((person.cared_for_person || person.is_carer) && caredLivesWithThem(text)) {
+    person.details = { ...person.details, cared_lives: 'yes' }
+  }
+}
+
+/** Ask the next question, or build the results */
+async function respond(session: Session, deps: TurnDeps, modelText = '', previous?: QuestionId): Promise<TurnResult> {
+  const wasComplete = session.complete
+  const question = session.complete ? null : nextQuestion(applyHomelessDefaults({ ...session.person }), session.situations, session.asked, session.only)
+
+  if (question) {
+    session.pending = question
+    session.asked[question.id] = (session.asked[question.id] ?? 0) + 1
+    // When we are asking again, the question already says so; a second apology reads badly
+    const lead = question.id === previous ? '' : acknowledgement(modelText)
+    return {
+      session,
+      reply: {
+        content: lead ? `${lead}\n\n${question.message}` : question.message,
+        quickReplies: question.quickReplies,
+        tickList: question.tickList,
+        canFinish: canFinish(session) || undefined,
+      },
+      usedModel: false,
+    }
+  }
+
   const person = applyHomelessDefaults({ ...session.person })
   person.nation ??= 'england'
   session.person = person
   const bundle = await deps.buildBundle(person, session.situations)
-  const content = session.complete ? 'Thanks. I have updated your results below.' : 'Thanks. Your results are below.'
+  const content = session.shown || wasComplete ? 'Thanks. I have updated your results below.' : 'Thanks. Your results are below.'
   session.complete = true
-  return { session, reply: { content }, bundle, usedModel }
+  session.shown = true
+  return { session, reply: { content }, bundle, usedModel: false }
+}
+
+/** A question set aside by a correction has not had its turn */
+function copy(session: Session): Session {
+  const asked = { ...session.asked }
+  if (session.pending) asked[session.pending.id] = Math.max((asked[session.pending.id] ?? 1) - 1, 0)
+  return { ...session, asked, pending: null }
+}
+
+const REMOVABLE: Record<string, Array<keyof PersonData>> = {
+  pregnancy: ['is_pregnant', 'expecting_first_child'],
+  redundant: ['recently_redundant'],
+  bereaved: ['is_bereaved', 'deceased_relationship'],
+}
+
+/** Takes back one recorded fact and asks for it again, or shows results without it */
+export async function correctFact(before: Session, factId: string, deps: TurnDeps): Promise<TurnResult> {
+  const session = copy(before)
+  const { person, asked } = forget(session.person, factId)
+  session.person = person
+  if (REMOVABLE[factId]) session.removed = [...new Set([...(session.removed ?? []), ...REMOVABLE[factId]])]
+  for (const id of asked) delete session.asked[id]
+  session.complete = false
+  if (session.only) session.only = [...new Set([...session.only, ...asked])]
+  // Ask for the thing they tapped, ahead of anything else still to come
+  const wanted = asked.find(isCore) ?? asked[0]
+  const question = wanted ? questionFor(wanted, session.person, session.situations) : undefined
+  if (question) {
+    session.pending = question
+    session.asked[question.id] = 1
+    return { session, reply: { content: question.message, quickReplies: question.quickReplies, tickList: question.tickList, canFinish: canFinish(session) || undefined }, usedModel: false }
+  }
+  return respond(session, deps)
+}
+
+/** Adds a topic from the results page and asks its questions */
+export async function addTopic(before: Session, topic: TopicId, deps: TurnDeps): Promise<TurnResult> {
+  const session = copy(before)
+  const topics = [...new Set([...((session.person.topics ?? []) as TopicId[]), topic])]
+  session.person = { ...session.person, ...ticked(session.person, topics) }
+  session.complete = false
+  allow(session, [topic])
+  return respond(session, deps)
+}
+
+/** "I already get this": leaves one entry out of the results */
+export async function markClaimed(before: Session, entitlementId: string, deps: Pick<TurnDeps, 'buildBundle'>): Promise<TurnResult> {
+  const session: Session = { ...before, asked: { ...before.asked } }
+  session.person = { ...session.person, claimed_benefits: [...new Set([...(session.person.claimed_benefits ?? []), entitlementId])] }
+  const bundle = await deps.buildBundle({ ...session.person, nation: session.person.nation ?? 'england' }, session.situations)
+  return { session, reply: { content: 'Thanks. I have updated your results below.' }, bundle, usedModel: false }
 }

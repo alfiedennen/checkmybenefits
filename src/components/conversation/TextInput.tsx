@@ -9,6 +9,15 @@ interface Props {
 export function TextInput({ onSend, disabled = false, placeholder = 'Type your message...' }: Props) {
   const [text, setText] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const typed = useRef(false)
+
+  // The box is switched off while we answer, which loses the cursor. Give it back
+  // to someone who was typing, without opening a phone keyboard for anyone else
+  useEffect(() => {
+    if (disabled || !typed.current) return
+    typed.current = false
+    textareaRef.current?.focus({ preventScroll: true })
+  }, [disabled])
 
   useEffect(() => {
     const el = textareaRef.current
@@ -21,6 +30,7 @@ export function TextInput({ onSend, disabled = false, placeholder = 'Type your m
     e.preventDefault()
     const trimmed = text.trim()
     if (!trimmed || disabled) return
+    typed.current = true
     onSend(trimmed)
     setText('')
     // Reset height after clearing

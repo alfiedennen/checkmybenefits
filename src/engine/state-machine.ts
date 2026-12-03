@@ -30,6 +30,7 @@ export function conversationReducer(
             id: `msg-${++messageCounter}`,
             role: 'user',
             content: action.content,
+            forModel: action.forModel,
             timestamp: Date.now(),
           },
         ],
@@ -46,6 +47,9 @@ export function conversationReducer(
             content: action.content,
             timestamp: Date.now(),
             quickReplies: action.quickReplies,
+            tickList: action.tickList,
+            facts: action.facts,
+            canFinish: action.canFinish,
           },
         ],
       }
@@ -70,6 +74,12 @@ export function conversationReducer(
 
     case 'SET_BUNDLE':
       return { ...state, bundle: action.bundle }
+
+    case 'SET_PERSON':
+      return { ...state, personData: action.person }
+
+    case 'CLEAR_BUNDLE':
+      return { ...state, bundle: null }
 
     case 'SET_LOADING':
       return { ...state, isLoading: action.isLoading }

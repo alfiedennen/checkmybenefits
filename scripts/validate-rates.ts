@@ -8,6 +8,8 @@ export interface ValidationResult {
   valid: boolean
   errors: string[]
   warnings: string[]
+  /** Figures too wrong to take. The rest can still be written without them */
+  rejected: string[]
 }
 
 /** Validate a single rate value */
@@ -75,6 +77,8 @@ export function validateRates(
     }
   }
 
+  const rejected: string[] = []
+
   // Validate each numeric value
   const oldFlat = flattenRates(oldRates)
   const newFlat = flattenRates(newRates)
@@ -83,12 +87,14 @@ export function validateRates(
     const result = validateRate(key, newVal, oldFlat[key])
     errors.push(...result.errors)
     warnings.push(...result.warnings)
+    if (result.errors.length > 0) rejected.push(key)
   }
 
   return {
     valid: errors.length === 0,
     errors,
     warnings,
+    rejected,
   }
 }
 

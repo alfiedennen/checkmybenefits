@@ -1,3 +1,4 @@
+import { ENTRY_COUNT } from '../../data/entry-count.ts'
 import benefitRates from '../../data/benefit-rates.json'
 
 interface Props {
@@ -49,9 +50,12 @@ export function AboutPanel({ isOpen, onClose }: Props) {
           <div className="about-panel-section">
             <h3>Your privacy</h3>
             <p>
-              We don't store any of your information. Your conversation exists only in your browser
-              and disappears when you close the page. No accounts, no sign-ups, no tracking cookies.
-              We use privacy-friendly analytics to count page views — no personal data is collected.
+              We don't store your conversation, and it goes from this page when you close it. To understand what you type, your messages and the facts noted from them are
+              sent to an AI model run by Amazon in London. Your answers to the
+              follow-up lists about your health and the person you look after, and the police or prison
+              topic and question, are not sent to it, unless you also type them in a message. Your other
+              answers, including other health questions, are. Your postcode is looked up with an outside postcode service. If you might get help with council tax, an outside calculator, MissingBenefit, is sent your postcode and facts such as your age, household, work, earnings, savings, caring, any disability benefit and whether you have a health condition, to work out a figure. No accounts, no
+              sign-ups, no tracking cookies. We use privacy-friendly analytics to count page views.
             </p>
           </div>
 
@@ -61,7 +65,7 @@ export function AboutPanel({ isOpen, onClose }: Props) {
               <li>This is guidance, not formal benefits advice</li>
               <li>Results will contain errors — benefits eligibility is complex and our rules are simplified</li>
               <li>We can't guarantee eligibility — always check with the official scheme</li>
-              <li>Covers 76 entitlements across England, Wales and Scotland</li>
+              <li>Covers {ENTRY_COUNT} entitlements across England, Scotland, Wales and Northern Ireland</li>
               <li>Does not replace Citizens Advice or professional advisers</li>
             </ul>
           </div>

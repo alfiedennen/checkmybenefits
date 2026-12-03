@@ -1,9 +1,10 @@
 interface Props {
   url?: string
   method: string
+  label?: string
 }
 
-export function ApplyLink({ url, method }: Props) {
+export function ApplyLink({ url, method, label = 'Start this claim' }: Props) {
   if (url) {
     return (
       <a
@@ -12,7 +13,7 @@ export function ApplyLink({ url, method }: Props) {
         rel="noopener noreferrer"
         className="apply-link"
       >
-        Start this claim <span className="sr-only">(opens in new tab)</span>
+        {label} <span className="sr-only">(opens in new tab)</span>
       </a>
     )
   }

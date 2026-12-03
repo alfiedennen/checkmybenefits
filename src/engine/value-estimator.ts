@@ -5,6 +5,16 @@ import benefitRates from '../data/benefit-rates.json'
 import { estimateUniversalCredit, dependentChildren, incomeLimits } from './universal-credit.ts'
 import { childrenWithFreeMeals } from './school-meals.ts'
 import { isPensionAge } from './state-pension-age.ts'
+import { workFamilyValue } from './work-family-rules.ts'
+import { taxSavingsValue } from './tax-savings-rules.ts'
+import { harmServiceValue } from './harm-service-rules.ts'
+import { otherMoneyValue } from './other-money-rules.ts'
+import { nirValue } from './nir-rules.ts'
+import { walesValue } from './wales-rules.ts'
+import { scotlandValue } from './scotland-rules.ts'
+import { homeHousingValue } from './home-housing-rules.ts'
+import { educationChildrenValue } from './education-children-rules.ts'
+import { healthCareValue } from './health-care-rules.ts'
 
 const rates = benefitRates.rates
 
@@ -43,7 +53,7 @@ export function estimateValue(
   }
 
   // Try specific heuristic calculation
-  const specific = specificEstimate(entitlement.id, personData)
+  const specific = specificEstimate(entitlement.id, personData) ?? workFamilyValue(entitlement.id, personData) ?? taxSavingsValue(entitlement.id, personData) ?? harmServiceValue(entitlement.id, personData) ?? otherMoneyValue(entitlement.id, personData) ?? nirValue(entitlement.id, personData) ?? walesValue(entitlement.id, personData) ?? scotlandValue(entitlement.id, personData) ?? homeHousingValue(entitlement.id, personData) ?? educationChildrenValue(entitlement.id, personData) ?? healthCareValue(entitlement.id, personData)
   if (specific) return specific
 
   // Fall back to the range from the data model
@@ -57,7 +67,12 @@ export function estimateValue(
   return { low: 0, high: 0 }
 }
 
+const ENGLISH_CHARGES = new Set(['free_nhs_prescriptions', 'free_nhs_dental', 'free_nhs_sight_tests', 'nhs_optical_vouchers', 'maternity_exemption_cert', 'nhs_funded_nursing_care'])
+
 function specificEstimate(id: string, personData: PersonData): ValueRange | null {
+  // Our figures for these are England’s charges and rates, so they say nothing elsewhere
+  if ((personData.nation ?? 'england') !== 'england' && ENGLISH_CHARGES.has(id)) return { low: 0, high: 0 }
+
   switch (id) {
     case 'attendance_allowance':
       return {
@@ -92,8 +107,10 @@ function specificEstimate(id: string, personData: PersonData): ValueRange | null
       return { low: Math.round(annual), high: Math.round(annual) }
     }
 
-    case 'universal_credit':
-      return estimateUniversalCredit(personData)
+    case 'universal_credit': {
+      const { low, high } = estimateUniversalCredit(personData)
+      return { low, high }
+    }
 
     case 'scottish_child_payment': {
       const eligible = personData.children.filter((c) => c.age < 16).length
@@ -102,11 +119,11 @@ function specificEstimate(id: string, personData: PersonData): ValueRange | null
     }
 
     case 'best_start_foods': {
-      const weekly = personData.children.reduce(
-        (sum, c) => sum + (c.age < 1 ? rates.best_start_foods_under_1_weekly : c.age < 3 ? rates.best_start_foods_1_to_3_weekly : 0),
-        personData.is_pregnant ? rates.best_start_foods_pregnancy_weekly : 0,
+      const fourWeekly = personData.children.reduce(
+        (sum, c) => sum + (c.age < 1 ? rates.scotland.foods_under_1_4_weeks : c.age < 3 ? rates.scotland.foods_1_to_3_4_weeks : 0),
+        personData.is_pregnant ? rates.scotland.foods_pregnancy_4_weeks : 0,
       )
-      return { low: Math.round(weekly * 52), high: Math.round(weekly * 52) }
+      return { low: Math.round(fourWeekly * 13), high: Math.round(fourWeekly * 13) }
     }
 
     case 'school_essentials_grant_wales': {
@@ -120,8 +137,11 @@ function specificEstimate(id: string, personData: PersonData): ValueRange | null
       return { low: rates.wales_household_energy_payment, high: rates.wales_household_energy_payment }
 
     case 'school_clothing_grant_scotland': {
-      const eligible = personData.children.filter((c) => c.age >= 4 && c.age <= 18).length
-      return { low: rates.school_clothing_grant_scotland_min * eligible, high: 200 * eligible }
+      // The national minimums; a council may pay more
+      const least = personData.children
+        .filter((c) => c.age >= 4 && c.age <= 18 && (c.age <= 15 || c.in_education))
+        .reduce((sum, c) => sum + (c.age >= 12 ? rates.scotland.clothing_secondary : rates.school_clothing_grant_scotland_min), 0)
+      return { low: least, high: least }
     }
 
     case 'marriage_allowance':
@@ -233,7 +253,8 @@ function specificEstimate(id: string, personData: PersonData): ValueRange | null
       }
 
     case 'student_maintenance_loan':
-      return { low: 4000, high: 14000 }
+      // The range is England's: we hold no checked figures for the other nations
+      return (personData.nation ?? 'england') === 'england' ? { low: 4000, high: 14000 } : { low: 0, high: 0 }
 
     case 'pension_age_winter_heating_payment': {
       const full = (personData.age ?? 0) >= 80
@@ -270,7 +291,7 @@ function specificEstimate(id: string, personData: PersonData): ValueRange | null
       return { low: 3000, high: 5000 }
 
     case 'vehicle_excise_duty_exemption':
-      return { low: 165, high: 190 }
+      return personData.disability_benefit_received === 'pip_mobility_standard' && !personData.children.some((c) => c.disability_benefit === 'dla_higher_mobility') ? { low: 80, high: 100 } : { low: 165, high: 200 }
 
     case 'concessionary_bus_travel':
       return { low: 200, high: 500 }

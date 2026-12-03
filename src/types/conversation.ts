@@ -15,8 +15,39 @@ export interface Message {
   id: string
   role: 'user' | 'assistant'
   content: string
+  /** Sent to the model in place of `content`, for answers it is not to see */
+  forModel?: string
   timestamp: number
   quickReplies?: QuickReply[]
+  tickList?: TickList
+  facts?: Fact[]
+  canFinish?: boolean
+}
+
+export interface TickList {
+  options: Array<{ id: string; label: string }>
+  /** Ticked in advance, from what they have said */
+  selected: string[]
+  /** Whether the list may be passed over without saying none apply */
+  canSkip?: boolean
+}
+
+/** One thing the app believes about the person, which they can correct */
+export interface Fact {
+  id: string
+  label: string
+  value: string
+  /** True where correcting it means taking it away, with nothing to ask */
+  remove?: boolean
+}
+
+export interface Extras {
+  quickReplies?: QuickReply[]
+  tickList?: TickList
+  /** What was picked up from their opening message */
+  facts?: Fact[]
+  /** Whether they can skip to the results now */
+  canFinish?: boolean
 }
 
 export interface QuickReply {
@@ -45,8 +76,11 @@ export interface ConversationState {
 }
 
 export type ConversationAction =
-  | { type: 'ADD_USER_MESSAGE'; content: string }
-  | { type: 'ADD_ASSISTANT_MESSAGE'; content: string; quickReplies?: QuickReply[] }
+  | { type: 'ADD_USER_MESSAGE'; content: string; forModel?: string }
+  | ({ type: 'ADD_ASSISTANT_MESSAGE'; content: string } & Extras)
+  | { type: 'CLEAR_BUNDLE' }
+  /** The whole record, so that a fact taken away goes too */
+  | { type: 'SET_PERSON'; person: PersonData }
   | { type: 'SET_STAGE'; stage: ConversationStage }
   | { type: 'SET_SITUATIONS'; situations: SituationId[] }
   | { type: 'UPDATE_PERSON_DATA'; data: Partial<PersonData> }

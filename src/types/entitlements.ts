@@ -30,6 +30,10 @@ export interface EntitlementResult {
   in_total?: boolean
   /** Plain-English caveat about the figure shown */
   value_note?: string
+  /** The last day someone can apply */
+  closes_on?: string
+  /** How long a time-limited payment runs, such as "over up to 28 weeks" */
+  paid_for?: string
 }
 
 export interface AlreadyClaiming {
@@ -93,11 +97,20 @@ export interface EntitlementDefinition {
   id: string
   name: string
   short_description: string
+  /** The last day someone can apply. The entry drops out afterwards */
+  available_until?: string
+  /** Where a nation needs other words or another page */
+  nations?: Partial<Record<'england' | 'scotland' | 'wales' | 'northern_ireland', { name?: string; short_description?: string; application_url?: string; application_method?: string[] }>>
   admin_body: string
   application_method: string[]
   application_url?: string | null
   estimated_annual_value_range: [number, number] | null
   value_note?: string
+  paid_for?: string
+  /** Other pages the facts were checked on, watched for changes with the application page */
+  verified_on?: string[]
+  /** A date by which someone must look again, for changes announced but not yet made */
+  review_by?: string
   claiming_difficulty: ClaimingDifficulty
   is_gateway: boolean
   eligibility: Record<string, unknown>

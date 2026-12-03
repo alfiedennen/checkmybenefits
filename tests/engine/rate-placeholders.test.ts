@@ -50,14 +50,16 @@ describe('entitlement descriptions', () => {
 
   it('every rate placeholder resolves against benefit-rates.json', () => {
     for (const e of entitlements) {
-      const filled = fillRatePlaceholders(e.short_description)
-      expect(filled, e.id).not.toMatch(/\{rate:/)
+      const others = Object.values((e as { nations?: Record<string, { short_description?: string }> }).nations ?? {})
+      for (const text of [e.short_description, ...others.map((n) => n.short_description ?? '')]) {
+        expect(fillRatePlaceholders(text), e.id).not.toMatch(/\{rate:/)
+      }
     }
   })
 
   it('placeholders are only used in descriptions, which are the only text that gets filled', () => {
     for (const e of entitlements) {
-      const { short_description: _ignored, ...rest } = e as Record<string, unknown> & { short_description: string }
+      const { short_description: _ignored, nations: _alsoFilled, ...rest } = e as Record<string, unknown> & { short_description: string }
       expect(JSON.stringify(rest), e.id).not.toContain('{rate:')
     }
   })

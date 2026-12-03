@@ -6,6 +6,7 @@
 import { createServer } from 'http'
 import { readFileSync } from 'fs'
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime'
+import { readRequest } from './lambda/chat/limit.mjs'
 
 const client = new BedrockRuntimeClient({ region: 'eu-west-2' })
 const MODEL_ID = 'amazon.nova-lite-v1:0'
@@ -63,17 +64,17 @@ const server = createServer(async (req, res) => {
   for await (const chunk of req) body += chunk
 
   try {
-    const { messages, system } = JSON.parse(body)
+    const request = readRequest(body)
+    if (request.error) {
+      res.writeHead(request.status, { 'Content-Type': 'application/json' })
+      res.end(JSON.stringify({ error: request.error }))
+      return
+    }
+    const { system } = request
 
-    // Bedrock requires conversation to start with a user message.
-    // The frontend sends the opening assistant greeting — strip leading assistant messages.
-    const filtered = messages.filter((m) => m.role === 'user' || m.role === 'assistant')
-    const firstUserIdx = filtered.findIndex((m) => m.role === 'user')
-    const trimmed = firstUserIdx >= 0 ? filtered.slice(firstUserIdx) : filtered
-
-    const bedrockMessages = trimmed.map((m) => ({
+    const bedrockMessages = request.messages.map((m) => ({
       role: m.role,
-      content: [{ text: m.content?.trim() || '...' }],
+      content: [{ text: m.content }],
     }))
 
     const command = new ConverseCommand({

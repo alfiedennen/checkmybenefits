@@ -17,7 +17,7 @@ export function Footer() {
           Always verify your entitlement through official channels.
         </p>
         <p className="site-footer-privacy">
-          Your privacy matters. Nothing you type is stored. We use privacy-friendly analytics
+          Your privacy matters. We don't store what you type. We use privacy-friendly analytics
           to count page views — no personal data is collected.
         </p>
       </div>

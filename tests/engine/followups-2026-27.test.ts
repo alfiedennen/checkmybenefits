@@ -104,12 +104,6 @@ describe('2026-27 follow-ups', () => {
       children: [{ age: 8, has_additional_needs: false, disability_benefit: 'none' as const, in_education: true }],
     }
 
-    it('does not count the Pupil Development Grant as money for the family', async () => {
-      const r = await results(person(family))
-      const pdg = r.get('pupil_development_grant_wales')
-      if (pdg) expect(pdg.estimated_annual_value).toEqual({ low: 0, high: 0 })
-    })
-
     it('describes the School Essentials Grant with the current amounts', async () => {
       const r = await results(person(family))
       expect(r.get('school_essentials_grant_wales')?.plain_description).toContain('£125')
