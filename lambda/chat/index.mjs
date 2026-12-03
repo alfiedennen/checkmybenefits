@@ -1,21 +1,35 @@
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime'
 import { DynamoDBClient, UpdateItemCommand } from '@aws-sdk/client-dynamodb'
 import { callerOf, createLimiter, readRequest } from './limit.mjs'
-import { MAX_OUTPUT_TOKENS, createMeter, mostItCouldCost, whatItCost } from './spend.mjs'
+import { MAX_OUTPUT_TOKENS, REAL, REHEARSAL, createMeter, isRehearsal, mostItCouldCost, setAside, whatItCost } from './spend.mjs'
 
 const client = new BedrockRuntimeClient({ region: 'eu-west-2' })
 const MODEL_ID = 'amazon.nova-lite-v1:0'
 const allow = createLimiter()
 const database = new DynamoDBClient({ region: 'eu-west-2' })
-const meter = process.env.SPEND_TABLE
-  ? createMeter({
-      update: (input) => database.send(new UpdateItemCommand(input)),
-      table: process.env.SPEND_TABLE,
-      capUsd: Number(process.env.DAILY_CAP_USD) || 5,
-    })
-  : null
+const meterFor = (keyPrefix) =>
+  process.env.SPEND_TABLE
+    ? createMeter({
+        update: (input) => database.send(new UpdateItemCommand(input)),
+        table: process.env.SPEND_TABLE,
+        capUsd: Number(process.env.DAILY_CAP_USD) || 5,
+        keyPrefix,
+      })
+    : null
+const meter = meterFor('')
+// A second total that no visitor's request touches, for rehearsing the limit: scripts/rehearse-spend-cap.sh
+const rehearsalMeter = meterFor('test-')
+const REFUSALS = { 429: "Today's limit has been reached", 503: 'Chat is unavailable' }
+const refusal = (status) => response(status, { error: REFUSALS[status] })
 
 export async function handler(event) {
+  // The model is not called and the real total is not read or written
+  if (isRehearsal(event)) {
+    if (!rehearsalMeter) return response(503, { error: 'No spend total is set up' })
+    const { refuse } = await setAside(rehearsalMeter, mostItCouldCost({ system: '', messages: [{ content: 'rehearsal' }] }), REHEARSAL)
+    return refuse ? refusal(refuse) : response(200, { rehearsal: 'The rehearsal total has room' })
+  }
+
   // Handle CORS preflight
   if (event.requestContext?.http?.method === 'OPTIONS') {
     return {
@@ -36,17 +50,9 @@ export async function handler(event) {
 
     let reserved
     if (meter) {
-      // The words in capitals are what the CloudWatch alarm looks for
-      try {
-        reserved = await meter.reserve(mostItCouldCost(request))
-      } catch (err) {
-        console.error('SPEND_METER_FAILED', err)
-        return response(503, { error: 'Chat is unavailable' })
-      }
-      if (!reserved) {
-        console.error('SPEND_CAP_REACHED')
-        return response(429, { error: "Today's limit has been reached" })
-      }
+      const aside = await setAside(meter, mostItCouldCost(request), REAL)
+      if (aside.refuse) return refusal(aside.refuse)
+      reserved = aside.reserved
     }
 
     const bedrockMessages = request.messages.map((m) => ({

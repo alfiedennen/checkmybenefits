@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error plain JavaScript, as the Lambda runs it
-import { createMeter, mostItCouldCost, whatItCost } from '../../lambda/chat/spend.mjs'
+import { REAL, REHEARSAL, createMeter, isRehearsal, mostItCouldCost, setAside, whatItCost } from '../../lambda/chat/spend.mjs'
 // @ts-expect-error plain JavaScript, as the Lambda runs it
 import { LIMITS } from '../../lambda/chat/limit.mjs'
 
@@ -56,5 +56,53 @@ describe('the daily spend limit', () => {
   it('does not guess when the total cannot be kept', async () => {
     const meter = createMeter({ update: async () => { throw new Error('no table') }, table: 't', capUsd: 5 })
     await expect(meter.reserve(100)).rejects.toThrow('no table')
+  })
+})
+
+describe('a rehearsal of the daily spend limit', () => {
+  const day = new Date('2026-12-04T12:00:00Z')
+
+  it('keeps its own total, so a full rehearsal total refuses no visitor', async () => {
+    const { days, update } = table()
+    const real = createMeter({ update, table: 't', capUsd: 5, now: () => day })
+    const rehearsal = createMeter({ update, table: 't', capUsd: 5, now: () => day, keyPrefix: 'test-' })
+    days.set('test-2026-12-04', 1_000_000_000)
+
+    const logged: unknown[] = []
+    expect(await setAside(rehearsal, 1000, REHEARSAL, (...words: unknown[]) => logged.push(...words))).toEqual({ refuse: 429 })
+    expect(logged).toEqual(['SPEND_CAP_TEST_REFUSED'])
+
+    const visitor = await setAside(real, 1000, REAL, () => { throw new Error('a visitor was refused') })
+    expect(visitor.reserved).toBeTruthy()
+    expect(days.get('2026-12-04')).toBe(1000)
+  })
+
+  it('cannot set off the real alarm, or the real limit the test alarm', () => {
+    const real = Object.values(REAL) as string[]
+    const rehearsal = Object.values(REHEARSAL) as string[]
+    for (const word of real) for (const other of rehearsal) {
+      expect(other).not.toContain(word)
+      expect(word).not.toContain(other)
+    }
+  })
+
+  it('says which alarm to raise when the total is full or cannot be kept', async () => {
+    const full = { reserve: async () => null }
+    const broken = { reserve: async () => { throw new Error('no table') } }
+    const logged: unknown[] = []
+    const log = (word: unknown) => logged.push(word)
+    expect(await setAside(full, 1, REAL, log)).toEqual({ refuse: 429 })
+    expect(await setAside(broken, 1, REAL, log)).toEqual({ refuse: 503 })
+    expect(logged).toEqual(['SPEND_CAP_REACHED', 'SPEND_METER_FAILED'])
+  })
+
+  it('can only be asked for by calling the function directly, never through the website', () => {
+    expect(isRehearsal({ spendCapTest: true })).toBe(true)
+    // What API Gateway hands the function when a visitor sends the same words
+    expect(isRehearsal({ requestContext: {}, body: '{"spendCapTest":true}' })).toBe(false)
+    expect(isRehearsal({ spendCapTest: true, requestContext: {} })).toBe(false)
+    expect(isRehearsal({ spendCapTest: true, body: '{}' })).toBe(false)
+    expect(isRehearsal({ spendCapTest: 'true' })).toBe(false)
+    expect(isRehearsal({})).toBe(false)
   })
 })

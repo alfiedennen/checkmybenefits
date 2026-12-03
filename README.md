@@ -115,6 +115,8 @@ The page calls the chat service without signing in, so these bound what anyone c
 
 These are set in `infrastructure/main.tf` and applied with `terraform apply`; the deploy workflow publishes code but does not run Terraform.
 
+To check the daily limit and its alert still work, run `npm run rehearse:spend-cap` with AWS credentials. It never touches the real total, so the service stays on: it fills a separate test total, calls the chat function directly, expects a refusal, and waits for the alarm named `checkmybenefits-daily-spend-cap-test`, whose email says it is a test. Do not fill the real total to test it: that refuses real visitors.
+
 ### Cost Monitoring
 
 Bedrock spend is tracked with a $50/month budget and email alerts:
