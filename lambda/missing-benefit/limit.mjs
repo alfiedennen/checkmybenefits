@@ -68,7 +68,7 @@ export const callerKey = (who, secret = '') => createHash('sha256').update(`${se
 
 export const SITE_ORIGINS = ['https://checkmybenefits.uk', 'https://www.checkmybenefits.uk']
 /** The header CloudFront adds to what it passes on: infrastructure/main.tf */
-export const EDGE_HEADER = 'x-edge-secret'
+export const EDGE_HEADER = 'x-origin-verify'
 
 /**
  * Whether a request is the site's own page talking, through the site's own front door.

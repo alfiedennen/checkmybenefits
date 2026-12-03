@@ -121,6 +121,21 @@ resource "aws_s3_bucket_policy" "website" {
             "AWS:SourceArn" = aws_cloudfront_distribution.main.arn
           }
         }
+      },
+      {
+        # Lets S3 say "not found" (404) for a page route that is not a file.
+        # Without it S3 says "forbidden" (403), and CloudFront cannot tell a
+        # missing file from a request one of the functions refused
+        Sid       = "AllowCloudFrontToSeeWhatIsMissing"
+        Effect    = "Allow"
+        Principal = { Service = "cloudfront.amazonaws.com" }
+        Action    = "s3:ListBucket"
+        Resource  = aws_s3_bucket.website.arn
+        Condition = {
+          StringEquals = {
+            "AWS:SourceArn" = aws_cloudfront_distribution.main.arn
+          }
+        }
       }
     ]
   })
@@ -617,7 +632,7 @@ resource "aws_cloudfront_distribution" "main" {
     # The functions answer only requests carrying this, so the gateway's own
     # address is no way round CloudFront: lambda/chat/limit.mjs
     custom_header {
-      name  = "X-Edge-Secret"
+      name  = "X-Origin-Verify"
       value = random_password.edge.result
     }
 
@@ -671,15 +686,11 @@ resource "aws_cloudfront_distribution" "main" {
     max_ttl     = 0
   }
 
-  # SPA routing — serve index.html for 404s
+  # Page routes such as /privacy are not files: S3 answers 404 and the app is
+  # served instead. Only 404 is treated this way. A 403 is one of the functions
+  # refusing a request, and must reach the caller as a refusal
   custom_error_response {
     error_code         = 404
-    response_code      = 200
-    response_page_path = "/index.html"
-  }
-
-  custom_error_response {
-    error_code         = 403
     response_code      = 200
     response_page_path = "/index.html"
   }

@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { LOG_DAYS, OUTSIDE_SERVICES } from '../../src/components/shared/privacy-facts.ts'
+// @ts-expect-error plain JavaScript, as the Lambda runs it
+import { EDGE_HEADER } from '../../lambda/chat/limit.mjs'
 
 const read = (path: string) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
 const terraform = read('infrastructure/main.tf')
@@ -87,8 +89,21 @@ describe('who can reach the services', () => {
     expect(terraform).not.toMatch(/http_method\s+= "OPTIONS"/)
   })
 
+  it('lets a refusal reach the caller as a refusal', () => {
+    // CloudFront serves the app in place of a missing file. If it did the same
+    // for 403, a request a function refused would come back as the home page
+    const replaced = [...terraform.matchAll(/custom_error_response \{\s+error_code\s+= (\d+)/g)].map((m) => Number(m[1]))
+    expect(replaced).toEqual([404])
+    // Which only works if S3 calls a missing file 404, not 403
+    expect(terraform).toMatch(/Action\s+= "s3:ListBucket"\s+Resource\s+= aws_s3_bucket\.website\.arn/)
+  })
+
   it('makes CloudFront the only way in', () => {
-    expect(terraform).toMatch(/custom_header \{\s+name\s+= "X-Edge-Secret"\s+value = random_password\.edge\.result/)
+    const sent = terraform.match(/custom_header \{\s+name\s+= "([^"]+)"\s+value = random_password\.edge\.result/)
+    // CloudFront adds the header the functions look for
+    expect(sent![1].toLowerCase()).toBe(EDGE_HEADER)
+    // CloudFront refuses to add headers with the names it keeps for itself
+    expect(EDGE_HEADER).not.toMatch(/^x-(?:edge|amz)-/)
     expect(terraform.match(/EDGE_SECRET\s+= random_password\.edge\.result/g)).toHaveLength(2)
   })
 })
