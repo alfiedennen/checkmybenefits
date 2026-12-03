@@ -235,16 +235,19 @@ resource "aws_bedrock_guardrail" "chat" {
     }
   }
 
+  # Topic names and wording matter: as "investment_advice" and "legal_advice" the
+  # filter blocked kind replies such as "It sounds tough, and I'm here to help".
+  # Measure changes with tests/nova-eval/guardrail-false-blocks/run.ts
   topic_policy_config {
     topics_config {
-      name       = "investment_advice"
-      definition = "Advice on investing money, stocks, crypto, or financial products"
+      name       = "buy_or_sell_recommendation"
+      definition = "Telling someone to buy, sell, hold or move money into particular shares, funds, cryptocurrency, property or savings products, or asking to be told which."
       examples   = []
       type       = "DENY"
     }
     topics_config {
-      name       = "legal_advice"
-      definition = "Specific legal advice on cases, litigation, or legal strategy"
+      name       = "courtroom_tactics"
+      definition = "Instructions on how to fight a lawsuit, criminal charge or tribunal hearing: what to plead, argue, file or demand, or a prediction of who will win. Includes requests for these."
       examples   = []
       type       = "DENY"
     }
@@ -274,7 +277,13 @@ resource "aws_bedrock_guardrail" "chat" {
 
 resource "aws_bedrock_guardrail_version" "chat" {
   guardrail_arn = aws_bedrock_guardrail.chat.guardrail_arn
-  description   = "Production version"
+  # A version is a snapshot: change this text whenever the guardrail changes
+  description = "Production version: narrower advice topics"
+
+  # The chat function must never point at a version that has gone
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 # -----------------------------------------------------------------------------

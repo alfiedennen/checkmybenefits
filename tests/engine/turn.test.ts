@@ -295,3 +295,13 @@ describe('acknowledgement', () => {
     expect(acknowledgement('Sorry, I did not follow. That sounds hard.')).toBe('That sounds hard.')
   })
 })
+
+describe('a reply the safety filter blocked', () => {
+  it('is not passed on ahead of the next question', () => {
+    expect(acknowledgement("I wasn't able to generate a helpful response. Please try rephrasing your question about benefits.")).toBe('')
+  })
+
+  it('leaves the notice about the message itself', () => {
+    expect(acknowledgement('I can only help with questions about UK benefits and entitlements. Please rephrase your question.')).toContain('UK benefits')
+  })
+})
