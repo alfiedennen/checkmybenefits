@@ -1,4 +1,6 @@
 import { affirms } from './negation.ts'
+import { normalise, ownWords, keepClauses } from './clauses.ts'
+import { readMoney } from './money.ts'
 import type { PersonData, ChildData, CaredForPerson, IncomeBand } from '../types/person.ts'
 
 /**
@@ -16,31 +18,35 @@ export function extractFromMessage(text: string): Partial<PersonData> {
   const age = extractAge(text)
   if (age !== undefined) result.age = age
 
-  const income = extractIncome(text)
+  const money = readMoney(text)
+  const income = money.income ?? extractIncome(money.payText)
   if (income !== undefined) {
     result.gross_annual_income = income
     result.income_band = deriveBand(income)
   }
 
-  const housingCost = extractHousingCost(text)
+  const housingCost = money.housing ?? extractHousingCost(money.housingText)
   if (housingCost !== undefined) result.monthly_housing_cost = housingCost
 
-  const savings = extractSavings(text)
+  const savings = extractSavings(money.savingsText)
+  // What they say about themselves, and about their household
+  const own = ownWords(text)
+  const ownOrPartner = ownWords(text, true)
   if (savings !== undefined) result.household_capital = savings
 
   const relationship = extractRelationship(text)
   if (relationship) result.relationship_status = relationship
 
-  const housing = extractHousingTenure(text)
+  const housing = extractHousingTenure(keepClauses(text, (c) => !GONE_HOME.test(c.text)))
   if (housing) result.housing_tenure = housing
 
-  const employment = extractEmployment(text)
+  const employment = extractEmployment(own)
   if (employment) {
     result.employment_status = employment.status
     if (employment.recentlyRedundant) result.recently_redundant = true
   }
 
-  const pregnancy = extractPregnancy(text)
+  const pregnancy = extractPregnancy(ownOrPartner)
   if (pregnancy) {
     result.is_pregnant = pregnancy.isPregnant || undefined
     result.expecting_first_child = pregnancy.firstChild || undefined
@@ -58,7 +64,7 @@ export function extractFromMessage(text: string): Partial<PersonData> {
     if (carer.hoursPerWeek !== undefined) result.carer_hours_per_week = carer.hoursPerWeek
   }
 
-  if (extractDisabilityOrHealthCondition(text)) {
+  if (extractDisabilityOrHealthCondition(own)) {
     result.has_disability_or_health_condition = true
   }
 
@@ -84,7 +90,7 @@ export function extractFromMessage(text: string): Partial<PersonData> {
     result.disability_benefit_received = disabilityBenefit
   }
 
-  if (extractMedicalExemption(text)) {
+  if (extractMedicalExemption(own)) {
     result.has_medical_exemption = true
   }
 
@@ -199,15 +205,13 @@ function extractAge(text: string): number | undefined {
   return undefined
 }
 
+/** "Nothing" on its own, or said of what they earn. Not "nothing from him" or "nothing else" */
+const NIL_INCOME = /\bnothing coming in\b|\b(?:wages?|salary) (?:is|are) (?:now )?(?:nothing|zero)\b|^\s*i (?:have|get|earn) nothing\b(?!\s+(?:from|else|to|but))|^\s*(?:(?:currently|absolutely|literally|just)\s+)?(?:nothing|none|zero|nil|£?0)(?=\s*(?:$|[,.!]|at (?:all|the moment|present)\b|right now\b|currently\b|since\b|income\b|coming in\b|i\b|i'))|\b(?:no|zero|0)\s+income\b|\b(?:earn\w*|income(?:\s+is)?|get(?:ting)?|make|making|paid)\s+(?:(?:absolutely|about|literally)\s+)?(?:nothing|zero|£0)\b(?!\s+(?:from|else|for|but|extra|more|back|towards?))/
+
 function extractIncome(text: string): number | undefined {
   // Zero / no income: "none", "nothing", "no income", "£0", "zero"
-  const lower = text.toLowerCase()
-  if (
-    /(?:\bno\s+income\b|\bnothing\b|\bnone\b|\bzero\b|£0\b|\b0\s+income\b)/.test(lower) &&
-    !/\bnone\s+of\b/.test(lower)
-  ) {
-    return 0
-  }
+  const lower = normalise(text).toLowerCase()
+  if (NIL_INCOME.test(lower)) return 0
 
   // "earning about £12,000" / "earns £12k" / "income of £25,000"
   const annualPatterns = [
@@ -331,7 +335,7 @@ function extractRelationship(
 ): PersonData['relationship_status'] | undefined {
   const lower = text.toLowerCase()
   if (/\bmy\s+wife\b/.test(lower) || /\bmy\s+husband\b/.test(lower)) return 'couple_married'
-  if (/\bmarried\b/.test(lower)) return 'couple_married'
+  if (affirms(lower, /\bmarried\b/)) return 'couple_married'
   if (/\bmy\s+partner\b/.test(lower)) return 'couple_cohabiting'
   if (/\b(?:i'm|i am)\s+(?:\d+\s*,?\s*)?single\b/.test(lower)) return 'single'
   if (/\bsingle\b/.test(lower) && !/single\s+person\s+discount/.test(lower)) return 'single'
@@ -378,9 +382,21 @@ interface EmploymentResult {
   recentlyRedundant?: boolean
 }
 
+const GONE_HOME = /\b(?:used to (?:own|rent|have a mortgage)|had (?:a|our|my) mortgage|(?:sold|paid off) (?:a|our|my|the) (?:\w+\s)?mortgage)\b/i
+
+const NEW_JOB = /\b(?:started|got|found|landed)\s+(?:(?:a|an|my)\s+)?(?:new\s+)?(?:(?:full|part)[\s-]*time\s+)?(?:new\s+)?job\b(?!\s+(?:offer|interview|search|seek|centre|hunt))/
+
+/** "I've just started a job", but not "if I got a job" or "I started a job and lost it" */
+function startedWork(lower: string): boolean {
+  return lower.split(/[.!?;]+/).some((s) =>
+    affirms(s, NEW_JOB) && !/\b(?:if|when|once|until|unless|hop\w+|want\w*|need\w*|lost|redundant|ago)\b/.test(s))
+}
+
 function extractEmployment(text: string): EmploymentResult | undefined {
   const lower = text.toLowerCase().replace(/’/g, "'")
-  if (/\b(?:made|been)\s+redundant\b/.test(lower) || /\bredundancy\b/.test(lower)) {
+  if (startedWork(lower) && !/\bstudent\b|\bself[\s-]*employed\b/.test(lower)) return { status: 'employed' }
+  if (/\b(?:chose|decided)\s+to\s+retire\b/.test(lower)) return { status: 'retired' }
+  if (affirms(lower, /\b(?:made|been)\s+redundant\b|\bredundancy\b/)) {
     return { status: 'unemployed', recentlyRedundant: true }
   }
   if (/\blost\s+(?:my|his|her|their)\s+job\b/.test(lower)) {
@@ -475,6 +491,14 @@ function extractChildren(text: string): ChildData[] {
     /\b(?:autism|autistic|adhd|sen\b|ehcp|special\s+needs|additional\s+needs|learning\s+difficult|developmental\s+delay)/i.test(
       text,
     )
+
+  // "twins aged 6 and a 2 year old"
+  const twins = text.match(/\btwins?\s*,?\s*(?:who\s+are|are|aged?)\s+(?:aged\s+)?(\d{1,2})\b(?!\s*(?:months?|weeks?|days?|and\s+\d))/i)
+    ?? text.match(/\b(\d{1,2})[\s-]*year[\s-]*old\s+twins\b/i)
+  if (twins && Number(twins[1]) <= 18) {
+    const others = extractChildren(text.replace(twins[0], ' '))
+    return [makeChild(Number(twins[1]), false), makeChild(Number(twins[1]), false), ...others]
+  }
 
   // Pattern 1: "3 kids aged 14, 9, and 5" / "children aged 11 and 6"
   const groupMatch = text.match(
@@ -618,8 +642,10 @@ interface CarerResult {
   hoursPerWeek?: number
 }
 
+export const CHILD_MINDING = /\blook(?:ing|s|ed)?\s+after\s+(?:(?:my|our|the)\s+)?(?:(?:new|young|little|two|three)\s+)*(?:baby|babies|newborn|kids|children|toddler)\b(?!\s+(?:who|with)\b)/gi
+
 function extractCarer(text: string): CarerResult | undefined {
-  const lower = text.toLowerCase()
+  const lower = text.toLowerCase().replace(CHILD_MINDING, ' ')
 
   const isCarer =
     affirms(lower, /\bcaring\s+for\b/) ||
