@@ -106,7 +106,14 @@ The chat API is protected by a Bedrock Guardrail that runs server-side, filterin
 
 ### Limits on the chat service
 
-The page calls the chat service without signing in, so two limits bound what anyone can run up. API Gateway throttles each route to 2 requests a second (burst 20) for the whole service, set in `infrastructure/main.tf` and applied with `terraform apply` (the deploy workflow does not run Terraform). `lambda/chat/limit.mjs` allows one connection 60 requests in 10 minutes and caps the size of a request. A refused request gets a 429 and the app carries on without the model.
+The page calls the chat service without signing in, so these bound what anyone can run up:
+
+- **$5 a day on the model** (`lambda/chat/spend.mjs`). Each request sets aside the most it could cost in a DynamoDB total before the model is called, and requests that would pass the limit get a 429. If the total can't be kept, the model isn't called. Either way the app carries on without the model, and CloudWatch emails an alert. An AWS daily budget on Bedrock is the backstop. API Gateway, Lambda and CloudFront charges are not part of this total.
+- At most 10 copies of the chat function run at once.
+- API Gateway throttles each route to about 2 requests a second (burst 20). AWS enforces this loosely.
+- `lambda/chat/limit.mjs` allows one connection 60 requests in 10 minutes and caps the size of a request.
+
+These are set in `infrastructure/main.tf` and applied with `terraform apply`; the deploy workflow publishes code but does not run Terraform.
 
 ### Cost Monitoring
 
