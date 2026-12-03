@@ -252,3 +252,46 @@ describe('reading replies', () => {
     }
   })
 })
+
+describe('income the model reports', () => {
+  const zero: Partial<PersonData> = { gross_annual_income: 0, income_band: 'under_7400' }
+
+  it('is dropped when it is nothing and the message never says so', () => {
+    const text = "I'm a software engineer, 52, on Universal Credit for 12 months and can't find a role. I get help with paying rent. BA1 5LR"
+    expect(trustedModelData(zero, text, {})).toEqual({})
+  })
+
+  it.each(['I have no money coming in at all', "I don't earn anything just now", 'We are only on benefits', 'I’ve got nothing since the job went'])('is kept when the message says there is none: %s', (text) => {
+    expect(trustedModelData(zero, text, {})).toEqual(zero)
+  })
+
+  it('is dropped when the only numbers are ages', () => {
+    expect(trustedModelData({ gross_annual_income: 20000 }, 'I am 52 with kids aged 4 and 10', {})).toEqual({})
+  })
+
+  it.each(['I make about 2,000 a month', 'my salary is thirty', 'I am on 28k'])('is kept when the message talks about money: %s', (text) => {
+    expect(trustedModelData({ gross_annual_income: 24000 }, text, {})).toEqual({ gross_annual_income: 24000 })
+  })
+
+  it('accepts a bare figure in reply to the income question', () => {
+    expect(trustedModelData({ gross_annual_income: 28000 }, 'roughly 28 between the two of us I think', {}, true)).toEqual({ gross_annual_income: 28000 })
+  })
+
+  it('takes its band from the amount, not from the model', async () => {
+    const { d } = deps(() => ({ text: '', personData: { gross_annual_income: 28000, income_band: 'under_25000' } }))
+    const r = await runTurn(createSession(), "We're both working, we earn about £28,000", d)
+    expect(r.session.person.income_band).toBe('under_50270')
+  })
+
+  it('asks about income when the model has only guessed it', async () => {
+    const { d } = deps(() => ({ text: '', personData: { ...zero, age: 52, employment_status: 'unemployed', relationship_status: 'single' } }))
+    const r = await runTurn(createSession(), "I'm 52, single, and can't find a role. I get help with paying rent.", d)
+    expect(r.session.person.income_band).toBeUndefined()
+  })
+})
+
+describe('acknowledgement', () => {
+  it('drops the model apologising for not understanding', () => {
+    expect(acknowledgement('Sorry, I did not follow. That sounds hard.')).toBe('That sounds hard.')
+  })
+})

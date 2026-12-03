@@ -55,8 +55,20 @@ const CARED_FOR_WORDS = /\b(?:mum|mom|mam|dad|mother|father|parents?|partner|wif
 const VAGUE_AGE = /\b(?:old|elderly|pensioner|oap)\b/i
 const DECADE = /\d|\b(?:sixties|seventies|eighties|nineties)\b/i
 
+/** Words that show a message is about what someone has coming in. "Paying rent" is not. */
+const MONEY_TALK = /£\s*\d|\b\d+(?:\.\d+)?\s*k\b|\b\d{1,3},\d{3}\b|\b\d{4,6}\b|\b(?:grand|thousand|earn\w*|income|salary|wages?|paid|take[\s-]?home|pension|annually|monthly|weekly|hourly|pcm|per annum|(?:a|per|each) (?:year|month|week|hour))\b/i
+/** An income of nothing has to be said, not assumed from someone being out of work */
+const NO_INCOME = /£\s*0\b|\b(?:nothing|zero|skint|penniless)\b|\bno (?:income|earnings|wages?|salary|money|pay)\b|\b(?:don't|do not|doesn't|does not|not) (?:have |got |get |getting )?(?:any )?(?:earn\w*|income|money|wages?|paid)\b|\b(?:only|just) (?:on |get |getting )?(?:benefits|universal credit|uc)\b/i
+
+function supportsIncome(income: number | undefined, text: string, askedIncome: boolean): boolean {
+  const t = text.replace(/’/g, "'")
+  // In reply to the income question, any figure will do
+  if (askedIncome && NUMBER_WORDS.test(t)) return true
+  return income === 0 ? NO_INCOME.test(t) : MONEY_TALK.test(t)
+}
+
 /** Drop anything the model "extracted" that the person's words don't support. */
-export function trustedModelData(data: Partial<PersonData> | undefined, text: string, fromCode: Partial<PersonData>): Partial<PersonData> {
+export function trustedModelData(data: Partial<PersonData> | undefined, text: string, fromCode: Partial<PersonData>, askedIncome = false): Partial<PersonData> {
   if (!data) return {}
   const result: Partial<PersonData> = { ...data }
   // These come only from the app's own questions and code
@@ -70,7 +82,7 @@ export function trustedModelData(data: Partial<PersonData> | undefined, text: st
   if (result.age !== undefined && fromCode.age === undefined && !compact.includes(String(result.age))) delete result.age
   if (result.postcode && !compact.includes(String(result.postcode).replace(/\s/g, '').toUpperCase())) delete result.postcode
   if (result.income_band !== undefined || result.gross_annual_income !== undefined) {
-    if (fromCode.income_band === undefined && !NUMBER_WORDS.test(text)) {
+    if (fromCode.income_band === undefined && !supportsIncome(result.gross_annual_income, text, askedIncome)) {
       delete result.income_band
       delete result.gross_annual_income
     }
@@ -87,7 +99,7 @@ export function trustedModelData(data: Partial<PersonData> | undefined, text: st
 export function acknowledgement(text: string): string {
   return (text.match(/[^.!?]+[.!?]*/g) ?? [])
     .map((s) => s.trim())
-    .filter((s) => s && !s.endsWith('?') && !looksLikeCompletion(s) && !/^(?:sorry,? i|for example)/i.test(s) && !/\b(?:tell me|let me know|could you|can you|first,|next,)\b/i.test(s))
+    .filter((s) => s && !s.endsWith('?') && !looksLikeCompletion(s) && !/^(?:sorry,? i\b|for example)/i.test(s) && !/\b(?:tell me|let me know|could you|can you|first,|next,)\b/i.test(s))
     .slice(0, 2)
     .join(' ')
 }
@@ -145,7 +157,7 @@ export async function runTurn(before: Session, text: string, deps: TurnDeps): Pr
       console.error('Model unavailable, continuing without it:', err)
       modelFailed = true
     }
-    const fromModel = trustedModelData(model?.personData, text, fromCode)
+    const fromModel = trustedModelData(model?.personData, text, fromCode, pending?.id === 'income')
     const incoming = defined(mergeExtraction(fromModel, fromCode))
     session.person = apply(session.person, incoming, { ...fromCode, ...answer })
     session.person = { ...session.person, ...answer }

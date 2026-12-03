@@ -660,11 +660,11 @@ describe('mergeExtraction', () => {
     expect(result.income_band).toBe('under_12570')
   })
 
-  it('does not override existing income_band when deriving', () => {
+  it('prefers the band from an amount over a band on its own', () => {
     const model: Partial<PersonData> = { income_band: 'under_7400' }
     const code: Partial<PersonData> = { gross_annual_income: 30000 }
     const result = mergeExtraction(model, code)
-    expect(result.income_band).toBe('under_7400')
+    expect(result.income_band).toBe('under_50270')
   })
 })
 
@@ -679,5 +679,11 @@ describe('saying you are in work', () => {
 
   it('keeps self-employment', () => {
     expect(extractFromMessage("We're both working, I'm self-employed").employment_status).toBe('self_employed')
+  })
+})
+
+describe('income band from an amount', () => {
+  it.each([[{ gross_annual_income: 28000, income_band: 'under_25000' as const }, {}], [{ income_band: 'under_25000' as const }, { gross_annual_income: 28000, income_band: 'under_50270' as const }]])('follows the amount', (model, code) => {
+    expect(mergeExtraction(model, code).income_band).toBe('under_50270')
   })
 })
