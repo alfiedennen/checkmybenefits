@@ -10,6 +10,12 @@ permissions:
   id-token: write
   contents: read
 
+# One deploy at a time. Two running together once left the home page pointing at
+# a script the other had deleted.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -35,12 +41,12 @@ jobs:
           role-to-assume: arn:aws:iam::464994448792:role/checkmybenefits-github-actions
           aws-region: eu-west-2
 
-      # Sync hashed assets with long cache
+      # Add the new hashed assets, with long cache. Old ones stay until the new
+      # home page is live
       - name: Deploy assets (immutable cache)
         run: |
           aws s3 sync dist/assets s3://checkmybenefits-website/assets \
-            --cache-control "max-age=31536000,immutable" \
-            --delete
+            --cache-control "max-age=31536000,immutable"
 
       # Sync everything else with no cache
       - name: Deploy HTML and root files
@@ -49,6 +55,10 @@ jobs:
             --exclude "assets/*" \
             --cache-control "max-age=0,must-revalidate" \
             --delete
+          # Always upload the home page: sync skips a file of the same size that
+          # looks no newer, and the home page then names assets that have gone
+          aws s3 cp dist/index.html s3://checkmybenefits-website/index.html \
+            --cache-control "max-age=0,must-revalidate"
 
       # Invalidate CloudFront cache
       - name: Invalidate CloudFront
@@ -56,6 +66,12 @@ jobs:
           aws cloudfront create-invalidation \
             --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
             --paths "/*"
+
+      - name: Remove old assets
+        run: |
+          aws s3 sync dist/assets s3://checkmybenefits-website/assets \
+            --cache-control "max-age=31536000,immutable" \
+            --delete
 
       # Deploy chat Lambda (eu-west-2)
       - name: Deploy chat Lambda
@@ -101,3 +117,15 @@ jobs:
             exit 1
           fi
           echo "Smoke test passed: HTTP $STATUS"
+          # The page answering is not enough: the script it names must be this build's
+          SCRIPT=$(grep -o '/assets/index-[^"]*\.js' dist/index.html | head -1)
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            if curl -s https://checkmybenefits.uk/ | grep -qF "$SCRIPT" &&
+               curl -s -o /dev/null -w "%{content_type}" "https://checkmybenefits.uk$SCRIPT" | grep -q javascript; then
+              echo "Smoke test passed: $SCRIPT is live"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Smoke test failed: the home page or $SCRIPT is not being served"
+          exit 1
