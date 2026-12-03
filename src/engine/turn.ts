@@ -95,11 +95,14 @@ export function trustedModelData(data: Partial<PersonData> | undefined, text: st
   return result
 }
 
+/** What the safety filter puts in place of a reply it has blocked */
+const BLOCKED_NOTICE = /generate a helpful response|try rephrasing/i
+
 /** The model may acknowledge what was said; it may not ask questions or name results. */
 export function acknowledgement(text: string): string {
   return (text.match(/[^.!?]+[.!?]*/g) ?? [])
     .map((s) => s.trim())
-    .filter((s) => s && !s.endsWith('?') && !looksLikeCompletion(s) && !/^(?:sorry,? i\b|for example)/i.test(s) && !/\b(?:tell me|let me know|could you|can you|first,|next,)\b/i.test(s))
+    .filter((s) => s && !s.endsWith('?') && !looksLikeCompletion(s) && !BLOCKED_NOTICE.test(s) && !/^(?:sorry,? i\b|for example)/i.test(s) && !/\b(?:tell me|let me know|could you|can you|first,|next,)\b/i.test(s))
     .slice(0, 2)
     .join(' ')
 }
