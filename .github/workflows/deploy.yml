@@ -4,10 +4,8 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Signs in to AWS with a short-lived token (no stored access key).
-# See infrastructure/github-actions-role/README.md
+# Nothing here can reach AWS unless a job asks for it below
 permissions:
-  id-token: write
   contents: read
 
 # One deploy at a time. Two running together once left the home page pointing at
@@ -17,7 +15,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # Installs packages, builds and tests. It has no way into AWS, so a bad package
+  # can do no more than spoil a build that the tests and the checks below then see.
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -28,6 +28,8 @@ jobs:
 
       - run: npm ci
       - run: npm run build
+      # The model's instructions, built into the chat function
+      - run: npm run build:chat
       - run: npm run test
 
       - name: Lighthouse CI
@@ -36,10 +38,88 @@ jobs:
           configPath: .lighthouserc.json
           uploadArtifacts: true
 
+      - name: Package the functions
+        run: |
+          mkdir functions
+          (cd lambda/chat && npm ci --omit=dev && zip -qr ../../functions/chat-lambda.zip .)
+          (cd lambda/missing-benefit && zip -qr ../../functions/missing-benefit-lambda.zip .)
+          (cd lambda/email-forwarder && zip -qr ../../functions/email-forwarder.zip .)
+
+      # The chat function as it will be deployed: it must load, and must turn away
+      # a page on another website without calling anything
+      - name: Check the chat function starts
+        run: |
+          cd lambda/chat
+          node --input-type=module -e "
+            const { handler } = await import('./index.mjs')
+            const refused = await handler({ headers: { origin: 'https://example.com' }, body: '{}', requestContext: {} })
+            if (refused.statusCode !== 403) { console.error('Expected a refusal, got', refused.statusCode); process.exit(1) }
+            console.log('The chat function loads and refuses other websites')
+          "
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: functions
+          path: functions
+          retention-days: 7
+
+  # Publishes what the build job made. It installs and runs nothing from the
+  # repository or from npm: only the AWS command line and the files handed over.
+  # Signs in to AWS with a short-lived token (no stored access key).
+  # See infrastructure/github-actions-role/README.md
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: functions
+          path: functions
+
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::464994448792:role/checkmybenefits-github-actions
           aws-region: eu-west-2
+
+      # The functions go first. The new chat function answers the old page as
+      # well as the new one; the old function would not understand the new page
+      - name: Deploy chat Lambda
+        run: |
+          aws lambda update-function-code \
+            --function-name checkmybenefits-chat \
+            --zip-file fileb://functions/chat-lambda.zip \
+            --region eu-west-2
+          aws lambda wait function-updated --function-name checkmybenefits-chat --region eu-west-2
+
+      - name: Deploy missing-benefit Lambda
+        run: |
+          aws lambda update-function-code \
+            --function-name checkmybenefits-missing-benefit \
+            --zip-file fileb://functions/missing-benefit-lambda.zip \
+            --region eu-west-2
+          aws lambda wait function-updated --function-name checkmybenefits-missing-benefit --region eu-west-2
+
+      # Email forwarder is in eu-west-1
+      - name: Deploy email forwarder Lambda
+        run: |
+          aws lambda update-function-code \
+            --function-name checkmybenefits-email-forwarder \
+            --zip-file fileb://functions/email-forwarder.zip \
+            --region eu-west-1
 
       # Add the new hashed assets, with long cache. Old ones stay until the new
       # home page is live
@@ -73,40 +153,6 @@ jobs:
             --cache-control "max-age=31536000,immutable" \
             --delete
 
-      # Deploy chat Lambda (eu-west-2)
-      - name: Deploy chat Lambda
-        run: |
-          cd lambda/chat
-          npm ci
-          zip -r ../../chat-lambda.zip .
-          cd ../..
-          aws lambda update-function-code \
-            --function-name checkmybenefits-chat \
-            --zip-file fileb://chat-lambda.zip \
-            --region eu-west-2
-
-      # Deploy missing-benefit Lambda (eu-west-2)
-      - name: Deploy missing-benefit Lambda
-        run: |
-          cd lambda/missing-benefit
-          zip -r ../../missing-benefit-lambda.zip .
-          cd ../..
-          aws lambda update-function-code \
-            --function-name checkmybenefits-missing-benefit \
-            --zip-file fileb://missing-benefit-lambda.zip \
-            --region eu-west-2
-
-      # Deploy email forwarder Lambda (eu-west-1)
-      - name: Deploy email forwarder Lambda
-        run: |
-          cd lambda/email-forwarder
-          zip -r ../../email-forwarder.zip .
-          cd ../..
-          aws lambda update-function-code \
-            --function-name checkmybenefits-email-forwarder \
-            --zip-file fileb://email-forwarder.zip \
-            --region eu-west-1
-
       # Post-deploy smoke test
       - name: Smoke test
         run: |
@@ -117,6 +163,15 @@ jobs:
             exit 1
           fi
           echo "Smoke test passed: HTTP $STATUS"
+          # The chat function must be running, and must turn away a page on another
+          # website. This reaches the function but not the model, so it costs nothing
+          CHAT=$(curl -s -o /dev/null -w "%{http_code}" -X POST https://checkmybenefits.uk/api/chat \
+            -H "Content-Type: application/json" -H "Origin: https://example.com" -d '{"messages":[]}')
+          if [ "$CHAT" != "403" ]; then
+            echo "Smoke test failed: the chat function answered HTTP $CHAT to another website, not 403"
+            exit 1
+          fi
+          echo "Smoke test passed: the chat function is running and refuses other websites"
           # The page answering is not enough: the script it names must be this build's
           SCRIPT=$(grep -o '/assets/index-[^"]*\.js' dist/index.html | head -1)
           for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do

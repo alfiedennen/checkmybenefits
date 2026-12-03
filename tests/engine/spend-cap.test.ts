@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error plain JavaScript, as the Lambda runs it
-import { REAL, REHEARSAL, createMeter, isRehearsal, mostItCouldCost, setAside, whatItCost } from '../../lambda/chat/spend.mjs'
+import { CALLER_KEEP_DAYS, CALLER_SHARE, ONE_CALLER, REAL, REHEARSAL, createMeter, isRehearsal, mostItCouldCost, setAside, setAsideForCaller, wasNotCharged, whatItCost } from '../../lambda/chat/spend.mjs'
 // @ts-expect-error plain JavaScript, as the Lambda runs it
 import { LIMITS } from '../../lambda/chat/limit.mjs'
 
@@ -104,5 +104,75 @@ describe('a rehearsal of the daily spend limit', () => {
     expect(isRehearsal({ spendCapTest: true, body: '{}' })).toBe(false)
     expect(isRehearsal({ spendCapTest: 'true' })).toBe(false)
     expect(isRehearsal({})).toBe(false)
+  })
+})
+
+describe("one connection's share of the day", () => {
+  const day = new Date('2026-12-03T10:00:00Z')
+  const meters = (who = 'abc') => {
+    const { days, update } = table()
+    return {
+      days,
+      day: createMeter({ update, table: 't', capUsd: 5, now: () => day }),
+      caller: createMeter({ update, table: 't', capUsd: 5 * CALLER_SHARE, now: () => day, keyPrefix: `caller-${who}-`, keepDays: CALLER_KEEP_DAYS }),
+    }
+  }
+
+  it('stops one connection at its share, and leaves the day open to everyone else', async () => {
+    const { days, day: all, caller } = meters()
+    const logged: unknown[] = []
+    const log = (word: unknown) => logged.push(word)
+    const amount = 100_000
+    let taken = 0
+    while (!(await setAsideForCaller({ caller, day: all }, amount, log)).refuse) taken++
+    // A fifth of $5, in steps of 10 cents
+    expect(taken).toBe(10)
+    expect(days.get('caller-abc-2026-12-03')).toBe(1_000_000)
+    expect(days.get('2026-12-03')).toBe(1_000_000)
+    // No alarm: the service is not switched off
+    expect(logged).toEqual([ONE_CALLER.full])
+    expect(logged).not.toContain(REAL.full)
+    // Someone else is still answered
+    const other = createMeter({ update: async () => {}, table: 't', capUsd: 1, now: () => day, keyPrefix: 'caller-xyz-' })
+    expect((await setAsideForCaller({ caller: other, day: all }, amount, log)).refuse).toBeUndefined()
+  })
+
+  it('corrects both totals to what a request cost, and gives it all back when nothing was charged', async () => {
+    const { days, day: all, caller } = meters()
+    const first = await setAsideForCaller({ caller, day: all }, 5_000)
+    await first.reserved.settle(2_000)
+    expect([days.get('2026-12-03'), days.get('caller-abc-2026-12-03')]).toEqual([2_000, 2_000])
+    const second = await setAsideForCaller({ caller, day: all }, 5_000)
+    await second.reserved.settle(0)
+    expect([days.get('2026-12-03'), days.get('caller-abc-2026-12-03')]).toEqual([2_000, 2_000])
+  })
+
+  it("takes nothing from a connection's share when the day is already full", async () => {
+    const { days, update } = table()
+    const all = createMeter({ update, table: 't', capUsd: 0.001, now: () => day })
+    const caller = createMeter({ update, table: 't', capUsd: 1, now: () => day, keyPrefix: 'caller-abc-' })
+    const logged: unknown[] = []
+    expect(await setAsideForCaller({ caller, day: all }, 5_000, (word: unknown) => logged.push(word))).toEqual({ refuse: 429 })
+    expect(days.get('caller-abc-2026-12-03')).toBe(0)
+    expect(logged).toEqual([REAL.full])
+  })
+
+  it("keeps a connection's total for two days, and the day's for three months", async () => {
+    const kept: Record<string, number> = {}
+    const update = async (input: Input) => {
+      kept[input.Key.day.S] = Number(input.ExpressionAttributeValues[':expires'].N) - day.getTime() / 1000
+    }
+    await createMeter({ update, table: 't', capUsd: 5, now: () => day }).reserve(1)
+    await createMeter({ update, table: 't', capUsd: 1, now: () => day, keyPrefix: 'caller-abc-', keepDays: CALLER_KEEP_DAYS }).reserve(1)
+    expect(kept).toEqual({ '2026-12-03': 90 * 86400, 'caller-abc-2026-12-03': 2 * 86400 })
+  })
+
+  it('gives the money back only for failures the model never charges for', () => {
+    expect(wasNotCharged({ name: 'ThrottlingException' })).toBe(true)
+    expect(wasNotCharged({ name: 'ValidationException' })).toBe(true)
+    // It may have run: the money stays counted
+    expect(wasNotCharged({ name: 'ModelTimeoutException' })).toBe(false)
+    expect(wasNotCharged(new Error('socket hang up'))).toBe(false)
+    expect(wasNotCharged(undefined)).toBe(false)
   })
 })

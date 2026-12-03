@@ -7,6 +7,8 @@ import { createServer } from 'http'
 import { readFileSync } from 'fs'
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime'
 import { readRequest } from './lambda/chat/limit.mjs'
+// Built by `npm run build:chat`, which `npm run dev:api` runs first
+import { instructionsFor } from './lambda/chat/instructions.mjs'
 
 const client = new BedrockRuntimeClient({ region: 'eu-west-2' })
 const MODEL_ID = 'amazon.nova-lite-v1:0'
@@ -24,17 +26,6 @@ try {
 } catch { /* no .env file */ }
 
 const server = createServer(async (req, res) => {
-  // CORS
-  res.setHeader('Access-Control-Allow-Origin', '*')
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
-
-  if (req.method === 'OPTIONS') {
-    res.writeHead(200)
-    res.end()
-    return
-  }
-
   // Route: MissingBenefit proxy
   if (req.method === 'POST' && req.url?.startsWith('/api/ctr')) {
     let body = ''
@@ -70,7 +61,8 @@ const server = createServer(async (req, res) => {
       res.end(JSON.stringify({ error: request.error }))
       return
     }
-    const { system } = request
+    // As in production, the service writes the instructions itself
+    const system = instructionsFor(request.context)
 
     const bedrockMessages = request.messages.map((m) => ({
       role: m.role,

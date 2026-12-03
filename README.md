@@ -69,14 +69,14 @@ User message
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | React 19 SPA, mobile-first, no backend storage |
+| Frontend | React 19 SPA, mobile-first. Conversations and results are never stored |
 | AI | Amazon Nova Lite via AWS Bedrock Converse API |
 | CTR enrichment | MissingBenefit MCP server — precise council-specific Council Tax Reduction values |
 | Content safety | Bedrock Guardrails (content filters, PII blocking, topic denial) |
 | Data | Static JSON entitlement model + GOV.UK benefit rates (auto-updated) |
 | Infrastructure | Terraform — S3, CloudFront, Lambda, API Gateway, Route 53 |
 | CI/CD | GitHub Actions — build, deploy, rate update pull requests, daily rates check |
-| Privacy | No data stored, session only, no accounts, no tracking, no cookies |
+| Privacy | Conversations not stored, no accounts, no cookies. Visit logs kept 30 days. Notice at `/privacy` |
 
 ## Infrastructure
 
@@ -112,6 +112,10 @@ The page calls the chat service without signing in, so these bound what anyone c
 - At most 10 copies of the chat function run at once.
 - API Gateway throttles each route to about 2 requests a second (burst 20). AWS enforces this loosely.
 - `lambda/chat/limit.mjs` allows one connection 60 requests in 10 minutes and caps the size of a request.
+- **One connection can use at most a fifth of the day** (`CALLER_SHARE` in `lambda/chat/spend.mjs`), so no single caller can close the chat for everyone. Its total is kept for two days against a salted hash of its address. Past its share, the app carries on for that connection without the model.
+- **The service writes the model's instructions itself.** The page sends the conversation and where it has got to (stage, the question just asked, the facts so far); `src/services/chat-instructions.ts` cuts that to plain values and builds the instructions from `system-prompt.ts`. `npm run build:chat` bundles it into the function. Instructions sent by a caller are ignored.
+- **Only the site's own page is answered.** Requests naming another website as their origin are refused, there are no cross-origin headers, and both functions take only requests carrying a secret header that CloudFront adds, so the gateway's own address is no way round.
+- The council tax lookup (`lambda/missing-benefit`) has the same origin checks and per-connection limit.
 
 These are set in `infrastructure/main.tf` and applied with `terraform apply`; the deploy workflow publishes code but does not run Terraform.
 
@@ -129,7 +133,7 @@ Bedrock spend is tracked with a $50/month budget and email alerts:
 
 | Workflow | Trigger | What it does |
 |----------|---------|-------------|
-| `deploy.yml` | Push to `main` | Build site, sync to S3, invalidate CloudFront, deploy Lambdas (chat + CTR + email) |
+| `deploy.yml` | Push to `main` | Two jobs. `build` installs, builds, tests and packages with no access to AWS. `deploy` signs in to AWS and publishes what `build` made, functions first, without installing or running anything from the repository |
 | `eval.yml` | Weekly + manual | Run 105 single-turn + 23 multi-turn AI evals + MB comparison eval |
 | `update-rates.yml` | Weekly cron + on demand | Fetch GOV.UK benefit rates, validate, open a pull request if changed |
 | `check-pages.yml` | Weekly cron | Re-read the pages entries rest on and keep one issue listing what changed, closed or fell due. Also checks that each help line number in `src/data/helplines.json` is still on its source page, and that the GOV.UK list of public funds behind `src/data/public-funds.json` has not changed |
@@ -243,6 +247,7 @@ src/
 ├── services/
 │   ├── ai.ts                   # API client + response parser (XML tag extraction)
 │   ├── system-prompt.ts        # System prompt builder (completion gate, stage instructions)
+│   ├── chat-instructions.ts    # What the chat function runs: cleans the caller's context, builds the prompt
 │   ├── message-extractor.ts    # Code-based fallback extraction (regex/keywords)
 │   ├── missing-benefit.ts      # MissingBenefit MCP client (CTR enrichment)
 │   ├── postcodes.ts            # postcodes.io lookup (full + outcode/partial postcodes)
@@ -469,11 +474,18 @@ Uses the local API proxy (`dev-server.js`) which forwards chat to Nova Lite via 
 
 ## Privacy
 
-- No data is stored anywhere — conversation exists only in browser memory
-- No accounts, no cookies, no tracking, no analytics
-- Session disappears when you close the tab
-- PII (NI numbers, card numbers, NHS numbers) blocked by Bedrock Guardrails before reaching the model
-- Postcode lookup uses postcodes.io (public, no auth required) — accepts full or partial postcodes
+The site's own notice is at `/privacy` (`src/components/shared/PrivacyNotice.tsx`). In short:
+
+- Conversations and results are not stored: they exist only in the page, and go when the tab closes
+- No accounts and no cookies
+- Messages, and the facts noted from them, are sent to the model on Amazon Bedrock in London. Answers marked private in `src/engine/private.ts` are not
+- PII (NI numbers, card numbers, NHS numbers) is blocked by Bedrock Guardrails before reaching the model
+- The browser sends postcodes to postcodes.io. The council tax lookup sends a postcode and household facts to MissingBenefit, from our service
+- Simple Analytics counts page views, without cookies
+- CloudFront keeps a log of visits, including IP addresses, for 30 days. The functions' own logs are kept 30 days and hold no conversation text
+- To stop one caller using up the day's budget, the chat function keeps a spend total against a salted hash of each IP address for two days
+
+The page may only load from, and call, the hosts in the Content-Security-Policy in `infrastructure/main.tf`. A new outside service has to be added there and to `src/components/shared/privacy-facts.ts`; `tests/engine/site-security.test.ts` fails until the two agree.
 
 ## Limitations
 
@@ -486,7 +498,7 @@ Uses the local API proxy (`dev-server.js`) which forwards chat to Nova Lite via 
 
 **Why conversational?** People don't know benefit names. They know "my mum can't cope" and "I've lost my job". Starting from the person's situation, not the benefit system, is the whole point.
 
-**Why no backend?** Privacy-first. No data stored means no GDPR liability, no breach risk, no compliance overhead.
+**Why no database?** Privacy-first. Conversations and results are never stored, so there is nothing of that kind to lose in a breach. The site is not free of data protection duties: it logs visits and passes what people type to the services listed under Privacy.
 
 **Why deterministic rules + LLM?** The LLM handles the fuzzy parts (understanding "my wife earns about 12 grand" means couple + income ~£12k). The rules engine handles the precise parts (income < £16,000 + children = UC eligible). Neither could do both well alone.
 

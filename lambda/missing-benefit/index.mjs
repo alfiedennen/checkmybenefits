@@ -3,16 +3,23 @@
  * Accepts mapped MB answers from the client, handles the MCP session
  * lifecycle (initialize → notify → tools/call), and returns the result.
  *
- * Env vars: MISSING_BENEFIT_API_KEY
+ * Env vars: MISSING_BENEFIT_API_KEY, and EDGE_SECRET once CloudFront sends it
  */
+import { allowedFrom, callerOf, createLimiter } from './limit.mjs'
+
+/** One lookup is made each time results are worked out */
+const allow = createLimiter()
+/** The answers for a large household come to about 2,000 characters */
+const MAX_BODY_CHARS = 20_000
 
 const MCP_URL = 'https://missingbenefit.com/mcp'
 const TIMEOUT_MS = 15000
 
 export async function handler(event) {
-  if (event.requestContext?.http?.method === 'OPTIONS') {
-    return { statusCode: 200, headers: corsHeaders(), body: '' }
-  }
+  // Only the site's own page, through the site's own front door, and not too often
+  if (!allowedFrom(event, { edgeSecret: process.env.EDGE_SECRET })) return response(403, { error: 'Not allowed' })
+  if (!allow(callerOf(event))) return response(429, { error: 'Too many requests. Please wait a few minutes.' })
+  if ((event.body ?? '').length > MAX_BODY_CHARS) return response(413, { error: 'Request too large' })
 
   try {
     const body = JSON.parse(event.body || '{}')
@@ -35,7 +42,8 @@ export async function handler(event) {
 
     return response(200, result)
   } catch (err) {
-    console.error('MissingBenefit proxy error:', err)
+    // Not the whole error: one from unreadable JSON quotes some of what was sent
+    console.error('MissingBenefit proxy error:', err?.name, err instanceof SyntaxError ? '' : err?.message)
     return response(500, { error: 'Internal error' })
   }
 }
@@ -200,19 +208,11 @@ async function mcpRequest(headers, sessionId, body) {
   }
 }
 
+// No cross-origin headers: the page is on the same site as this service
 function response(statusCode, body) {
   return {
     statusCode,
-    headers: corsHeaders(),
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-  }
-}
-
-function corsHeaders() {
-  return {
-    'Content-Type': 'application/json',
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
   }
 }

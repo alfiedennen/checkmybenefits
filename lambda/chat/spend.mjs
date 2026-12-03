@@ -46,8 +46,11 @@ export function whatItCost({ messages }, usage, reply) {
   })
 }
 
-/** `update` sends a DynamoDB UpdateItem input. `keyPrefix` keeps a rehearsal's total apart from the real one. */
-export function createMeter({ update, table, capUsd, now = () => new Date(), keyPrefix = '' }) {
+/**
+ * `update` sends a DynamoDB UpdateItem input. `keyPrefix` keeps a rehearsal's total, or
+ * one connection's, apart from the real one. `keepDays` is how long a day's total stays.
+ */
+export function createMeter({ update, table, capUsd, now = () => new Date(), keyPrefix = '', keepDays = 90 }) {
   const cap = Math.round(capUsd * 1e6)
   const add = (day, amount, extra = {}) =>
     update({
@@ -57,8 +60,8 @@ export function createMeter({ update, table, capUsd, now = () => new Date(), key
       ...extra,
       ExpressionAttributeValues: {
         ':amount': { N: String(amount) },
-        // Kept for three months, to look back at
-        ':expires': { N: String(Math.floor(now().getTime() / 1000) + 90 * 86400) },
+        // The day's total is kept for three months, to look back at
+        ':expires': { N: String(Math.floor(now().getTime() / 1000) + keepDays * 86400) },
         ...extra.ExpressionAttributeValues,
       },
     })
@@ -85,6 +88,22 @@ export function createMeter({ update, table, capUsd, now = () => new Date(), key
 /** What the CloudWatch alarms look for in the log. The rehearsal's words set off only the alarm marked as a test. */
 export const REAL = { full: 'SPEND_CAP_REACHED', failed: 'SPEND_METER_FAILED' }
 export const REHEARSAL = { full: 'SPEND_CAP_TEST_REFUSED', failed: 'SPEND_CAP_TEST_FAILED' }
+/** One connection reaching its share sets off no alarm: the service is still open to everyone else */
+export const ONE_CALLER = { full: 'CALLER_SHARE_REACHED', failed: 'SPEND_METER_FAILED' }
+
+/**
+ * The part of a day's limit one connection may use, so that no single caller can
+ * close the chat for everyone. A full check costs a few cents, so a fifth of $5
+ * is twenty or more checks a day from one address: enough for an advice centre.
+ * Past it, the app carries on for that connection without the model.
+ */
+export const CALLER_SHARE = 0.2
+/** A connection's total is named by a scrambled form of its address, and goes after this */
+export const CALLER_KEEP_DAYS = 2
+
+/** Errors from the model that are never charged for, so what was set aside can be given back */
+const NOT_CHARGED = ['ThrottlingException', 'ValidationException', 'AccessDeniedException', 'ServiceUnavailableException', 'ModelNotReadyException', 'ResourceNotFoundException']
+export const wasNotCharged = (err) => NOT_CHARGED.includes(err?.name)
 
 /**
  * True only for a direct call to the function that asks for a rehearsal. A request
@@ -104,4 +123,19 @@ export async function setAside(meter, amount, words, log = console.error) {
     log(words.failed, err)
     return { refuse: 503 }
   }
+}
+
+/**
+ * Sets money aside against one connection's share, then against the day's limit.
+ * `settle` corrects both to what the request did cost; `settle(0)` gives it all back.
+ */
+export async function setAsideForCaller({ caller, day }, amount, log = console.error) {
+  const own = caller ? await setAside(caller, amount, ONE_CALLER, log) : {}
+  if (own.refuse) return own
+  const all = await setAside(day, amount, REAL, log)
+  if (all.refuse) {
+    await own.reserved?.settle(0).catch((err) => log(ONE_CALLER.failed, err))
+    return all
+  }
+  return { reserved: { settle: (actual) => Promise.all([all.reserved.settle(actual), own.reserved?.settle(actual)]) } }
 }
