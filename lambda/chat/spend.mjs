@@ -46,8 +46,8 @@ export function whatItCost({ messages }, usage, reply) {
   })
 }
 
-/** `update` sends a DynamoDB UpdateItem input */
-export function createMeter({ update, table, capUsd, now = () => new Date() }) {
+/** `update` sends a DynamoDB UpdateItem input. `keyPrefix` keeps a rehearsal's total apart from the real one. */
+export function createMeter({ update, table, capUsd, now = () => new Date(), keyPrefix = '' }) {
   const cap = Math.round(capUsd * 1e6)
   const add = (day, amount, extra = {}) =>
     update({
@@ -67,7 +67,7 @@ export function createMeter({ update, table, capUsd, now = () => new Date() }) {
     /** Sets money aside, or returns null if today's limit doesn't have room for it */
     async reserve(amount) {
       if (amount > cap) return null
-      const day = now().toISOString().slice(0, 10)
+      const day = keyPrefix + now().toISOString().slice(0, 10)
       try {
         await add(day, amount, {
           ConditionExpression: 'attribute_not_exists(micros) OR micros <= :room',
@@ -79,5 +79,29 @@ export function createMeter({ update, table, capUsd, now = () => new Date() }) {
       }
       return { settle: (actual) => add(day, actual - amount) }
     },
+  }
+}
+
+/** What the CloudWatch alarms look for in the log. The rehearsal's words set off only the alarm marked as a test. */
+export const REAL = { full: 'SPEND_CAP_REACHED', failed: 'SPEND_METER_FAILED' }
+export const REHEARSAL = { full: 'SPEND_CAP_TEST_REFUSED', failed: 'SPEND_CAP_TEST_FAILED' }
+
+/**
+ * True only for a direct call to the function that asks for a rehearsal. A request
+ * from the website arrives wrapped by API Gateway, with what the visitor sent inside
+ * `body`, so no visitor can ask for one.
+ */
+export const isRehearsal = (event) => event?.spendCapTest === true && !event.requestContext && !('body' in event)
+
+/** Sets money aside. Otherwise says which status to refuse with, and logs the word the alarm looks for. */
+export async function setAside(meter, amount, words, log = console.error) {
+  try {
+    const reserved = await meter.reserve(amount)
+    if (reserved) return { reserved }
+    log(words.full)
+    return { refuse: 429 }
+  } catch (err) {
+    log(words.failed, err)
+    return { refuse: 503 }
   }
 }

@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "update-rates": "tsx scripts/update-rates.ts",
+    "rehearse:spend-cap": "bash scripts/rehearse-spend-cap.sh",
     "build-imd": "tsx scripts/build-deprivation-lookup.ts",
     "eval": "tsx tests/nova-eval/run-eval.ts",
     "eval:multi-turn": "tsx tests/nova-eval/run-multi-turn-eval.ts",

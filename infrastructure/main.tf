@@ -1055,6 +1055,34 @@ resource "aws_cloudwatch_metric_alarm" "spend_cap" {
   alarm_actions       = [aws_sns_topic.cost_alerts.arn]
 }
 
+# A rehearsal of the limit (scripts/rehearse-spend-cap.sh) uses a total of its own and
+# sets off this alarm, not the real one, so the email it sends says it is a test
+resource "aws_cloudwatch_log_metric_filter" "spend_cap_test" {
+  name           = "checkmybenefits-spend-cap-test"
+  log_group_name = "/aws/lambda/${aws_lambda_function.chat.function_name}"
+  pattern        = "SPEND_CAP_TEST_REFUSED"
+
+  metric_transformation {
+    name      = "SpendCapTestRefusals"
+    namespace = "CheckMyBenefits"
+    value     = "1"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "spend_cap_test" {
+  alarm_name          = "checkmybenefits-daily-spend-cap-test"
+  alarm_description   = "TEST ONLY: someone rehearsed the daily spend limit. The service is running and no visitor was refused."
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 1
+  metric_name         = aws_cloudwatch_log_metric_filter.spend_cap_test.metric_transformation[0].name
+  namespace           = "CheckMyBenefits"
+  period              = 60
+  statistic           = "Sum"
+  threshold           = 0
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.cost_alerts.arn]
+}
+
 # AWS's own count of the same money, hours behind, in case ours is wrong
 resource "aws_budgets_budget" "bedrock_daily" {
   name         = "checkmybenefits-bedrock-daily"
