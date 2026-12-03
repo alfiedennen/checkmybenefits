@@ -87,8 +87,11 @@ function supportsIncome(income: number | undefined, text: string, askedIncome: b
   const t = text.replace(/’/g, "'")
   // In reply to the income question, any figure will do
   if (askedIncome && NUMBER_WORDS.test(t)) return true
-  return income === 0 ? NO_INCOME.test(t) : MONEY_TALK.test(t)
+  return income === 0 ? NO_INCOME.test(t.replace(SHORT_OF_MONEY, ' ')) : MONEY_TALK.test(t)
 }
+
+/** Out of money for now, or for something: "no money until next week", "skint till Friday". Not the same as no income */
+const SHORT_OF_MONEY = /\b(?:no|any|without|out of) money (?:until|till|til|for|to|left|on|this|in|before|after)\b|\b(?:skint|penniless|nothing) (?:until|till|til)\b/gi
 
 const AWARD = /^(?:none|dla_(?:lower|middle|higher)_care|dla_(?:lower|higher)_mobility|pip_(?:daily_living|mobility)_(?:standard|enhanced)|attendance_allowance_(?:lower|higher))$/
 const isAward = (value: unknown): value is DisabilityBenefitLevel => typeof value === 'string' && AWARD.test(value)

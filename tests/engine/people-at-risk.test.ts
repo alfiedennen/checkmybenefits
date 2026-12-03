@@ -4,7 +4,7 @@
  * the app would otherwise make a silent guess about.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { createSession, runTurn, correctFact, type Session, type TurnDeps } from '../../src/engine/turn.ts'
+import { createSession, runTurn, correctFact, trustedModelData, type Session, type TurnDeps } from '../../src/engine/turn.ts'
 import { questionFor, readAnswer, nextQuestion, type QuestionId } from '../../src/engine/questions.ts'
 import { TOPICS, TOPIC_QUESTIONS, topicQuestion } from '../../src/engine/topics.ts'
 import { buildBundle } from '../../src/engine/bundle-builder.ts'
@@ -170,6 +170,21 @@ describe('a crisis in the conversation', () => {
     // Without the disclosure, the same words about a husband are taken as read
     const plain = await runTurn(createSession(), "My husband has lost his job. I'm 34", d)
     expect(plain.session.person.relationship_status).toBe('couple_married')
+  })
+
+  it('does not take being out of money this week to mean no income', () => {
+    const nil = { gross_annual_income: 0, income_band: 'under_7400' as const }
+    for (const said of [
+      'I have no food and no money until next week',
+      "I don't have any money for food",
+      "I'm skint till Friday",
+      'no money left after rent',
+    ]) {
+      expect(trustedModelData(nil, said, {}).gross_annual_income, said).toBeUndefined()
+    }
+    for (const said of ['I have no income at all', "I've got no money coming in", 'I have no income and no money for food', 'no money']) {
+      expect(trustedModelData(nil, said, {}).gross_annual_income, said).toBe(0)
+    }
   })
 
   it('answers every time for suicide and abuse, and once for the rest', async () => {
