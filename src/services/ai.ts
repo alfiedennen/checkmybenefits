@@ -1,6 +1,6 @@
 import type { Message, QuickReply, ConversationStage, SituationId } from '../types/conversation.ts'
 import type { PersonData } from '../types/person.ts'
-import { buildSystemPrompt } from './system-prompt.ts'
+import { shareable } from '../engine/private.ts'
 
 export interface AIResponse {
   text: string
@@ -17,8 +17,6 @@ export async function sendMessage(
   situations: SituationId[],
   question?: string,
 ): Promise<AIResponse> {
-  const system = buildSystemPrompt(stage, personData, situations, question)
-
   // Cut to what the service keeps, so one long paste can't make every later request too large
   const apiMessages = messages
     .filter((m) => m.role === 'user' || m.role === 'assistant')
@@ -28,10 +26,12 @@ export async function sendMessage(
       content: (m.forModel ?? m.content).slice(0, 4000),
     }))
 
+  // The service writes the model's instructions itself (chat-instructions.ts). It is
+  // told only where the conversation has got to, and never the answers kept private
   const response = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages: apiMessages, system }),
+    body: JSON.stringify({ messages: apiMessages, stage, person: shareable(personData), situations, question }),
   })
 
   if (!response.ok) {

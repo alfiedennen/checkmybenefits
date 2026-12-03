@@ -109,3 +109,53 @@ describe('proxy handler session handling', () => {
     expect(calls.filter((c) => c.method === 'DELETE')).toHaveLength(1)
   })
 })
+
+describe('who the council tax lookup answers', () => {
+  const body = JSON.stringify({ answers: { postcode: 'E17 4RD' } })
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 500 })))
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  })
+
+  it('refuses pages on other websites, without calling the calculator', async () => {
+    const res = await handler({ headers: { origin: 'https://example.com' }, body })
+    expect(res.statusCode).toBe(403)
+    expect(fetch).not.toHaveBeenCalled()
+    expect(res.headers).not.toHaveProperty('Access-Control-Allow-Origin')
+  })
+
+  it('takes only what CloudFront passed on, once the secret is set', async () => {
+    vi.stubEnv('EDGE_SECRET', 'shared-with-cloudfront')
+    expect((await handler({ headers: { origin: 'https://checkmybenefits.uk' }, body })).statusCode).toBe(403)
+    expect((await handler({ headers: { 'x-edge-secret': 'guess' }, body })).statusCode).toBe(403)
+    expect(fetch).not.toHaveBeenCalled()
+    expect((await handler({ headers: { 'x-edge-secret': 'shared-with-cloudfront', origin: 'https://checkmybenefits.uk' }, body })).statusCode).not.toBe(403)
+  })
+
+  it('refuses a request far larger than the app sends', async () => {
+    const res = await handler({ headers: {}, body: JSON.stringify({ answers: { postcode: 'x'.repeat(30_000) } }) })
+    expect(res.statusCode).toBe(413)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('stops one connection that keeps asking', async () => {
+    const from = { headers: { 'x-forwarded-for': '7.7.7.7, 9.9.9.9' }, body: '{}' }
+    const statuses = []
+    for (let i = 0; i < 61; i++) statuses.push((await handler(from)).statusCode)
+    expect(statuses.slice(0, 60).every((s) => s === 400)).toBe(true)
+    expect(statuses[60]).toBe(429)
+    // Someone else is still answered
+    expect((await handler({ headers: { 'x-forwarded-for': '8.8.8.8, 9.9.9.9' }, body: '{}' })).statusCode).toBe(400)
+  })
+
+  it('runs on the same limits as the chat service', async () => {
+    const { readFileSync } = await import('node:fs')
+    const read = (path: string) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
+    expect(read('lambda/missing-benefit/limit.mjs')).toBe(read('lambda/chat/limit.mjs'))
+  })
+})

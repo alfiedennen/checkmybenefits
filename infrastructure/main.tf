@@ -186,8 +186,11 @@ resource "aws_lambda_function" "chat" {
       GUARDRAIL_VERSION = aws_bedrock_guardrail_version.chat.version
       SPEND_TABLE       = aws_dynamodb_table.chat_spend.name
       DAILY_CAP_USD     = var.daily_cap
+      EDGE_SECRET       = random_password.edge.result
     }
   }
+  # CloudFront must be sending the secret before the function starts asking for it
+  depends_on = [aws_cloudfront_distribution.main]
   # The most copies that can run at once
   reserved_concurrent_executions = 10
 
@@ -331,8 +334,11 @@ resource "aws_lambda_function" "missing_benefit" {
   environment {
     variables = {
       MISSING_BENEFIT_API_KEY = var.missing_benefit_api_key
+      EDGE_SECRET             = random_password.edge.result
     }
   }
+  # CloudFront must be sending the secret before the function starts asking for it
+  depends_on = [aws_cloudfront_distribution.main]
 
   # The deploy workflow publishes the code. Without this, an apply would replace
   # it with whatever zip happens to be on the machine
@@ -383,54 +389,8 @@ resource "aws_api_gateway_integration" "chat_post" {
   uri                     = aws_lambda_function.chat.invoke_arn
 }
 
-# OPTIONS /api/chat (CORS preflight)
-resource "aws_api_gateway_method" "chat_options" {
-  rest_api_id   = aws_api_gateway_rest_api.chat.id
-  resource_id   = aws_api_gateway_resource.chat.id
-  http_method   = "OPTIONS"
-  authorization = "NONE"
-}
-
-resource "aws_api_gateway_integration" "chat_options" {
-  rest_api_id = aws_api_gateway_rest_api.chat.id
-  resource_id = aws_api_gateway_resource.chat.id
-  http_method = aws_api_gateway_method.chat_options.http_method
-  type        = "MOCK"
-
-  request_templates = {
-    "application/json" = "{\"statusCode\": 200}"
-  }
-}
-
-resource "aws_api_gateway_method_response" "chat_options_200" {
-  rest_api_id = aws_api_gateway_rest_api.chat.id
-  resource_id = aws_api_gateway_resource.chat.id
-  http_method = aws_api_gateway_method.chat_options.http_method
-  status_code = "200"
-
-  response_parameters = {
-    "method.response.header.Access-Control-Allow-Headers" = true
-    "method.response.header.Access-Control-Allow-Methods" = true
-    "method.response.header.Access-Control-Allow-Origin"  = true
-  }
-
-  response_models = {
-    "application/json" = "Empty"
-  }
-}
-
-resource "aws_api_gateway_integration_response" "chat_options_200" {
-  rest_api_id = aws_api_gateway_rest_api.chat.id
-  resource_id = aws_api_gateway_resource.chat.id
-  http_method = aws_api_gateway_method.chat_options.http_method
-  status_code = aws_api_gateway_method_response.chat_options_200.status_code
-
-  response_parameters = {
-    "method.response.header.Access-Control-Allow-Headers" = "'Content-Type'"
-    "method.response.header.Access-Control-Allow-Methods" = "'POST,OPTIONS'"
-    "method.response.header.Access-Control-Allow-Origin"  = "'*'"
-  }
-}
+# No OPTIONS method and no cross-origin headers: the page is on the same site as
+# this service, and no other website has any business calling it
 
 # /api/ctr — MissingBenefit CTR proxy
 resource "aws_api_gateway_resource" "ctr" {
@@ -456,55 +416,6 @@ resource "aws_api_gateway_integration" "ctr_post" {
   uri                     = aws_lambda_function.missing_benefit.invoke_arn
 }
 
-# OPTIONS /api/ctr (CORS preflight)
-resource "aws_api_gateway_method" "ctr_options" {
-  rest_api_id   = aws_api_gateway_rest_api.chat.id
-  resource_id   = aws_api_gateway_resource.ctr.id
-  http_method   = "OPTIONS"
-  authorization = "NONE"
-}
-
-resource "aws_api_gateway_integration" "ctr_options" {
-  rest_api_id = aws_api_gateway_rest_api.chat.id
-  resource_id = aws_api_gateway_resource.ctr.id
-  http_method = aws_api_gateway_method.ctr_options.http_method
-  type        = "MOCK"
-
-  request_templates = {
-    "application/json" = "{\"statusCode\": 200}"
-  }
-}
-
-resource "aws_api_gateway_method_response" "ctr_options_200" {
-  rest_api_id = aws_api_gateway_rest_api.chat.id
-  resource_id = aws_api_gateway_resource.ctr.id
-  http_method = aws_api_gateway_method.ctr_options.http_method
-  status_code = "200"
-
-  response_parameters = {
-    "method.response.header.Access-Control-Allow-Headers" = true
-    "method.response.header.Access-Control-Allow-Methods" = true
-    "method.response.header.Access-Control-Allow-Origin"  = true
-  }
-
-  response_models = {
-    "application/json" = "Empty"
-  }
-}
-
-resource "aws_api_gateway_integration_response" "ctr_options_200" {
-  rest_api_id = aws_api_gateway_rest_api.chat.id
-  resource_id = aws_api_gateway_resource.ctr.id
-  http_method = aws_api_gateway_method.ctr_options.http_method
-  status_code = aws_api_gateway_method_response.ctr_options_200.status_code
-
-  response_parameters = {
-    "method.response.header.Access-Control-Allow-Headers" = "'Content-Type'"
-    "method.response.header.Access-Control-Allow-Methods" = "'POST,OPTIONS'"
-    "method.response.header.Access-Control-Allow-Origin"  = "'*'"
-  }
-}
-
 # Allow API Gateway to invoke missing-benefit Lambda
 resource "aws_lambda_permission" "api_gateway_ctr" {
   statement_id  = "AllowAPIGatewayInvokeCTR"
@@ -520,10 +431,19 @@ resource "aws_api_gateway_deployment" "chat" {
 
   depends_on = [
     aws_api_gateway_integration.chat_post,
-    aws_api_gateway_integration.chat_options,
     aws_api_gateway_integration.ctr_post,
-    aws_api_gateway_integration.ctr_options,
   ]
+
+  # A gateway only serves what was last deployed: without this, adding or
+  # removing a method changes nothing that visitors reach
+  triggers = {
+    methods = sha1(jsonencode([
+      aws_api_gateway_method.chat_post.id,
+      aws_api_gateway_integration.chat_post.id,
+      aws_api_gateway_method.ctr_post.id,
+      aws_api_gateway_integration.ctr_post.id,
+    ]))
+  }
 
   lifecycle {
     create_before_destroy = true
@@ -598,6 +518,74 @@ resource "aws_s3_bucket_lifecycle_configuration" "logs" {
   }
 }
 
+# Shared by CloudFront and the two functions behind it. Kept only in the
+# Terraform state and the functions' settings
+resource "random_password" "edge" {
+  length  = 48
+  special = false
+}
+
+# What the page may load and call. Anything else is refused by the browser, so
+# a new outside service has to be added here, and to the privacy notice
+# (src/components/shared/PrivacyNotice.tsx). tests/engine/site-security.test.ts
+# checks the three agree.
+locals {
+  content_security_policy = join("; ", [
+    "default-src 'self'",
+    "script-src 'self' https://scripts.simpleanalyticscdn.com",
+    "connect-src 'self' https://api.postcodes.io https://queue.simpleanalyticscdn.com",
+    "img-src 'self' data: https://queue.simpleanalyticscdn.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ])
+}
+
+resource "aws_cloudfront_response_headers_policy" "site" {
+  name    = "checkmybenefits-security-headers"
+  comment = "Security headers for every response"
+
+  security_headers_config {
+    strict_transport_security {
+      access_control_max_age_sec = 63072000
+      include_subdomains         = true
+      override                   = true
+    }
+    content_type_options {
+      override = true
+    }
+    frame_options {
+      frame_option = "DENY"
+      override     = true
+    }
+    referrer_policy {
+      referrer_policy = "strict-origin-when-cross-origin"
+      override        = true
+    }
+    content_security_policy {
+      content_security_policy = local.content_security_policy
+      override                = true
+    }
+  }
+
+  custom_headers_config {
+    items {
+      header   = "Permissions-Policy"
+      value    = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      override = true
+    }
+    items {
+      header   = "Cross-Origin-Opener-Policy"
+      value    = "same-origin"
+      override = true
+    }
+  }
+}
+
 resource "aws_cloudfront_origin_access_control" "s3" {
   name                              = "checkmybenefits-s3-oac"
   origin_access_control_origin_type = "s3"
@@ -626,6 +614,13 @@ resource "aws_cloudfront_distribution" "main" {
     origin_id   = "api-gateway"
     origin_path = "/prod"
 
+    # The functions answer only requests carrying this, so the gateway's own
+    # address is no way round CloudFront: lambda/chat/limit.mjs
+    custom_header {
+      name  = "X-Edge-Secret"
+      value = random_password.edge.result
+    }
+
     custom_origin_config {
       http_port              = 80
       https_port             = 443
@@ -641,6 +636,8 @@ resource "aws_cloudfront_distribution" "main" {
     target_origin_id       = "s3"
     viewer_protocol_policy = "redirect-to-https"
     compress               = true
+
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.site.id
 
     forwarded_values {
       query_string = false
@@ -660,6 +657,8 @@ resource "aws_cloudfront_distribution" "main" {
     target_origin_id       = "api-gateway"
     viewer_protocol_policy = "redirect-to-https"
     compress               = false
+
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.site.id
 
     forwarded_values {
       query_string = true
@@ -716,6 +715,25 @@ resource "aws_route53_record" "mx" {
   type    = "MX"
   ttl     = 300
   records = ["10 inbound-smtp.eu-west-1.amazonaws.com"]
+}
+
+# Who may send mail as this domain: only Amazon's mail service, which signs the
+# forwarded feedback (DKIM, below). Mail that fails both checks goes to spam, so
+# nobody can pass themselves off as the site by email.
+resource "aws_route53_record" "spf" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = var.domain_name
+  type    = "TXT"
+  ttl     = 300
+  records = ["v=spf1 include:amazonses.com -all"]
+}
+
+resource "aws_route53_record" "dmarc" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "_dmarc.${var.domain_name}"
+  type    = "TXT"
+  ttl     = 300
+  records = ["v=DMARC1; p=quarantine; adkim=r; aspf=r"]
 }
 
 # Domain verification for SES
@@ -1103,4 +1121,41 @@ resource "aws_budgets_budget" "bedrock_daily" {
     notification_type          = "ACTUAL"
     subscriber_email_addresses = [var.alert_email]
   }
+}
+
+# -----------------------------------------------------------------------------
+# Logs — the functions' logs go after 30 days, like the visit logs. Lambda made
+# these groups itself, with no end date; the import blocks take them over.
+# -----------------------------------------------------------------------------
+
+import {
+  to = aws_cloudwatch_log_group.chat
+  id = "/aws/lambda/checkmybenefits-chat"
+}
+
+import {
+  to = aws_cloudwatch_log_group.missing_benefit
+  id = "/aws/lambda/checkmybenefits-missing-benefit"
+}
+
+import {
+  provider = aws.eu_west_1
+  to       = aws_cloudwatch_log_group.email_forwarder
+  id       = "/aws/lambda/checkmybenefits-email-forwarder"
+}
+
+resource "aws_cloudwatch_log_group" "chat" {
+  name              = "/aws/lambda/${aws_lambda_function.chat.function_name}"
+  retention_in_days = 30
+}
+
+resource "aws_cloudwatch_log_group" "missing_benefit" {
+  name              = "/aws/lambda/${aws_lambda_function.missing_benefit.function_name}"
+  retention_in_days = 30
+}
+
+resource "aws_cloudwatch_log_group" "email_forwarder" {
+  provider          = aws.eu_west_1
+  name              = "/aws/lambda/${aws_lambda_function.email_forwarder.function_name}"
+  retention_in_days = 30
 }

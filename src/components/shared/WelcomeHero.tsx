@@ -84,8 +84,8 @@ export function WelcomeHero({ onGetStarted }: Props) {
           <p>
             We don't store your conversation, and it goes when you close the page. What
             you type is sent to an AI model so we can understand it. No accounts, no sign-ups,
-            no tracking cookies. We use privacy-friendly analytics to count
-            page views — no personal data is collected.
+            no cookies. We count page views, and keep a log of visits for a short time.{' '}
+            <a href="/privacy">Privacy notice</a>
           </p>
         </div>
         </div>

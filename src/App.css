@@ -963,3 +963,15 @@ a:hover { color: var(--color-primary-light); }
   .results-card, .result-row { break-inside: avoid; }
 }
 
+
+/* ===== Privacy notice (/privacy) ===== */
+.privacy-notice { padding: 24px 16px 48px; line-height: 1.6; }
+.privacy-notice h1 { font-size: 1.75rem; margin-bottom: 16px; }
+.privacy-notice h2 { font-size: 1.25rem; margin: 28px 0 8px; }
+.privacy-notice p { margin-bottom: 12px; }
+.privacy-notice ul { margin: 0 0 12px 20px; }
+.privacy-notice li { margin-bottom: 10px; }
+.privacy-notice a { color: var(--color-primary); }
+a.header-about-btn { text-decoration: none; display: inline-flex; align-items: center; }
+.privacy-banner a { color: inherit; white-space: nowrap; }
+.site-footer-privacy a { color: #fff; }

@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:api": "node dev-server.js",
-    "dev:full": "node dev-server.js & vite",
+    "dev:api": "npm run build:chat && node dev-server.js",
+    "dev:full": "npm run build:chat && (node dev-server.js & vite)",
     "build": "tsc -b && vite build",
+    "build:chat": "tsx scripts/build-chat-function.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

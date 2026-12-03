@@ -1,4 +1,5 @@
 import { dial, linesFor } from '../../engine/helplines.ts'
+import { LOG_DAYS } from './privacy-facts.ts'
 
 const [emergency, samaritans] = linesFor(['emergency', 'samaritans'])
 
@@ -27,8 +28,9 @@ export function Footer() {
           Always verify your entitlement through official channels.
         </p>
         <p className="site-footer-privacy">
-          Your privacy matters. We don't store what you type. We use privacy-friendly analytics
-          to count page views — no personal data is collected.
+          We don't store what you type. To run the site we keep a log of visits, including internet
+          addresses, for {LOG_DAYS} days, and we count page views without cookies.{' '}
+          <a href="/privacy">Privacy notice</a>
         </p>
       </div>
     </footer>

@@ -1,5 +1,6 @@
 import { ENTRY_COUNT } from '../../data/entry-count.ts'
 import benefitRates from '../../data/benefit-rates.json'
+import { LOG_DAYS } from './privacy-facts.ts'
 
 interface Props {
   isOpen: boolean
@@ -54,8 +55,9 @@ export function AboutPanel({ isOpen, onClose }: Props) {
               sent to an AI model run by Amazon in London. Your answers to the
               follow-up lists about your health and the person you look after, and the police or prison
               topic and question, are not sent to it, unless you also type them in a message. Your other
-              answers, including other health questions, are. Your postcode is looked up with an outside postcode service. If you might get help with council tax, an outside calculator, MissingBenefit, is sent your postcode and facts such as your age, household, work, earnings, savings, caring, any disability benefit and whether you have a health condition, to work out a figure. No accounts, no
-              sign-ups, no tracking cookies. We use privacy-friendly analytics to count page views.
+              answers, including other health questions, are. Your postcode is looked up with an outside postcode service, postcodes.io. If you might get help with council tax, an outside calculator, MissingBenefit, is sent your postcode and facts such as your age, household, work, earnings, savings, caring, any disability benefit and whether you have a health condition, to work out a figure. No accounts, no
+              sign-ups, no cookies. We count page views with Simple Analytics, and keep a log of visits, including
+              internet addresses, for {LOG_DAYS} days. <a href="/privacy">Privacy notice</a>
             </p>
           </div>
 

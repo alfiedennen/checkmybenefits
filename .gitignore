@@ -23,6 +23,8 @@ override.tf.json
 
 # Build artifacts
 *.zip
+# Built from src/services/chat-instructions.ts by `npm run build:chat`
+lambda/chat/instructions.mjs
 
 # Test payloads (may contain PII samples)
 lambda-output.json

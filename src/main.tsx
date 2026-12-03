@@ -3,18 +3,18 @@ import { createRoot } from 'react-dom/client'
 import { App } from './App.tsx'
 import './App.css'
 
-const CaseStudyPage = lazy(() =>
-  import('./components/case-study/CaseStudyPage.tsx').then((m) => ({ default: m.CaseStudyPage }))
+const PrivacyNotice = lazy(() =>
+  import('./components/shared/PrivacyNotice.tsx').then((m) => ({ default: m.PrivacyNotice }))
 )
 
 const path = window.location.pathname
-const isCaseStudy = path === '/case-study' || path === '/case-study/'
+const isPrivacyNotice = path === '/privacy' || path === '/privacy/'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {isCaseStudy ? (
+    {isPrivacyNotice ? (
       <Suspense fallback={null}>
-        <CaseStudyPage />
+        <PrivacyNotice />
       </Suspense>
     ) : (
       <App />
