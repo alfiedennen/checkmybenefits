@@ -87,6 +87,15 @@ describe('who can reach the services', () => {
     expect(terraform).not.toMatch(/http_method\s+= "OPTIONS"/)
   })
 
+  it('lets a refusal reach the caller as a refusal', () => {
+    // CloudFront serves the app in place of a missing file. If it did the same
+    // for 403, a request a function refused would come back as the home page
+    const replaced = [...terraform.matchAll(/custom_error_response \{\s+error_code\s+= (\d+)/g)].map((m) => Number(m[1]))
+    expect(replaced).toEqual([404])
+    // Which only works if S3 calls a missing file 404, not 403
+    expect(terraform).toMatch(/Action\s+= "s3:ListBucket"\s+Resource\s+= aws_s3_bucket\.website\.arn/)
+  })
+
   it('makes CloudFront the only way in', () => {
     expect(terraform).toMatch(/custom_header \{\s+name\s+= "X-Edge-Secret"\s+value = random_password\.edge\.result/)
     expect(terraform.match(/EDGE_SECRET\s+= random_password\.edge\.result/g)).toHaveLength(2)
