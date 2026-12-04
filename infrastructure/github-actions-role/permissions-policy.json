@@ -11,6 +11,7 @@
     { "Sid": "EvalModels", "Effect": "Allow", "Action": ["bedrock:InvokeModel"], "Resource": [
         "arn:aws:bedrock:eu-west-2::foundation-model/amazon.nova-lite-v1:0",
         "arn:aws:bedrock:eu-west-2::foundation-model/amazon.nova-micro-v1:0" ] },
-    { "Sid": "EvalGuardrail", "Effect": "Allow", "Action": ["bedrock:ApplyGuardrail"], "Resource": "arn:aws:bedrock:eu-west-2:464994448792:guardrail/j8apq2nbnauu" }
+    { "Sid": "EvalGuardrail", "Effect": "Allow", "Action": ["bedrock:ApplyGuardrail"], "Resource": "arn:aws:bedrock:eu-west-2:464994448792:guardrail/j8apq2nbnauu" },
+    { "Sid": "TellTheOwner", "Effect": "Allow", "Action": ["sns:Publish"], "Resource": "arn:aws:sns:eu-west-2:464994448792:checkmybenefits-cost-alerts" }
   ]
 }

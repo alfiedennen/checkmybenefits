@@ -10,6 +10,7 @@ GitHub Actions signs in to AWS with a short-lived token instead of a stored acce
   - invalidate the site's CloudFront distribution
   - update the code of the three Lambdas
   - call the two Bedrock models and the guardrail used by the evals
+  - send messages to the `checkmybenefits-cost-alerts` topic, which emails the owner (used for the weekly republish notices)
 
 These were created with the AWS CLI on 2 December 2026 and are **not** in the Terraform state. To change the permissions, edit `permissions-policy.json` and run:
 
