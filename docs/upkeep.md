@@ -24,6 +24,17 @@ The site shows "Last updated and tested" with the day it was last published. If
 that day is much more than a week old, publishing has stopped: look for a failed
 `republish.yml` or `deploy.yml` run.
 
+### Being told about the weekly republish
+
+| Route | Sends | Depends on |
+|---|---|---|
+| Email from AWS | Each week's result, and daily once it is 8 days since the job ran | The `checkmybenefits-cost-alerts` topic, as the spend alerts do |
+| Comment on the "Weekly republish reports" issue | The same | Email for mentions being on in your GitHub notification settings |
+| Telegram | The same, from a scheduled task on the home PC | That PC being on. It is the only one that still works if GitHub stops running schedules altogether |
+
+The first two are `notify.yml`. The third lives on the PC, not in this repository;
+it reads GitHub's public record of the runs.
+
 The site also says so itself: from 6 April until the new year's rates are merged,
 the results carry a note that the figures are last year's.
 

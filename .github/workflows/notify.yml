@@ -1,0 +1,62 @@
+name: Tell the owner
+
+# Sends one notice by both routes GitHub can use: a comment mentioning the owner
+# on one issue (GitHub emails it if email for mentions is switched on), and the
+# AWS topic that carries the spend alerts. Either can fail without stopping the
+# other.
+
+on:
+  workflow_call:
+    inputs:
+      subject:
+        description: One line, plain ASCII, under 100 characters
+        required: true
+        type: string
+      body:
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  issue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Comment on the reports issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          SUBJECT: ${{ inputs.subject }}
+          BODY: ${{ inputs.body }}
+          TITLE: Weekly republish reports
+        run: |
+          # Only our own issue: anyone can open one with the same title
+          open=$(gh issue list --state open --author "app/github-actions" --search "$TITLE in:title" --json number --jq '.[0].number')
+          if [ -z "$open" ]; then
+            open=$(gh issue create --title "$TITLE" --body "A comment is added here after each weekly republish, and each day if it stops running." | grep -oE '[0-9]+$')
+          fi
+          printf '@%s %s\n\n%s\n' "$OWNER" "$SUBJECT" "$BODY" | gh issue comment "$open" --body-file -
+
+  email:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::464994448792:role/checkmybenefits-github-actions
+          aws-region: eu-west-2
+
+      - name: Email through the alert topic
+        env:
+          SUBJECT: ${{ inputs.subject }}
+          BODY: ${{ inputs.body }}
+        run: |
+          aws sns publish --region eu-west-2 \
+            --topic-arn arn:aws:sns:eu-west-2:464994448792:checkmybenefits-cost-alerts \
+            --subject "$SUBJECT" --message "$BODY"

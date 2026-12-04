@@ -148,6 +148,7 @@ Bedrock spend is tracked with a $50/month budget and email alerts:
 | `check-dwp-feed.yml` | Daily | Start the rates update if our rates are behind the current tax year |
 | `check-pages.yml` | Weekly | Re-read the pages entries rest on and keep one issue listing what changed, closed or fell due, including pages with a newer year published, help line numbers, the public funds list and the things checked by hand |
 | `republish.yml` | Weekly + on demand | Publish `main` again through `deploy.yml`, so the site's "last updated and tested" day stays current |
+| `notify.yml` | Called by others | Tell the owner how the weekly republish went, or that it has stopped running |
 | `eval.yml` | Weekly + manual | Run the single-turn and multi-turn AI evals and the MB comparison eval |
 
 Some official sites refuse GitHub's machines, so 43 of the figures (40 of them Northern Ireland rent limits) and 23 watched pages are [read from a home connection](docs/upkeep.md#sites-that-refuse-github).
@@ -285,7 +286,7 @@ lambda/
 ├── missing-benefit/            # Proxy to the MissingBenefit MCP server for CTR calculations
 └── email-forwarder/            # Forwards feedback email received by SES
 
-.github/workflows/              # ci, deploy, republish, eval, update-rates, check-dwp-feed, check-pages
+.github/workflows/              # ci, deploy, republish, notify, eval, update-rates, check-dwp-feed, check-pages
 docs/, specs/                   # Project notes and specifications
 ```
 

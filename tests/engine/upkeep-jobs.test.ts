@@ -226,8 +226,39 @@ describe('what the workflows promise', () => {
     expect(deploy.indexOf('Smoke test')).toBeLessThan(deploy.lastIndexOf('--delete'))
   })
 
+  it('tells the owner how each weekly republish ended', () => {
+    const deploy = workflow('deploy.yml').replace(/\r\n/g, '\n')
+    expect(workflow('republish.yml')).toContain('-f report=true')
+    const tell = deploy.slice(deploy.indexOf('\n  tell:\n'))
+    expect(tell).toContain('needs: [build, deploy]')
+    // Not only when it worked
+    expect(tell).toContain('if: always() && inputs.report')
+    expect(tell).toContain("'succeeded' || 'FAILED'")
+    expect(tell).toContain('uses: ./.github/workflows/notify.yml')
+  })
+
+  it('tells the owner when the weekly republish cannot start, or has not run', () => {
+    const republish = workflow('republish.yml')
+    expect(republish).toContain('if: failure()')
+    expect(republish).toContain('notify.yml')
+    const daily = workflow('check-dwp-feed.yml')
+    expect(daily).toContain('gh run list --workflow republish.yml')
+    expect(daily).toContain('notify.yml')
+  })
+
+  it('sends each notice both ways, and only where the deploy role may send', () => {
+    const notify = workflow('notify.yml')
+    expect(notify).toContain('gh issue comment')
+    const topic = notify.match(/--topic-arn (\S+)/)![1]
+    const policy = JSON.parse(readFileSync(join(__dirname, '../../infrastructure/github-actions-role/permissions-policy.json'), 'utf8')) as {
+      Statement: { Action: string[]; Resource: string | string[] }[]
+    }
+    const sending = policy.Statement.filter((statement) => statement.Action.includes('sns:Publish'))
+    expect(sending.map((statement) => statement.Resource)).toEqual([topic])
+  })
+
   it('gives every job a time limit', () => {
-    for (const name of ['ci.yml', 'check-dwp-feed.yml', 'check-pages.yml', 'deploy.yml', 'eval.yml', 'republish.yml', 'update-rates.yml']) {
+    for (const name of ['ci.yml', 'check-dwp-feed.yml', 'check-pages.yml', 'deploy.yml', 'eval.yml', 'notify.yml', 'republish.yml', 'update-rates.yml']) {
       const text = workflow(name)
       const jobs = text.match(/^\s+runs-on:/gm)!.length
       expect(text.match(/^\s+timeout-minutes:/gm)?.length, name).toBe(jobs)

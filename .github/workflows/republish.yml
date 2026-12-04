@@ -22,4 +22,18 @@ jobs:
       - name: Start a deploy of main
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main
+        run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main -f report=true
+
+  # The deploy reports its own result; this covers it never being started
+  tell:
+    needs: republish
+    if: failure()
+    permissions:
+      issues: write
+      id-token: write
+    uses: ./.github/workflows/notify.yml
+    with:
+      subject: "Check My Benefits: weekly republish FAILED to start"
+      body: |
+        The weekly job could not start a deploy, so nothing was published.
+        ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
