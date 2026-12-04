@@ -4,6 +4,7 @@
  */
 import * as cheerio from 'cheerio'
 import { createPacer } from './polite.js'
+import { expectedRefusal, onGitHub } from './refused-sites.js'
 
 export interface RateSource {
   /** The page the figure is published on */
@@ -29,6 +30,8 @@ const GOV_UK = 'https://www.gov.uk/'
 export function textOf(html: string): string {
   const $ = cheerio.load(html)
   $('script,style,noscript,nav,header,footer').remove()
+  // Feedback forms ask a new sum, or name their trap field afresh, on every visit
+  $('form[class*="webform-submission"],[id^="webform-submission-"],fieldset.captcha').remove()
   $('tr,p,li,h1,h2,h3,h4,br').append('\n')
   $('td,th').append(' ')
   // Banners and menus outside the main part change on their own
@@ -174,11 +177,13 @@ export interface SourcedResult {
   missing: string[]
   /** For a key that takes the first of several figures: the ones passed over */
   alsoFits: Record<string, number[]>
+  /** Keys on a site that refuses GitHub, when that is where this is running, with the page */
+  refused: Record<string, string>
 }
 
-export async function readSources(sources: RateSources, load: (url: string) => Promise<Page> = fetchPage): Promise<SourcedResult> {
+export async function readSources(sources: RateSources, load: (url: string) => Promise<Page> = fetchPage, github: boolean = onGitHub()): Promise<SourcedResult> {
   const pages = new Map<string, Promise<Page>>()
-  const result: SourcedResult = { found: {}, missing: [], alsoFits: {} }
+  const result: SourcedResult = { found: {}, missing: [], alsoFits: {}, refused: {} }
   for (const [key, source] of Object.entries(sources)) {
     if (!pages.has(source.url)) pages.set(source.url, load(source.url))
     try {
@@ -192,7 +197,9 @@ export async function readSources(sources: RateSources, load: (url: string) => P
         if (values.length > 1) result.alsoFits[key] = values.slice(1)
       }
     } catch (err) {
-      result.missing.push(`${key}: could not read ${source.url} (${(err as Error).message})`)
+      const why = (err as Error).message
+      if (expectedRefusal(source.url, why, github)) result.refused[key] = source.url
+      else result.missing.push(`${key}: could not read ${source.url} (${why})`)
     }
   }
   return result

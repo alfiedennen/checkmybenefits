@@ -1,4 +1,5 @@
 /** The pure part of the page check, kept apart so it can be tested without a network */
+import { HOW_TO_READ_THEM, bySite } from './refused-sites.js'
 import { createHash } from 'node:crypto'
 
 export interface CheckedEntry {
@@ -206,13 +207,17 @@ const TITLES: Record<Finding['kind'], string> = {
   number: 'Help line numbers to check in src/data/helplines.json',
 }
 
-export function report(found: Finding[]): string {
-  if (found.length === 0) return 'Every page is as it was when last checked.'
+/** `refused` are pages on sites that refuse GitHub: named, but nothing anyone must do this week */
+export function report(found: Finding[], refused: string[] = []): string {
+  const notRead = refused.length
+    ? ['', `### Not read here (${refused.length})`, `These sites refuse GitHub's machines, so changes to these pages are only seen when [the check is run from home](${HOW_TO_READ_THEM}): ${bySite(refused)}.`]
+    : []
+  if (found.length === 0) return [refused.length ? 'Every page that could be read is as it was when last checked.' : 'Every page is as it was when last checked.', ...notRead].join('\n')
   const lines = ['Check these entries against their pages and correct them. Then record each page you checked with `npx tsx scripts/check-pages.ts --accept <url>`.']
   for (const kind of Object.keys(TITLES) as Array<Finding['kind']>) {
     const of = found.filter((f) => f.kind === kind)
     if (of.length === 0) continue
     lines.push('', `### ${TITLES[kind]} (${of.length})`, ...of.map((f) => `- ${f.entries.join(', ')}: ${f.detail}`))
   }
-  return lines.join('\n')
+  return [...lines, ...notRead].join('\n')
 }

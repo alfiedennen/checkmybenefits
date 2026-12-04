@@ -22,10 +22,8 @@ env:
 
 jobs:
   update-rates:
-    # Several official sites (TfL, Ofcom, NHS inform, the Housing Executive, the
-    # Scottish student funding agency) refuse GitHub's Linux machines, which call
-    # from a cloud provider's addresses. Its Mac machines call from elsewhere
-    runs-on: macos-latest
+    # Some official sites refuse GitHub's machines: see scripts/refused-sites.ts
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6

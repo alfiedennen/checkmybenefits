@@ -40,7 +40,8 @@ cannot, checks on every pull request, and the plan in [`upkeep.md`](upkeep.md).
    ```
 
    Expect: the feed check does nothing; the rates update finds nothing to change
-   and passes; the page check updates its issue; the eval passes.
+   and passes, naming 43 figures it does not read there; the page check updates or
+   closes its issue; the eval passes.
 6. When those have run, tag the release:
 
    ```powershell
@@ -68,6 +69,10 @@ this change alters stored data or infrastructure.
 
 ## Known gaps, accepted for 1.1 unless you say otherwise
 
+- **Seven sites refuse GitHub**, so 43 figures (40 of them Northern Ireland rent
+  limits) and 23 watched pages are [read from home](upkeep.md#sites-that-refuse-github)
+  once a month, when the weekly issue asks. This is the one part of re-reading
+  that is not automatic. A scheduled task on a home computer could run it.
 - **No one using assistive technology has tried it**, and no real screen reader
   has been used. There is no undo for "I already get this".
 - **The privacy notice has not had a legal read.** Whether Amazon's model

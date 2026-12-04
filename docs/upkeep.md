@@ -4,6 +4,9 @@ The rule: **machines read the official pages, a person approves what changes, an
 merging to `main` publishes it.** Nothing a job finds reaches the site without a
 pull request that someone merges.
 
+One exception to "machines read": [some sites refuse GitHub](#sites-that-refuse-github)
+and are read by running the same scripts from home, once a month.
+
 ## What runs by itself
 
 | When (UTC) | Workflow | What it reads | What you get |
@@ -84,6 +87,37 @@ Items beginning `by hand:` come from `scripts/hand-checks.json`: the figures,
 estimates and data files that no job can read. Correct what needs it and move
 `review_by` on.
 
+### Sites that refuse GitHub
+
+Transport for London, Ofcom, NHS inform, the Northern Ireland Housing Executive,
+the Student Awards Agency Scotland, Shout and Advice NI answer GitHub's machines
+with "403 refused" (tried from Linux and macOS in December 2026), while giving the
+same scripts their pages from a home connection. On GitHub the jobs list what they
+could not read there under **Not read here**, without failing. That is 43 figures,
+40 of them Northern Ireland rent limits, and 23 pages.
+
+Once a month the weekly issue raises `by hand: sites_refusing_github`. From a home
+connection, on an up to date `main`:
+
+```powershell
+$env:NODE_OPTIONS='--max-http-header-size=65536'
+```
+```powershell
+npx tsx scripts/update-rates.ts
+```
+```powershell
+npx tsx scripts/check-pages.ts
+```
+
+The first rewrites `src/data/benefit-rates.json` if a figure moved. The second
+prints what changed; correct and `--accept` as above. Propose any changes as a
+pull request, with `review_by` moved on in `scripts/hand-checks.json`. From home
+nothing is excused: a refusal there is reported as a fault.
+
+The list is `scripts/refused-sites.ts`. Only a "403" from a listed site on GitHub
+is excused, so a page that moves or rewords is still reported. To have a site read
+by GitHub again, take it off the list.
+
 ## The year ahead
 
 Dates as they stood on 3 December 2026. The weekly issue raises each one when it
@@ -128,7 +162,7 @@ income bands are named after those figures and the questions quote them.
 | What you see | What it means and what to do |
 |---|---|
 | Rates run failed, pull request open | Read its description: something was unread or left out, a test fails, or the year label is moving while a yearly benefit has not changed |
-| "the site sent a block page" or a 403 | The site refused GitHub's machine. Try the address from your own computer. If it works there and keeps failing on GitHub, the runner needs rethinking |
+| "the site sent a block page" or a 403 | Try the address from your own computer. If it works there and keeps failing on GitHub, add the site to `scripts/refused-sites.ts` (see above) |
 | "the pattern fits X and Y" | The page now shows two figures. Tighten the pattern |
 | Deploy failed | The previous page was put back if publishing had happened. Fix and merge again |
 | The site is wrong after a good deploy | Press **Revert** on the pull request and merge the revert. That redeploys the previous version. `main` asks for an approving review, so merge your own with `gh pr merge --merge --admin` or the administrator tick box |
@@ -168,6 +202,7 @@ need a plan saved and applied by hand.
 | Postcode to rent area boundaries, deprivation indices | Yearly, `scripts/hand-checks.json` |
 | The chat model being retired by AWS | Yearly check, and the weekly eval would fail |
 | Dependency updates | Dependabot proposes; you merge |
+| Anything on a site that refuses GitHub | Read from home once a month; the weekly issue asks |
 | Domain renewal, AWS bill | Your registrar and AWS Budgets |
 
 ## Cost

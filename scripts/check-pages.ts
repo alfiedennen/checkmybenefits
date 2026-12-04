@@ -15,6 +15,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fetchPage, fetchAllWords, type Page } from './sourced-rates.js'
+import { expectedRefusal } from './refused-sites.js'
 import { pagesOf, findings, numberFindings, sourceFindings, handFindings, newerFindings, report, fingerprint, type CheckedEntry, type CheckedLine, type CheckedSource, type HandCheck, type Seen } from './page-check-helpers.js'
 
 const here = import.meta.dirname ?? '.'
@@ -52,6 +53,8 @@ async function main() {
   const baseline: Record<string, Seen> = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf-8')) : {}
   const now: Record<string, Seen> = {}
   const broken: Record<string, string> = {}
+  // On GitHub, pages on sites that refuse it
+  const refused: string[] = []
 
   const pages = Object.keys(pagesOf(entries)).filter((url) => !accept || all || named.includes(url))
   for (const url of pages) {
@@ -59,7 +62,9 @@ async function main() {
     try {
       page = await fetchPage(url)
     } catch (err) {
-      broken[url] = (err as Error).message
+      const why = (err as Error).message
+      if (expectedRefusal(url, why)) refused.push(url)
+      else broken[url] = why
     }
     if (page) now[url] = { updated: page.updated ?? null, hash: fingerprint(page.text), ...(page.withdrawn ? { withdrawn: true } : {}) }
   }
@@ -90,12 +95,14 @@ async function main() {
     try {
       words[source] = await fetchAllWords(source)
     } catch (err) {
-      unread[source] = (err as Error).message
+      const why = (err as Error).message
+      if (expectedRefusal(source, why)) refused.push(source)
+      else unread[source] = why
     }
   }
   found.push(...numberFindings(lines, words, unread))
 
-  const text = report(found)
+  const text = report(found, refused)
   console.log(text)
   if (process.env.PAGES_REPORT_PATH) writeFileSync(process.env.PAGES_REPORT_PATH, text + '\n', 'utf-8')
   if (found.length > 0) process.exit(3)

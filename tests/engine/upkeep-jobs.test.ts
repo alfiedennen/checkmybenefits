@@ -9,7 +9,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { namedForYear, newerFindings, nextYearAddress, report, sourceFindings } from '../../scripts/page-check-helpers.ts'
 import { EXPECTED_KEYS, changedThisSeason, coreBenefitsIn, nextTaxYear, notYetChanged, parserPageFor } from '../../scripts/rate-update-helpers.ts'
-import { fetchPage, looksBlocked, readSources } from '../../scripts/sourced-rates.ts'
+import { expectedRefusal } from '../../scripts/refused-sites.ts'
+import { fetchPage, looksBlocked, readSources, textOf } from '../../scripts/sourced-rates.ts'
+import handChecks from '../../scripts/hand-checks.json'
 import { StaleDataWarning } from '../../src/components/disclaimers/StaleDataWarning.tsx'
 import benefitRates from '../../src/data/benefit-rates.json'
 import { ratesAreBehind, taxYearFor } from '../../src/utils/tax-year.ts'
@@ -54,6 +56,14 @@ describe('pages named for a year', () => {
     expect(rest).toEqual([])
     expect(found.entries).toEqual(['figures a.b, a.c'])
     expect(report([found])).toContain('rate-sources.json')
+  })
+})
+
+describe('feedback forms', () => {
+  it('are left out, so a page does not seem to change on every visit', () => {
+    const page = (sum: string, trap: string) => `<main><p>Relief of £600.</p><div id="webform-submission-useful-add-form-ajax-content"><label>Math question (${sum} =)</label></div><form class="webform-submission-form"><label>${trap}</label></form></main>`
+    expect(textOf(page('1 + 2', 'Maiden Name'))).toBe(textOf(page('14 + 6', 'Favorite Cereal')))
+    expect(textOf(page('1 + 2', 'x'))).toBe('Relief of £600.')
   })
 })
 
@@ -151,6 +161,35 @@ describe('an uprating that arrives in batches', () => {
     }
     expect(parserPageFor('child_benefit.hicbc_threshold')).toBe('https://www.gov.uk/child-benefit-tax-charge')
     expect(parserPageFor('something.else')).toBeUndefined()
+  })
+})
+
+describe('sites that refuse GitHub', () => {
+  const sources = { 'a.b': { url: 'https://www.nihe.gov.uk/current-LHA-rent-levels', match: '£([0-9]+)' } }
+  const refuse = async () => { throw new Error('403') }
+
+  it('are named without failing the run, on GitHub only', async () => {
+    expect(await readSources(sources, refuse, true)).toMatchObject({ missing: [], refused: { 'a.b': sources['a.b'].url } })
+    const atHome = await readSources(sources, refuse, false)
+    expect(atHome.refused).toEqual({})
+    expect(atHome.missing[0]).toContain('403')
+  })
+
+  it('excuse a refusal and nothing else', () => {
+    expect(expectedRefusal('https://www.saas.gov.uk/guides/x', 'sitemap 403', true)).toBe(true)
+    expect(expectedRefusal('https://tfl.gov.uk/x', '404', true)).toBe(false)
+    expect(expectedRefusal('https://www.gov.uk/x', '403', true)).toBe(false)
+  })
+
+  it('are counted in the report without asking for anything', () => {
+    const text = report([], ['https://tfl.gov.uk/a', 'https://tfl.gov.uk/b'])
+    expect(text).toContain('Every page that could be read')
+    expect(text).toContain('tfl.gov.uk (2)')
+    expect(text).not.toMatch(/^- /m)
+  })
+
+  it('bring a person to read them from home', () => {
+    expect(handChecks.items.some((item) => item.id === 'sites_refusing_github')).toBe(true)
   })
 })
 

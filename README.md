@@ -149,7 +149,7 @@ Bedrock spend is tracked with a $50/month budget and email alerts:
 | `check-pages.yml` | Weekly | Re-read the pages entries rest on and keep one issue listing what changed, closed or fell due, including pages with a newer year published, help line numbers, the public funds list and the things checked by hand |
 | `eval.yml` | Weekly + manual | Run the single-turn and multi-turn AI evals and the MB comparison eval |
 
-The rates and page jobs run on GitHub's macOS machines, because several official sites refuse its Linux ones.
+Some official sites refuse GitHub's machines, so 43 of the figures (40 of them Northern Ireland rent limits) and 23 watched pages are [read from a home connection](docs/upkeep.md#sites-that-refuse-github).
 
 ### Keeping it current
 

@@ -21,10 +21,8 @@ env:
 
 jobs:
   check-pages:
-    # Several official sites (TfL, Ofcom, NHS inform, the Housing Executive, the
-    # Scottish student funding agency) refuse GitHub's Linux machines, which call
-    # from a cloud provider's addresses. Its Mac machines call from elsewhere
-    runs-on: macos-latest
+    # Some official sites refuse GitHub's machines: see scripts/refused-sites.ts
+    runs-on: ubuntu-latest
     # Sites that ask readers to wait between pages can make this slow
     timeout-minutes: 240
     steps:
@@ -67,7 +65,7 @@ jobs:
               if [ -n "$added" ]; then printf 'New since last week:\n\n%s\n' "$added" | gh issue comment "$open" --body-file -; fi
             else gh issue create --title "$TITLE" --body-file "$REPORT"; fi
           elif [ -n "$open" ]; then
-            gh issue close "$open" --comment "Every page is as it was when last checked."
+            gh issue close "$open" --comment "Nothing needs checking: every page read here is as it was when last checked."
           fi
 
       # GitHub disables scheduled workflows after 60 days without repository activity

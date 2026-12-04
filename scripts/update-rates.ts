@@ -24,6 +24,7 @@ import { resolve } from 'node:path'
 import { parseAllRates } from './parse-gov-uk-rates.js'
 import { validateRates } from './validate-rates.js'
 import { readSources, applyFigures, type RateSources } from './sourced-rates.js'
+import { HOW_TO_READ_THEM, bySite } from './refused-sites.js'
 import { EXPECTED_KEYS, UPRATING_QUORUM, changedThisSeason, coreBenefitsIn, findMissingKeys, isUprating, nextTaxYear, notYetChanged, parserPageFor, taxYearFor, sourceUrlFor } from './rate-update-helpers.js'
 
 const RATES_PATH = resolve(import.meta.dirname ?? '.', '../src/data/benefit-rates.json')
@@ -144,6 +145,10 @@ async function main() {
 
   console.log(`\nParsed: ${changedCount} changed, ${unchangedCount} unchanged, ${missing.length} expected values not found\n`)
 
+  // Expected on GitHub and nowhere else, so said without failing the run
+  const refused = Object.values(sourced.refused)
+  if (refused.length > 0) console.log(`${refused.length} figures are on sites that refuse GitHub and were not read here: ${bySite(refused)}\n`)
+
   if (missing.length > 0) {
     console.log('Could not read these values from GOV.UK (old values kept — check the page wording):')
     for (const m of missing) console.log(`  ⚠ ${m}`)
@@ -205,6 +210,7 @@ async function main() {
     ...(missing.length
       ? ['These kept their old values. The page wording has probably changed and the pattern or parser needs updating:', ...missing.map(m => `- ${m}`)]
       : ['- none']),
+    ...(refused.length ? ['', `### Not read here (${refused.length})`, `These sites refuse GitHub's machines, so their figures are unchanged in this pull request and are [read from home](${HOW_TO_READ_THEM}): ${bySite(refused)}.`] : []),
     ...(leftOut.length ? ['', `### Left out as too big a change (${leftOut.length})`, 'Check each against its page and set it by hand:', ...leftOut.map(e => `- ${e}`)] : []),
     ...(taxYearStuck ? ['', `**Warning:** rates are labelled ${currentFile.tax_year} but the current tax year is ${currentTaxYear}. The label moves on when at least ${UPRATING_QUORUM} of the yearly benefits have changed since 1 February; so far: ${season.join(', ') || 'none'}.`] : []),
     '',

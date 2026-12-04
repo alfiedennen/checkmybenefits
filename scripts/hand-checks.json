@@ -81,6 +81,12 @@
       "review_by": "2027-06-30"
     },
     {
+      "id": "sites_refusing_github",
+      "what": "Figures, pages and help line numbers on sites that refuse GitHub: from a home connection run scripts/update-rates.ts and scripts/check-pages.ts, and propose what changed (docs/upkeep.md). Move the date on by a month, or by a week while April's Northern Ireland rents are awaited",
+      "where": "scripts/refused-sites.ts",
+      "review_by": "2027-01-04"
+    },
+    {
       "id": "domain_and_privacy",
       "what": "The domain registration renews, the privacy notice still describes what the service does, and the spend cap and alarms still reach someone",
       "where": "infrastructure/main.tf",

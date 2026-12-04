@@ -70,7 +70,7 @@ describe('figures keep themselves current', () => {
   it('reads a figure out of a page and applies a change', async () => {
     const page = async () => ({ text: textOf('<table><tr><td>25 or over</td><td>up to £1,234.50</td></tr></table>') })
     const found = await readSources({ 'a.b': { url: 'https://x', match: String.raw`25 or over up to £\s?([\d,.]+)` } }, page)
-    expect(found).toEqual({ found: { 'a.b': 1234.5 }, missing: [], alsoFits: {} })
+    expect(found).toEqual({ found: { 'a.b': 1234.5 }, missing: [], alsoFits: {}, refused: {} })
     expect(applyFigures({ a: { b: 1000 } }, found.found).changes).toEqual(['a.b: 1000 → 1234.5'])
     expect(readFigure('nothing here', String.raw`£(\d+)`)).toBeUndefined()
   })
