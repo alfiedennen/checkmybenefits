@@ -67,6 +67,14 @@ describe('feedback forms', () => {
   })
 })
 
+describe('legislation pages', () => {
+  it('are not changed by the date they are said to be up to date at', () => {
+    const page = (date: string) => `<p>Section 117 is up to date with all changes known to be in force on or before ${date}.</p><p>It is the duty of the board.</p>`
+    expect(textOf(page('28 November 2026'))).toBe(textOf(page('3 December 2026')))
+    expect(textOf(page('3 December 2026'))).toContain('duty of the board')
+  })
+})
+
 describe('block pages', () => {
   it('are not taken for the page', () => {
     expect(looksBlocked('')).toBe(true)

@@ -14,7 +14,7 @@ cannot, checks on every pull request, and the plan in [`upkeep.md`](upkeep.md).
 | Full coverage | 329 entries across the four nations; held items and reasons in `coverage/` |
 | Known wording and logic problems | Fixed or confirmed gone (`release-1.1-failures.md`) |
 | Safe to be public | Live, and checked on 3 December: gateway throttle set, chat function capped at 10 copies, spend and error alarms quiet, alert email confirmed |
-| Keeps itself current | Built and tested. **Proved only when each job has run once on `main` after this merge** |
+| Keeps itself current | Built and tested; the rates and page scripts tried on a GitHub runner. Seven sites refuse it and are read from home. **The jobs themselves are proved only when each has run once on `main` after this merge** |
 
 ## To ship
 

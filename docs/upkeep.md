@@ -163,6 +163,7 @@ income bands are named after those figures and the questions quote them.
 |---|---|
 | Rates run failed, pull request open | Read its description: something was unread or left out, a test fails, or the year label is moving while a yearly benefit has not changed |
 | "the site sent a block page" or a 403 | Try the address from your own computer. If it works there and keeps failing on GitHub, add the site to `scripts/refused-sites.ts` (see above) |
+| A page unread one week and readable the next | The site was busy or challenged that run (mygov.scot and uregni.gov.uk have both done it). Act only if it persists |
 | "the pattern fits X and Y" | The page now shows two figures. Tighten the pattern |
 | Deploy failed | The previous page was put back if publishing had happened. Fix and merge again |
 | The site is wrong after a good deploy | Press **Revert** on the pull request and merge the revert. That redeploys the previous version. `main` asks for an approving review, so merge your own with `gh pr merge --merge --admin` or the administrator tick box |

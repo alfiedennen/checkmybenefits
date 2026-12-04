@@ -36,7 +36,9 @@ export function textOf(html: string): string {
   $('td,th').append(' ')
   // Banners and menus outside the main part change on their own
   const main = $('main')
-  const words = main.length === 1 && main.text().trim() ? main.text() : $.root().text()
+  const all = main.length === 1 && main.text().trim() ? main.text() : $.root().text()
+  // legislation.gov.uk dates its "up to date with all changes" line afresh as days pass
+  const words = all.replace(/(known to be in force on or before) \d{1,2} [A-Z][a-z]+ \d{4}/g, '$1')
   return words.replace(/[ \t ]+/g, ' ').replace(/ ?\n[\s]*/g, '\n').trim()
 }
 
