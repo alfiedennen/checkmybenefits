@@ -1,0 +1,25 @@
+name: Weekly republish
+
+# The site says when it was last updated and tested, and that day only moves when
+# it is published. Once a week this publishes main again, through the same deploy
+# as a merge: if the build or a test fails, nothing is published and the day stays
+# where it was.
+
+on:
+  schedule:
+    - cron: '30 4 * * 3'  # Wednesdays at 04:30 UTC, when few people are using the site
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  republish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start a deploy of main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main
