@@ -227,7 +227,7 @@ describe('what the workflows promise', () => {
   })
 
   it('gives every job a time limit', () => {
-    for (const name of ['ci.yml', 'check-dwp-feed.yml', 'check-pages.yml', 'deploy.yml', 'eval.yml', 'update-rates.yml']) {
+    for (const name of ['ci.yml', 'check-dwp-feed.yml', 'check-pages.yml', 'deploy.yml', 'eval.yml', 'republish.yml', 'update-rates.yml']) {
       const text = workflow(name)
       const jobs = text.match(/^\s+runs-on:/gm)!.length
       expect(text.match(/^\s+timeout-minutes:/gm)?.length, name).toBe(jobs)

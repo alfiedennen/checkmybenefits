@@ -27,4 +27,14 @@ describe('last updated and tested', () => {
     expect(build).not.toContain('continue-on-error')
     expect(deploy.slice(deploy.indexOf('\n  deploy:\n'))).toContain('needs: build')
   })
+
+  it('moves on each week even when nothing is merged', () => {
+    const republish = readFileSync('.github/workflows/republish.yml', 'utf8')
+    expect(republish).toMatch(/cron: '\d+ \d+ \* \* \d'/)
+    expect(republish).toContain('gh workflow run deploy.yml')
+    expect(republish).toContain('actions: write')
+    expect(readFileSync('.github/workflows/deploy.yml', 'utf8')).toContain('workflow_dispatch:')
+    // GitHub switches schedules off in a quiet repository; the Monday job switches this one back on
+    expect(readFileSync('.github/workflows/update-rates.yml', 'utf8')).toMatch(/for wf in [^;]*\brepublish\.yml\b/)
+  })
 })

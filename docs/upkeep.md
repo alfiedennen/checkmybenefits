@@ -14,10 +14,15 @@ and are read by running the same scripts from home, once a month.
 | Daily 09:00 | `check-dwp-feed.yml` | The year our rates are labelled for | Starts the rates update if a new tax year has begun |
 | Monday 08:00 | `update-rates.yml` | The benefit rate pages, every figure in `scripts/rate-sources.json` (each with its page and pattern), and the three Local Housing Allowance spreadsheets | A pull request on `automation/update-benefit-rates` if anything changed; a failed run if anything needs you |
 | Tuesday 07:00 | `check-pages.yml` | Every page the catalogue rests on, help line numbers, the public funds list, next year's address for pages named for a year, and every review date that has arrived | One issue, "Catalogue pages to re-check", kept up to date |
+| Wednesday 04:30 | `republish.yml` | `main`, through `deploy.yml` | The site published again if it builds and passes its tests, so "Last updated and tested" stays within about a week. A failed deploy run if not |
 | Sunday 22:00 | `eval.yml` | Single messages, whole conversations and a comparison with MissingBenefit, against the real model | A failed run if the model or the app has got worse |
 | Weekly | Dependabot | npm packages (site and chat function) and GitHub Actions | Pull requests, small updates grouped into one |
 | Every pull request | `ci.yml` | The branch | Build, chat function build and all tests |
 | Every merge to `main` | `deploy.yml` | `main` | Build and tests, then publish. If the checks after publishing fail, the previous home page is put back |
+
+The site shows "Last updated and tested" with the day it was last published. If
+that day is much more than a week old, publishing has stopped: look for a failed
+`republish.yml` or `deploy.yml` run.
 
 The site also says so itself: from 6 April until the new year's rates are merged,
 the results carry a note that the figures are last year's.
@@ -165,7 +170,7 @@ income bands are named after those figures and the questions quote them.
 | "the site sent a block page" or a 403 | Try the address from your own computer. If it works there and keeps failing on GitHub, add the site to `scripts/refused-sites.ts` (see above) |
 | A page unread one week and readable the next | The site was busy or challenged that run (mygov.scot and uregni.gov.uk have both done it). Act only if it persists |
 | "the pattern fits X and Y" | The page now shows two figures. Tighten the pattern |
-| Deploy failed | The previous page was put back if publishing had happened. Fix and merge again |
+| Deploy failed | The previous page was put back if publishing had happened. Fix and merge again. If it was the weekly republish, run `gh workflow run republish.yml` once to see whether it repeats |
 | The site is wrong after a good deploy | Press **Revert** on the pull request and merge the revert. That redeploys the previous version. `main` asks for an approving review, so merge your own with `gh pr merge --merge --admin` or the administrator tick box |
 | Eval run failed | Download its results file. One or two conversations failing is usually the model varying; the same ones twice is a real fault |
 | Spend cap email | The model has reached its daily limit; the app carries on without it. See "Limits on the chat service" in `README.md` |
