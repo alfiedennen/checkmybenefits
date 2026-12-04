@@ -1,5 +1,6 @@
 import { ENTRY_COUNT } from '../../data/entry-count.ts'
 import { RelatedContent } from './RelatedContent.tsx'
+import { LastTested } from './LastTested.tsx'
 
 interface Props {
   onGetStarted: () => void
@@ -26,6 +27,7 @@ export function WelcomeHero({ onGetStarted }: Props) {
           Check now — it takes 2 minutes
         </button>
         <p className="welcome-hero-trust">Free · Private · No sign-up needed</p>
+        <LastTested />
         <p className="welcome-hero-caveat">
           This is not a government service. Results are estimates and may be wrong — always
           check with the official scheme before applying.

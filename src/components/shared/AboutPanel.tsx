@@ -1,6 +1,7 @@
 import { ENTRY_COUNT } from '../../data/entry-count.ts'
 import benefitRates from '../../data/benefit-rates.json'
 import { LOG_DAYS } from './privacy-facts.ts'
+import { LastTested } from './LastTested.tsx'
 
 interface Props {
   isOpen: boolean
@@ -43,8 +44,10 @@ export function AboutPanel({ isOpen, onClose }: Props) {
             <h3>Data sources</h3>
             <p>
               All eligibility rules are based on published GOV.UK, Welsh Government and Scottish Government
-              criteria and official benefit rates for {benefitRates.tax_year}.
+              criteria and official benefit rates for {benefitRates.tax_year}. Each new version of the
+              site is published only after its automated tests pass.
             </p>
+            <LastTested />
           </div>
 
           <div className="about-panel-section">

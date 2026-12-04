@@ -347,6 +347,17 @@ a:hover { color: var(--color-primary-dark); }
   margin-bottom: 8px;
 }
 
+.last-tested {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 8px;
+}
+
+.welcome-hero .last-tested { text-align: center; }
+
+.about-panel-section .last-tested { margin-top: 8px; color: var(--color-text); font-weight: 600; }
+
 .welcome-hero-caveat {
   text-align: center;
   font-size: 0.8125rem;
