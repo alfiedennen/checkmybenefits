@@ -258,8 +258,17 @@ a:hover { color: var(--color-primary-dark); }
 .welcome-hero-description {
   font-size: 1.05rem;
   color: var(--color-text-light);
-  margin-bottom: 28px;
+  margin-bottom: 14px;
   line-height: 1.6;
+}
+
+.welcome-hero-example {
+  font-size: 0.95rem;
+  color: var(--color-text);
+  border-left: 3px solid var(--color-primary);
+  padding-left: 12px;
+  margin-bottom: 28px;
+  line-height: 1.5;
 }
 
 .welcome-hero-section-heading {
@@ -337,6 +346,17 @@ a:hover { color: var(--color-primary-dark); }
   letter-spacing: 0.04em;
   margin-bottom: 8px;
 }
+
+.last-tested {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 8px;
+}
+
+.welcome-hero .last-tested { text-align: center; }
+
+.about-panel-section .last-tested { margin-top: 8px; color: var(--color-text); font-weight: 600; }
 
 .welcome-hero-caveat {
   text-align: center;
@@ -513,6 +533,8 @@ a:hover { color: var(--color-primary-dark); }
   color: var(--color-text-light);
   line-height: 1.5;
 }
+
+.about-panel-section p + p { margin-top: 8px; }
 
 .about-panel-section ul {
   padding-left: 20px;

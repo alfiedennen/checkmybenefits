@@ -24,7 +24,7 @@ Most people don't know what they're entitled to. Government websites list hundre
 
 The engine groups the bundle into gateway, cascaded and independent entitlements and also builds a week-by-week action plan (`EntitlementBundle` in `src/types/entitlements.ts`); the page does not currently show the action plan.
 
-The gateway cascade — "claim X first because it unlocks Y and Z" — is the core differentiator. No other tool does this for citizens directly.
+The gateway cascade — what to claim first, and what it can open up — is what the site leads with. Others work on the same idea; see [`docs/positioning.md`](docs/positioning.md).
 
 ## Situations Covered
 

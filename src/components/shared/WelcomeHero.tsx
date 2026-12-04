@@ -1,5 +1,6 @@
 import { ENTRY_COUNT } from '../../data/entry-count.ts'
 import { RelatedContent } from './RelatedContent.tsx'
+import { LastTested } from './LastTested.tsx'
 
 interface Props {
   onGetStarted: () => void
@@ -11,18 +12,22 @@ export function WelcomeHero({ onGetStarted }: Props) {
       <div className="welcome-hero-inner welcome-hero-layout">
         <div className="welcome-hero-main">
         <h2 className="welcome-hero-title">
-          You could be missing out on thousands of pounds a year
+          Find out what to claim first, and what it opens up
         </h2>
         <p className="welcome-hero-description">
-          As much as £23 billion in UK benefits goes unclaimed every year.
-          Answer a few questions and we'll show you what you could
-          be getting — and exactly how to claim it.
+          One claim can lead to more help. Tell us what's going on, in your own
+          words, and we'll show you where to start.
+        </p>
+        <p className="welcome-hero-example">
+          For example, Pension Credit can also open up help with council tax,
+          NHS dental treatment and energy bills.
         </p>
 
         <button type="button" className="welcome-hero-cta" onClick={onGetStarted}>
           Check now — it takes 2 minutes
         </button>
         <p className="welcome-hero-trust">Free · Private · No sign-up needed</p>
+        <LastTested />
         <p className="welcome-hero-caveat">
           This is not a government service. Results are estimates and may be wrong — always
           check with the official scheme before applying.
@@ -34,7 +39,7 @@ export function WelcomeHero({ onGetStarted }: Props) {
             <li className="welcome-hero-step">
               <span className="welcome-hero-step-number">1</span>
               <div>
-                <strong>Describe your situation</strong>
+                <strong>Tell us what's going on</strong>
                 <p>In your own words, or pick a common life event.</p>
               </div>
             </li>
@@ -42,14 +47,14 @@ export function WelcomeHero({ onGetStarted }: Props) {
               <span className="welcome-hero-step-number">2</span>
               <div>
                 <strong>We check {ENTRY_COUNT} entitlements</strong>
-                <p>Your answers are compared against official eligibility rules.</p>
+                <p>Rules based on official criteria decide what you may be able to claim.</p>
               </div>
             </li>
             <li className="welcome-hero-step">
               <span className="welcome-hero-step-number">3</span>
               <div>
-                <strong>Get a personalised plan</strong>
-                <p>See what to claim, in what order, with steps to apply.</p>
+                <strong>See where to start</strong>
+                <p>What to claim first, and what it can open up.</p>
               </div>
             </li>
           </ol>

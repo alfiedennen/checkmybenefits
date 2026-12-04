@@ -4,6 +4,10 @@
 
 *Compiled February 2026*
 
+*The comparison with other tools (Parts 4 and 7) is out of date, including every
+claim that no one else does something. See [`docs/positioning.md`](docs/positioning.md),
+December 2026.*
+
 ---
 
 ## Part 1: The Intellectual Landscape
