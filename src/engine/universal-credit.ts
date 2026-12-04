@@ -146,7 +146,7 @@ export function estimateUniversalCredit(person: PersonData): UniversalCreditEsti
 
   const savings = person.household_capital ?? 0
   const fromSavings = savings > uc.capital_lower_threshold
-    ? Math.ceil((savings - uc.capital_lower_threshold) / 250) * 4.35
+    ? Math.ceil((savings - uc.capital_lower_threshold) / uc.capital_tariff_step) * uc.capital_tariff_monthly
     : 0
 
   // The health element and its work allowance need a Work Capability Assessment,

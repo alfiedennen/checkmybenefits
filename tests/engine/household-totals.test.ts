@@ -5,6 +5,9 @@
 import { describe, it, expect } from 'vitest'
 import { buildBundle } from '../../src/engine/bundle-builder.ts'
 import { createEmptyPerson, type PersonData, type ChildData } from '../../src/types/person.ts'
+import benefitRates from '../../src/data/benefit-rates.json'
+
+const uc = benefitRates.rates.universal_credit
 
 const child = (age: number): ChildData => ({ age, has_additional_needs: false, disability_benefit: 'none', in_education: age >= 4 })
 
@@ -23,27 +26,34 @@ const married = 'couple_married' as const
 
 describe('Universal Credit', () => {
   it('is the full allowances when nobody earns: lone parent of two', async () => {
-    // (424.90 + 303.94 x 2) x 12; both born after April 2017
+    // (single allowance + subsequent child element x 2) x 12; both born after April 2017
+    const full = Math.round((uc.standard_allowance_single_25_plus_monthly + uc.child_element_subsequent_monthly * 2) * 12)
     const { line } = await run({ age: 31, relationship_status: 'separated', employment_status: 'unemployed', income_band: 'under_7400', gross_annual_income: 0, children: [child(3), child(7)], housing_tenure: 'living_with_family' })
-    expect(line('universal_credit')?.estimated_annual_value).toEqual({ low: 12393, high: 12393 })
+    expect(line('universal_credit')?.estimated_annual_value).toEqual({ low: full, high: full })
   })
 
   it('falls by 55p for each pound of take-home pay above the work allowance', async () => {
-    // Allowances 728.84; take-home 8,000/12 = 666.67; 0.55 x (666.67 - 427) = 131.82
+    // Allowances = single + one child element; take-home 8,000/12 = 666.67; taper x (take-home - work allowance)
+    const allowances = uc.standard_allowance_single_25_plus_monthly + uc.child_element_subsequent_monthly
+    const reduction = uc.earnings_taper * (8000 / 12 - uc.work_allowance_with_housing_monthly)
     const { line } = await run({ age: 34, relationship_status: 'single', employment_status: 'self_employed', income_band: 'under_12570', gross_annual_income: 8000, children: [child(6)], housing_tenure: 'rent_private' })
-    expect(line('universal_credit')?.estimated_annual_value.high).toBe(7164)
+    expect(line('universal_credit')?.estimated_annual_value.high).toBe(Math.round((allowances - reduction) * 12))
     // The bottom of the range assumes the minimum income floor
     expect(line('universal_credit')!.estimated_annual_value.low).toBeLessThan(3000)
   })
 
   it('is worth far less to a working couple than the allowances alone', async () => {
     const { line } = await run({ age: 35, relationship_status: married, employment_status: 'employed', income_band: 'under_50270', gross_annual_income: 28000, children: [child(4), child(10)], housing_tenure: 'rent_private' })
-    expect(line('universal_credit')!.estimated_annual_value.high).toBeLessThan(6000)
+    const allowances = (uc.standard_allowance_couple_25_plus_monthly + uc.child_element_subsequent_monthly * 2) * 12
+    expect(line('universal_credit')!.estimated_annual_value.high).toBeLessThan(allowances / 2)
   })
 
   it('has Carer’s Allowance taken off it', async () => {
-    const { line } = await run({ age: 45, relationship_status: married, employment_status: 'unemployed', income_band: 'under_16000', gross_annual_income: 14000, children: [child(7), child(10)], is_carer: true, carer_hours_per_week: 40, housing_tenure: 'rent_social' })
-    expect(line('universal_credit')!.estimated_annual_value.high).toBeLessThan(9500)
+    const household: Partial<PersonData> = { age: 45, relationship_status: married, employment_status: 'unemployed', income_band: 'under_16000', gross_annual_income: 14000, children: [child(7), child(10)], housing_tenure: 'rent_social' }
+    const high = async (facts: Partial<PersonData>) => (await run(facts)).line('universal_credit')!.estimated_annual_value.high
+    // The carer element is added, and the whole of Carer's Allowance taken off
+    const difference = (uc.carer_element_monthly * 12) - benefitRates.rates.carers_allowance.weekly * 52
+    expect(await high({ ...household, is_carer: true, carer_hours_per_week: 40 }) - await high(household)).toBeCloseTo(difference, -1)
   })
 })
 
@@ -71,7 +81,7 @@ describe('rules the independent review caught', () => {
 
   it('applies the benefit cap to a large family with nobody working', async () => {
     const { line } = await run({ age: 35, relationship_status: married, employment_status: 'unemployed', income_band: 'under_7400', gross_annual_income: 0, children: [child(2), child(3), child(5), child(7), child(8)], postcode: 'BD1 1HU', housing_tenure: 'rent_social' })
-    expect(line('universal_credit')!.estimated_annual_value.high).toBeLessThan(1835 * 12)
+    expect(line('universal_credit')!.estimated_annual_value.high).toBeLessThan(uc.benefit_cap_family_monthly * 12)
   })
 
   it('does not offer Tax-Free Childcare to someone already on Universal Credit', async () => {
@@ -149,8 +159,9 @@ describe('household totals', () => {
   })
 
   it('pays Scottish Child Payment per child, not as a range for any family size', async () => {
+    const yearly = Math.round(benefitRates.rates.scottish_child_payment_weekly * 52) // one child
     const { line } = await run({ nation: 'scotland', age: 32, relationship_status: 'couple_cohabiting', employment_status: 'unemployed', income_band: 'under_12570', gross_annual_income: 10000, children: [child(0)], housing_tenure: 'rent_social' })
-    expect(line('scottish_child_payment')?.estimated_annual_value).toEqual({ low: 1466, high: 1466 })
+    expect(line('scottish_child_payment')?.estimated_annual_value).toEqual({ low: yearly, high: yearly })
   })
 
   it('keeps disability awards and childcare out of the bottom of the range', async () => {

@@ -3,6 +3,7 @@ import { buildBundle } from '../../src/engine/bundle-builder.ts'
 import { createEmptyPerson, type PersonData } from '../../src/types/person.ts'
 import { topicQuestion, mentionedTopics } from '../../src/engine/topics.ts'
 import data from '../../src/data/entitlements.json'
+import benefitRates from '../../src/data/benefit-rates.json'
 
 const scot = (over: Partial<PersonData>): PersonData => ({
   ...createEmptyPerson(), nation: 'scotland', postcode: 'EH6 5AA', age: 34,
@@ -52,13 +53,17 @@ describe('island help follows the postcode', () => {
 
 describe('Scottish figures', () => {
   it('counts the supplement with Carer Support Payment', async () => {
+    // Carer's Allowance plus the Scottish supplement, paid every week of the year
+    const weekly52 = Math.round((benefitRates.rates.carers_allowance.weekly + benefitRates.rates.scotland.carer_supplement) * 52)
     const found = await results(scot({ is_carer: true, carer_hours_per_week: 40, cared_for_person: { relationship: 'mother', age: 80, disability_benefit: 'attendance_allowance_higher', needs_help_daily_living: true } }))
-    expect(found.find((r) => r.id === 'carer_support_payment')?.estimated_annual_value).toEqual({ low: 5104, high: 5104 })
+    expect(found.find((r) => r.id === 'carer_support_payment')?.estimated_annual_value).toEqual({ low: weekly52, high: weekly52 })
   })
 
   it('pays Best Start Foods thirteen times a year', async () => {
+    // one baby: the under-1 four-weekly amount, thirteen four-week periods
+    const yearly = Math.round(benefitRates.rates.scotland.foods_under_1_4_weeks * 13)
     const found = await results(scot({ children: [child(0)], claimed_benefits: ['universal_credit'] }))
-    expect(found.find((r) => r.id === 'best_start_foods')?.estimated_annual_value).toEqual({ low: 582, high: 582 })
+    expect(found.find((r) => r.id === 'best_start_foods')?.estimated_annual_value).toEqual({ low: yearly, high: yearly })
   })
 })
 

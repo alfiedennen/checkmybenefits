@@ -3,10 +3,11 @@ import type { PersonData, ChildData } from '../types/person.ts'
 import { estimateUniversalCredit, incomeLimits, takeHomeWithin } from './universal-credit.ts'
 import { isWorkingAge, isPensionAge } from './state-pension-age.ts'
 import benefitRates from '../data/benefit-rates.json'
+import { PERSONAL_ALLOWANCE, SAVINGS_LIMIT } from './limits.ts'
 
 function onUniversalCredit(person: PersonData): boolean {
   if (person.claimed_benefits?.includes('universal_credit')) return true
-  return isWorkingAge(person.age ?? 30) && (person.household_capital ?? 0) < 16000 && estimateUniversalCredit(person).high > 0
+  return isWorkingAge(person.age ?? 30) && (person.household_capital ?? 0) < SAVINGS_LIMIT && estimateUniversalCredit(person).high > 0
 }
 
 /** Wales: the means-tested route, which also opens the School Essentials Grant */
@@ -28,7 +29,7 @@ function schoolChildren(person: PersonData): ChildData[] {
 
 export function childrenWithFreeMeals(person: PersonData): ChildData[] {
   const children = schoolChildren(person)
-  const lowIncome = incomeLimits(person)[0] < 12570
+  const lowIncome = incomeLimits(person)[0] < PERSONAL_ALLOWANCE
   if (person.nation === 'wales') {
     // Every primary pupil; years 7 and 8 on Universal Credit from September 2026; others on low earnings
     return children.filter((c) => c.age <= universalMealsAge(person) || (c.age <= 12 && onUniversalCredit(person)) || meansTestedMealsWales(person))

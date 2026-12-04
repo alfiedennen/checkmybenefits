@@ -4,6 +4,7 @@
  * so it is listed only for someone whose answers give a reason.
  */
 import type { PersonData, ChildData } from '../types/person.ts'
+import { SCREEN_LOW_INCOME } from './limits.ts'
 import type { ConfidenceTier } from '../types/entitlements.ts'
 import benefitRates from '../data/benefit-rates.json'
 import { answered, has } from './tick-answers.ts'
@@ -21,8 +22,6 @@ const adult = (p: PersonData) => age(p) >= 18
 const ticked = (p: PersonData, topic: string) => Boolean(p.topics?.includes(topic))
 const claims = (p: PersonData, ...ids: string[]) => ids.some((id) => p.claimed_benefits?.includes(id))
 const meansTested = (p: PersonData) => claims(p, 'universal_credit', 'pension_credit')
-/** Our own line for "low income" where a page gives no figure. Not a published rule */
-const SCREEN_LOW_INCOME = 16000
 const lowIncome = (p: PersonData) => hasIncomeFigure(p) && incomeLimits(p)[1] <= SCREEN_LOW_INCOME
 const childAged = (p: PersonData, from: number, to: number) => p.children.some((c) => c.age >= from && c.age <= to)
 const expecting = (p: PersonData) => Boolean(p.is_pregnant || p.expecting_first_child)

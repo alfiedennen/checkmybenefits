@@ -2,7 +2,9 @@
  * IMD (Index of Multiple Deprivation) lookup service
  *
  * Maps LSOA codes to deprivation deciles (1 = most deprived, 10 = least deprived).
- * Data source: English Indices of Deprivation 2019, MHCLG.
+ * Data sources: English Indices of Deprivation 2019, Welsh Index of Multiple
+ * Deprivation 2025 and Scottish Index of Multiple Deprivation 2020v2, built by
+ * scripts/build-deprivation-lookup.ts.
  */
 
 import imdLookup from '../data/imd-lookup.json'

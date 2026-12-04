@@ -15,13 +15,27 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fetchPage, fetchAllWords, type Page } from './sourced-rates.js'
-import { pagesOf, findings, numberFindings, report, fingerprint, type CheckedEntry, type CheckedLine, type Seen } from './page-check-helpers.js'
+import { expectedRefusal } from './refused-sites.js'
+import { pagesOf, findings, numberFindings, sourceFindings, handFindings, newerFindings, report, fingerprint, type CheckedEntry, type CheckedLine, type CheckedSource, type HandCheck, type Seen } from './page-check-helpers.js'
 
 const here = import.meta.dirname ?? '.'
 const CATALOGUE = resolve(here, '../src/data/entitlements.json')
 const HELPLINES = resolve(here, '../src/data/helplines.json')
 const PUBLIC_FUNDS = resolve(here, '../src/data/public-funds.json')
 const BASELINE = resolve(here, 'page-checks.json')
+const SOURCES = resolve(here, 'rate-sources.json')
+const BY_HAND = resolve(here, 'hand-checks.json')
+
+/** True if the address loads a real page that speaks of the latest year in it */
+async function isPublished(url: string): Promise<boolean> {
+  const year = Math.max(...[...url.matchAll(/20\d\d/g)].map((m) => Number(m[0])))
+  try {
+    const page = await fetchPage(url)
+    return !page.withdrawn && page.text.includes(String(year))
+  } catch {
+    return false
+  }
+}
 
 async function main() {
   const accept = process.argv.includes('--accept')
@@ -39,6 +53,8 @@ async function main() {
   const baseline: Record<string, Seen> = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf-8')) : {}
   const now: Record<string, Seen> = {}
   const broken: Record<string, string> = {}
+  // On GitHub, pages on sites that refuse it
+  const refused: string[] = []
 
   const pages = Object.keys(pagesOf(entries)).filter((url) => !accept || all || named.includes(url))
   for (const url of pages) {
@@ -46,7 +62,9 @@ async function main() {
     try {
       page = await fetchPage(url)
     } catch (err) {
-      broken[url] = (err as Error).message
+      const why = (err as Error).message
+      if (expectedRefusal(url, why)) refused.push(url)
+      else broken[url] = why
     }
     if (page) now[url] = { updated: page.updated ?? null, hash: fingerprint(page.text), ...(page.withdrawn ? { withdrawn: true } : {}) }
   }
@@ -59,7 +77,16 @@ async function main() {
     return
   }
 
-  const found = findings(entries, baseline, now, broken, new Date().toISOString().slice(0, 10))
+  const today = new Date().toISOString().slice(0, 10)
+  const found = findings(entries, baseline, now, broken, today)
+
+  // Figures read from a page named for a year, and any page whose next year is out
+  const sources = JSON.parse(readFileSync(SOURCES, 'utf-8')) as Record<string, CheckedSource>
+  found.push(...sourceFindings(sources, today))
+  found.push(...handFindings((JSON.parse(readFileSync(BY_HAND, 'utf-8')) as { items: HandCheck[] }).items, today))
+  const everyPage = pagesOf(entries)
+  for (const [key, source] of Object.entries(sources)) (everyPage[source.url] ??= []).push(`figure ${key}`)
+  found.push(...await newerFindings(everyPage, isPublished))
 
   // Each help line's number must still be on the page it was read from
   const words: Record<string, string> = {}
@@ -68,12 +95,14 @@ async function main() {
     try {
       words[source] = await fetchAllWords(source)
     } catch (err) {
-      unread[source] = (err as Error).message
+      const why = (err as Error).message
+      if (expectedRefusal(source, why)) refused.push(source)
+      else unread[source] = why
     }
   }
   found.push(...numberFindings(lines, words, unread))
 
-  const text = report(found)
+  const text = report(found, refused)
   console.log(text)
   if (process.env.PAGES_REPORT_PATH) writeFileSync(process.env.PAGES_REPORT_PATH, text + '\n', 'utf-8')
   if (found.length > 0) process.exit(3)

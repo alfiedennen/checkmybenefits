@@ -7,6 +7,11 @@ import type { PersonData, DisabilityBenefitLevel, ChildData } from '../types/per
 import type { QuickReply, SituationId } from '../types/conversation.ts'
 import { affirms } from '../services/negation.ts'
 import { readStudy } from '../services/study-text.ts'
+import benefitRates from '../data/benefit-rates.json'
+import { formatRate } from '../utils/fill-rate-placeholders.ts'
+
+/** The most you can owe and still get a Debt Relief Order. The answer ids below keep their names if it moves */
+const DEBT_LIMIT = benefitRates.rates.home_housing.dro_debt
 
 export const TOPICS = [
   { id: 'health', label: 'A health condition or disability' },
@@ -411,13 +416,13 @@ export const TOPIC_QUESTIONS: TopicQuestion[] = [
   tickQuestion('home_ticks', 'repairs', 'Do either of these apply? Tick any, or skip.', HOME_LINES, (p) => p.housing_tenure === 'own_outright' || p.housing_tenure === 'mortgage' || (p.housing_tenure !== 'homeless' && (p.nation === 'wales' || p.nation === 'scotland' || p.nation === 'northern_ireland'))),
   yesNo('adaptations', 'repairs', 'Does your home need changes because of a disability, such as a ramp or a walk-in shower?', (p) => Boolean(p.has_disability_or_health_condition || p.children.some((c) => c.has_additional_needs) || p.cared_for_person)),
   choice('bills', 'debt', 'Which are you struggling with most?', [['Energy', 'energy', /\b(?:energy|gas|electric\w*|heating)\b/i], ['Water', 'water', /\bwater\b/i], ['Council tax or rates', 'council_tax', /\bcouncil tax\b|\brates\b/i], ['Rent or mortgage', 'housing', /\b(?:rent|mortgage)\b/i], ['Other debts', 'debts', /\b(?:debts?|loans?|cards?)\b/i]]),
-  measured(choice('debt_amount', 'debt', 'Roughly how much do you owe in total, not counting a mortgage?', [['Under £50,000', 'under_50000', /\bunder\b|\bless\b/i], ['£50,000 or more', 'over_50000', /\bmore\b|\bover\b/i], ['Not sure', 'unsure', /\bnot sure\b|don't know/i]]), (t) => {
+  measured(choice('debt_amount', 'debt', 'Roughly how much do you owe in total, not counting a mortgage?', [[`Under ${formatRate(DEBT_LIMIT)}`, 'under_50000', /\bunder\b|\bless\b/i], [`${formatRate(DEBT_LIMIT)} or more`, 'over_50000', /\bmore\b|\bover\b/i], ['Not sure', 'unsure', /\bnot sure\b|don't know/i]]), (t) => {
     const found = /(\d+(?:\.\d+)?)\s*(k\b|grand|thousand)?/i.exec(t.replace(/(\d),(\d{3})/g, '$1$2'))
     if (!found) return undefined
     const amount = Number(found[1]) * (found[2] ? 1000 : 1)
-    if (/\b(?:over|more than)\b/i.test(t)) return amount >= 50000 ? 'over_50000' : null
-    if (/\b(?:under|less than)\b/i.test(t)) return amount <= 50000 ? 'under_50000' : null
-    return amount >= 50000 ? 'over_50000' : 'under_50000'
+    if (/\b(?:over|more than)\b/i.test(t)) return amount >= DEBT_LIMIT ? 'over_50000' : null
+    if (/\b(?:under|less than)\b/i.test(t)) return amount <= DEBT_LIMIT ? 'under_50000' : null
+    return amount >= DEBT_LIMIT ? 'over_50000' : 'under_50000'
   }),
   choice('home_risk', 'losing', 'Are you without a home now, or at risk of losing it?', [['Without a home now', 'homeless', /^(?!.*\b(?:might|may|could|risk|soon|losing)\b).*\b(?:homeless|without|sofa|rough)\b/i], ['At risk of losing it', 'at_risk', /\b(?:risk|losing|might|may)\b/i]], (p) => p.housing_tenure !== 'homeless'),
   yesNo('notice', 'losing', 'Have you had a notice to leave, or a court date?', (p) => p.details?.home_risk === 'at_risk'),

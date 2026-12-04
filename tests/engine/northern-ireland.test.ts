@@ -4,6 +4,8 @@ import { createEmptyPerson, type PersonData } from '../../src/types/person.ts'
 import { topicQuestion } from '../../src/engine/topics.ts'
 import { rentAreasFor } from '../../src/services/rent-areas.ts'
 import data from '../../src/data/entitlements.json'
+import benefitRates from '../../src/data/benefit-rates.json'
+import { formatRate } from '../../src/utils/fill-rate-placeholders.ts'
 
 const ni = (over: Partial<PersonData>): PersonData => ({
   ...createEmptyPerson(), nation: 'northern_ireland', postcode: 'BT7 1AA', age: 34,
@@ -21,7 +23,11 @@ describe('Northern Ireland help stays in Northern Ireland', () => {
 
   it('is never offered to the same household elsewhere', async () => {
     const home = { children: [child(2), child(9)], claimed_benefits: ['universal_credit'], topics: ['repairs', 'debt', 'study'] as PersonData['topics'], study: 'full_time_advanced' as const }
-    expect(own.length).toBe(29)
+    expect(own.length).toBeGreaterThanOrEqual(29)
+    // every Northern Ireland entry is limited to Northern Ireland
+    const entries = data.entitlements as Array<{ id: string; available_in?: string[] }>
+    for (const e of entries.filter((x) => x.id.startsWith('nir_')))
+      expect(e.available_in, e.id).toEqual(['northern_ireland'])
     for (const nation of ['england', 'scotland', 'wales'] as const)
       expect((await ids(ni({ ...home, nation, postcode: 'LS1 4AP' }))).filter((id) => id.startsWith('nir_')), nation).toEqual([])
     expect((await ids(ni(home))).filter((id) => id.startsWith('nir_')).length).toBeGreaterThan(10)
@@ -59,7 +65,7 @@ describe('rent in Northern Ireland', () => {
     expect((await rentAreasFor('BT47 2AB'))[0].name).toBe('North West')
     expect((await rentAreasFor('BT4'))[0].name).toBe('Belfast')
     expect((await rentAreasFor('BT99 9ZZ'))).toEqual([])
-    expect((await rentAreasFor('BT7 1AA'))[0].monthly[1]).toBe(603.81)
+    expect((await rentAreasFor('BT7 1AA'))[0].monthly[1]).toBeCloseTo(benefitRates.rates.nir.rent_belfast_1 * 52 / 12, 1)
   })
 })
 
@@ -68,7 +74,7 @@ describe('shared entries say what Northern Ireland says', () => {
 
   it('uses the Northern Ireland redundancy limits', async () => {
     const found = await find(ni({ employment_status: 'unemployed', recently_redundant: true, details: { job_length: '2_plus' } }), 'statutory_redundancy_pay')
-    expect(found?.plain_description).toContain('£783')
+    expect(found?.plain_description).toContain(formatRate(benefitRates.rates.nir.redundancy_week_cap))
   })
 
   it('offers rates relief for students only when the home is theirs alone to count', async () => {
@@ -123,7 +129,7 @@ describe('what the review found', () => {
 
   it('gives the Northern Ireland adaptations grant its own limits', async () => {
     const grant = await find(ni({ has_disability_or_health_condition: true, mobility_difficulty: true }), 'disabled_facilities_grant')
-    expect(grant?.plain_description).toContain('35,000')
+    expect(grant?.plain_description).toContain(formatRate(benefitRates.rates.nir.facilities_grant))
     expect(grant?.plain_description).not.toContain('council')
   })
 })

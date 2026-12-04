@@ -3,6 +3,7 @@ import { buildBundle } from '../../src/engine/bundle-builder.ts'
 import { createEmptyPerson } from '../../src/types/person.ts'
 import type { PersonData } from '../../src/types/person.ts'
 import benefitRates from '../../src/data/benefit-rates.json'
+import { formatRate } from '../../src/utils/fill-rate-placeholders.ts'
 
 const rates = benefitRates.rates
 
@@ -40,7 +41,7 @@ describe('2026-27 follow-ups', () => {
       const payment = r.get('pension_age_winter_heating_payment')
       expect(payment?.confidence).toBe('likely')
       expect(payment?.estimated_annual_value.high).toBe(Math.round(rates.pension_age_winter_heating_payment_under_80))
-      expect(payment?.plain_description).toContain('£211.15')
+      expect(payment?.plain_description).toContain(formatRate(rates.pension_age_winter_heating_payment_under_80))
       expect(r.has('winter_fuel_payment')).toBe(false)
     })
 
@@ -106,8 +107,8 @@ describe('2026-27 follow-ups', () => {
 
     it('describes the School Essentials Grant with the current amounts', async () => {
       const r = await results(person(family))
-      expect(r.get('school_essentials_grant_wales')?.plain_description).toContain('£125')
-      expect(r.get('school_essentials_grant_wales')?.plain_description).toContain('£200')
+      expect(r.get('school_essentials_grant_wales')?.plain_description).toContain(formatRate(rates.wales_school_essentials_grant))
+      expect(r.get('school_essentials_grant_wales')?.plain_description).toContain(formatRate(rates.wales_school_essentials_grant_year_7))
     })
   })
 })

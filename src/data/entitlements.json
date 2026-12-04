@@ -1,6 +1,6 @@
 {
   "$schema": "entitlement-engine/v1.0",
-  "description": "Structured data model for the UK Entitlement Engine. 329 entitlements across England, Wales and Scotland. Each entitlement has computable eligibility rules, dependency edges (gateway/cascade), conflict edges (mutual exclusions), and metadata for prioritisation.",
+  "description": "Structured data model for the UK Entitlement Engine: entitlements across England, Wales, Scotland and Northern Ireland. Each entitlement has computable eligibility rules, dependency edges (gateway/cascade), conflict edges (mutual exclusions), and metadata for prioritisation.",
 
   "enums": {
     "nation": ["england", "scotland", "wales", "northern_ireland"],
@@ -539,7 +539,7 @@
     {
       "id": "tax_free_childcare",
       "name": "Tax-Free Childcare",
-      "short_description": "Government adds 20% to childcare payments. Up to £2,000/child/year (£4,000 if disabled).",
+      "short_description": "Government adds 20% to childcare payments. Up to {rate:tax_free_childcare.max_per_child}/child/year ({rate:tax_free_childcare.max_disabled_child} if disabled).",
       "admin_body": "hmrc",
       "application_method": ["online"],
       "application_url": "https://www.gov.uk/tax-free-childcare",
@@ -560,6 +560,7 @@
     },
     {
       "id": "free_school_meals",
+      "review_by": "2027-04-01",
       "name": "Free School Meals",
       "short_description": "Free meals for school-age children in families on qualifying benefits. In England, every child in a household getting Universal Credit now qualifies, whatever the household earns. All children in reception, year 1 and year 2 at state schools in England get free lunches anyway.",
       "admin_body": "local_council",
@@ -1311,15 +1312,15 @@
     {
       "id": "nhs_optical_vouchers",
       "name": "NHS Optical Vouchers",
-      "short_description": "Help with the cost of glasses or contact lenses. £39-£215 depending on prescription.",
+      "short_description": "Help with the cost of glasses or contact lenses. {rate:nhs_optical_voucher_min} to {rate:nhs_optical_voucher_max} for glasses, depending on prescription.",
       "admin_body": "nhs",
       "application_method": [
         "automatic_at_optician"
       ],
       "application_url": "https://www.nhs.uk/nhs-services/opticians/free-nhs-eye-tests-and-optical-vouchers/",
       "estimated_annual_value_range": [
-        39,
-        215
+        42,
+        234
       ],
       "claiming_difficulty": "easy",
       "is_gateway": false,
@@ -1612,6 +1613,7 @@
     },
     {
       "id": "student_maintenance_loan",
+      "review_by": "2027-03-01",
       "available_in": [
         "england",
         "wales",
@@ -1661,7 +1663,7 @@
       "id": "childcare_grant_students",
       "available_in": ["england"],
       "name": "Childcare Grant (Students)",
-      "short_description": "Up to £10,000/year for full-time students with children to help with childcare costs. 85% of costs covered.",
+      "short_description": "Up to {rate:childcare_grant_max_weekly_1_child} a week for one child, or {rate:childcare_grant_max_weekly_2_plus} for two or more, for full-time students with children. Covers up to 85% of childcare costs.",
       "admin_body": "student_loans_company",
       "application_method": ["online"],
       "application_url": "https://www.gov.uk/childcare-grant",
@@ -1806,7 +1808,7 @@
         "northern_ireland"
       ],
       "name": "Winter Fuel Payment",
-      "short_description": "Between {rate:winter_fuel_payment_shared_min} and {rate:winter_fuel_payment_80_plus} a year to help with heating, for people over State Pension age, depending on age and who you live with. Usually paid automatically. Taken back through tax if your own income is over £35,000.",
+      "short_description": "Between {rate:winter_fuel_payment_shared_min} and {rate:winter_fuel_payment_80_plus} a year to help with heating, for people over State Pension age, depending on age and who you live with. Usually paid automatically. Taken back through tax if your own income is over {rate:winter_fuel_income_limit}.",
       "admin_body": "dwp",
       "application_method": [
         "automatic_if_state_pension"
@@ -2059,7 +2061,7 @@
     {
       "id": "funeral_expenses_payment",
       "name": "Funeral Expenses Payment",
-      "short_description": "Help with funeral costs if you're on qualifying benefits and responsible for the funeral. Up to £1,000+ for extras.",
+      "short_description": "Help with funeral costs if you're on qualifying benefits and responsible for the funeral. Up to {rate:funeral_payment_other_expenses} for other funeral expenses, as well as burial or cremation fees.",
       "admin_body": "dwp",
       "application_method": [
         "phone",
@@ -2164,7 +2166,7 @@
     {
       "id": "childcare_offer_wales",
       "name": "Childcare Offer for Wales (30 hours)",
-      "short_description": "Up to 30 hours a week for 3 and 4 year olds: at least 10 of early education and up to 20 of childcare. For parents who work, are on statutory leave or are in further or higher education, each earning £100,000 or less.",
+      "short_description": "Up to 30 hours a week for 3 and 4 year olds: at least 10 of early education and up to 20 of childcare. For parents who work, are on statutory leave or are in further or higher education, each earning {rate:wales.childcare_offer_income_limit} or less.",
       "admin_body": "local_council",
       "application_method": [
         "online_council"
@@ -2293,7 +2295,7 @@
       "id": "help_to_stay_wales",
       "available_until": "2027-03-31",
       "name": "Help to Stay (Wales)",
-      "short_description": "Advice and a shared equity loan of up to 49% of your home's value for homeowners struggling with their mortgage. Household income £67,000 or less and home worth £300,000 or less. No interest for 5 years.",
+      "short_description": "Advice and a shared equity loan of up to 49% of your home's value for homeowners struggling with their mortgage. Household income {rate:wales.help_to_stay_income} or less and home worth {rate:wales.help_to_stay_home_value} or less. No interest for 5 years.",
       "admin_body": "welsh_government",
       "application_method": [
         "online",
@@ -2521,7 +2523,7 @@
     {
       "id": "winter_heating_payment",
       "name": "Winter Heating Payment",
-      "short_description": "Annual {rate:winter_heating_payment} payment to help with heating costs. Scotland's replacement for Cold Weather Payment and part of Winter Fuel Payment.",
+      "short_description": "A single payment of {rate:winter_heating_payment} each winter to help with heating costs, paid automatically from December if you are eligible. It replaces the Cold Weather Payment in Scotland.",
       "admin_body": "social_security_scotland",
       "application_method": [
         "automatic_if_pension_credit"
@@ -2549,7 +2551,7 @@
     {
       "id": "pension_age_winter_heating_payment",
       "name": "Pension Age Winter Heating Payment",
-      "short_description": "{rate:pension_age_winter_heating_payment_under_80} a year ({rate:pension_age_winter_heating_payment_80_plus} if you're 80 or over) to help with heating costs, or less, from {rate:pension_age_winter_heating_payment_shared_min}, in some shared households. Scotland's replacement for Winter Fuel Payment. Usually paid automatically; taken back through tax if your own income is over £35,000.",
+      "short_description": "{rate:pension_age_winter_heating_payment_under_80} a year ({rate:pension_age_winter_heating_payment_80_plus} if you're 80 or over) to help with heating costs, or less, from {rate:pension_age_winter_heating_payment_shared_min}, in some shared households. Scotland's replacement for Winter Fuel Payment. Usually paid automatically; taken back through tax if your own income is over {rate:winter_fuel_income_limit}.",
       "admin_body": "social_security_scotland",
       "application_method": [
         "automatic"
@@ -2851,6 +2853,7 @@
 
     {
       "id": "statutory_sick_pay",
+      "review_by": "2027-04-06",
       "name": "Statutory Sick Pay",
       "short_description": "Paid by your employer when you are too ill to work: {rate:statutory_pay.sick_weekly} a week or 80% of your normal weekly earnings, whichever is lower, for up to 28 weeks. Tell your employer by their deadline.",
       "admin_body": "employer",
@@ -2969,6 +2972,7 @@
 
     {
       "id": "statutory_redundancy_pay",
+      "review_by": "2027-04-06",
       "name": "Statutory redundancy pay",
       "short_description": "Due if you are made redundant after 2 years or more with your employer: half a week’s pay to one and a half weeks’ pay for each full year, by age, up to 20 years. A week’s pay is capped at {rate:statutory_pay.redundancy_week_cap}, and the most is {rate:statutory_pay.redundancy_max} (redundancies from 6 April 2026). You have 6 months from the date your job ends to apply.",
       "admin_body": "employer",
@@ -3201,6 +3205,7 @@
 
     {
       "id": "neonatal_care_pay",
+      "review_by": "2027-04-06",
       "name": "Neonatal Care Pay",
       "short_description": "Extra paid leave, up to 12 weeks, if your baby needs neonatal care: {rate:statutory_pay.weekly} a week or 90% of your average weekly earnings, whichever is lower. You need 26 weeks with your employer, average pay of at least {rate:statutory_pay.lower_earnings_limit} a week, and a baby born on or after 6 April 2025.",
       "admin_body": "employer",
@@ -3229,6 +3234,7 @@
 
     {
       "id": "parental_bereavement_pay",
+      "review_by": "2027-04-06",
       "name": "Parental Bereavement Pay",
       "short_description": "Up to 2 weeks of paid leave after the death of a child under 18, or a stillbirth after 24 weeks: {rate:statutory_pay.weekly} a week or 90% of your average weekly earnings, whichever is lower. You need 26 weeks with your employer and average pay of at least {rate:statutory_pay.lower_earnings_limit} a week. Take it within 56 weeks of the death, and ask for the pay within 28 days of the first day of each week you claim.",
       "admin_body": "employer",
@@ -3307,6 +3313,7 @@
 
     {
       "id": "job_expenses_tax_relief",
+      "review_by": "2027-04-06",
       "name": "Tax relief on costs you pay for work",
       "short_description": "If you pay for work clothing or tools, professional fees or subscriptions your job needs, or use your own car for work and are paid less than the approved rate (55p a mile from April 2026 and 45p before, 25p after the first 10,000 miles), you can claim tax back, for this year and the 4 before it. Working from home can no longer be claimed from April 2026, but earlier years still can if you had to work at home.",
       "admin_body": "hmrc",
@@ -3402,6 +3409,7 @@
 
     {
       "id": "low_earner_pension_payment",
+      "review_by": "2027-06-01",
       "name": "Low Earner's Pension Payment",
       "short_description": "If your pay is below the Personal Allowance and your pension payments are taken from it before tax, HMRC pays you the relief you missed, for 2024 to 2025 onwards. HMRC writes to you after the tax year: reply with your bank details.",
       "admin_body": "hmrc",
@@ -4998,6 +5006,7 @@
 
     {
       "id": "disabled_bus_pass",
+      "review_by": "2027-04-01",
       "verified_on": ["https://www.gov.uk/apply-for-disabled-bus-pass", "https://www.gov.uk/government/publications/guidance-for-travel-concession-authorities-on-the-england-national-concessionary-travel-scheme/guidance-for-travel-concession-authorities-on-the-england-national-concessionary-travel-scheme", "https://www.gov.uk/government/news/free-bus-travel-247-for-disabled-people-as-prime-minister-takes-further-action-to-ease-cost-of-living"],
       "name": "Disabled person's bus pass",
       "short_description": "Free local bus travel if you live in England and are blind or partially sighted, profoundly or severely deaf, without speech, have a disability or injury with a substantial long-term effect on walking, have no arms or long-term loss of the use of both, have a learning disability, or would be refused a driving licence on medical grounds (other than for persistent misuse of drugs or alcohol). On weekdays the national minimum is travel from 9.30am to 11pm, and some councils allow more; from 1 April 2027 the pass works at any time of day. Apply through your council. London has its own scheme.",
@@ -5053,6 +5062,7 @@
 
     {
       "id": "london_60_oyster",
+      "review_by": "2027-03-31",
       "verified_on": ["https://www.gov.uk/apply-for-elderly-person-bus-pass", "https://tfl.gov.uk/how-to-pay/discounts-and-photocards/60-plus-oyster-photocard"],
       "name": "60+ London Oyster photocard",
       "short_description": "If you live in London you can travel free on buses, the Tube and other transport from age 60, within London only. You need to apply for the photocard. At State Pension age, look at the Freedom Pass instead. Check TfL for any fee and when the card is valid.",
@@ -5080,6 +5090,7 @@
 
     {
       "id": "tfl_zip_photocard",
+      "review_by": "2027-03-31",
       "verified_on": ["https://tfl.gov.uk/how-to-pay/discounts-and-photocards/5-10-zip-oyster-photocard", "https://tfl.gov.uk/how-to-pay/discounts-and-photocards/11-15-zip-oyster-photocard", "https://tfl.gov.uk/how-to-pay/discounts-and-photocards/16-plus-zip-oyster-photocard"],
       "name": "Zip Oyster photocards for children in London",
       "short_description": "With a Zip Oyster photocard, children aged 5 to 10 travel free on Transport for London services, and those aged 11 to 15 and 16 to 17 get free and discounted travel. What is free depends on the age and the service. You need to apply: check TfL for where the child must live and any fee.",
@@ -5107,6 +5118,7 @@
 
     {
       "id": "tfl_student_photocard",
+      "review_by": "2027-08-31",
       "name": "18+ Student Oyster photocard",
       "short_description": "Discounted travel in London if you are 18 or over, a student and living in a London borough. You need to apply: check TfL for which courses count, the discounts and any fee.",
       "admin_body": "local_council",
@@ -5162,6 +5174,7 @@
 
     {
       "id": "railcard_16_17",
+      "review_by": "2027-08-01",
       "name": "16-17 Saver railcard",
       "short_description": "Half price on many standard class rail tickets, including season tickets, for {rate:health_care.saver_16_17} a year. You must buy it before your 18th birthday; bought from 17 August 2026 it lasts a full year. It does not cover first class, ScotRail, or London Underground and DLR tickets, among others.",
       "admin_body": "train_operator",
@@ -5415,6 +5428,7 @@
 
     {
       "id": "free_breakfast_clubs",
+      "review_by": "2027-04-01",
       "verified_on": [
         "https://www.gov.uk/government/publications/free-breakfast-clubs-guidance-for-schools-and-trusts",
         "https://www.gov.wales/free-breakfast-primary-schools"
@@ -5481,6 +5495,7 @@
 
     {
       "id": "school_uniform_help_england",
+      "review_by": "2027-07-01",
       "name": "Help with school uniform costs",
       "short_description": "Some councils help with school uniform costs, but there is no national grant in England. Ask your council, and ask the headteacher what help there is if you cannot afford uniform or PE kit. From September 2026 schools should not require more than 3 branded items (4 at secondary and middle schools if one is a tie), and should make second-hand uniform available.",
       "admin_body": "local_council",
@@ -5589,6 +5604,7 @@
 
     {
       "id": "tuition_fee_loan",
+      "review_by": "2027-03-01",
       "verified_on": [
         "https://www.gov.uk/student-finance",
         "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
@@ -5824,6 +5840,7 @@
 
     {
       "id": "adult_dependants_grant",
+      "review_by": "2027-06-01",
       "name": "Adult Dependants' Grant",
       "short_description": "Up to {rate:education_children.adg_max} a year, not repaid, for full-time higher education students (or 120 credits a year or more under the Lifelong Learning Entitlement) with an adult who depends on them. The adult cannot be your child, a relative earning more than {rate:education_children.adg_relative_earnings_limit} a year, someone getting student finance, or a partner if you are under 25 and not married or in a civil partnership. Not if household income is over {rate:education_children.adg_income_limit}, or if you get a postgraduate loan. For courses starting from 1 August 2026 the adult must live in the UK. It affects income-related benefits.",
       "admin_body": "student_loans_company",
@@ -5961,6 +5978,7 @@
 
     {
       "id": "student_travel_grant",
+      "review_by": "2027-06-01",
       "name": "Student travel grant",
       "short_description": "Help with travel costs, not repaid and based on household income, if your home is in England and you study abroad as part of your course, are on a Turing or Taith placement, or are a medical or dental student studying abroad or on a UK clinical placement. For study abroad, courses starting before 2027 need at least half of each term abroad; under the Lifelong Learning Entitlement, at least 6 weeks in a year and at least 120 credits. You pay the first {rate:education_children.travel_grant_first_costs} yourself. Not for UK placements if you can get a means-tested NHS bursary. Apply through student finance and keep receipts.",
       "admin_body": "student_loans_company",
@@ -7092,6 +7110,7 @@
 
     {
       "id": "council_tax_band_challenge",
+      "review_by": "2027-07-01",
       "verified_on": [
         "https://www.gov.uk/government/statistics/council-tax-challenges-and-changes-in-england-and-wales-march-2026/council-tax-challenges-and-changes-background-information",
         "https://www.finance-ni.gov.uk/topics/domestic-valuation",
@@ -7160,6 +7179,7 @@
 
     {
       "id": "boiler_upgrade_scheme",
+      "review_by": "2027-03-01",
       "name": "Boiler Upgrade Scheme",
       "short_description": "A grant towards replacing oil, gas, electric or LPG heating in a property you own: {rate:home_housing.bus_heat_pump} for an air source or ground source heat pump, {rate:home_housing.bus_air_to_air} for an air-to-air heat pump, or {rate:home_housing.bus_biomass} for a biomass boiler (only off the gas grid, in a rural place, with an emissions certificate). Until March 2027 there is {rate:home_housing.bus_oil_extra} more for an air or ground source heat pump if the property uses oil or LPG and has no mains gas. Not for social housing, most new builds, hybrid systems, or property already given government funding for a heat pump or biomass boiler. A certified installer applies and takes the grant off your bill.",
       "admin_body": "ofgem",
@@ -7372,6 +7392,7 @@
 
     {
       "id": "rent_repayment_order",
+      "review_by": "2028-05-01",
       "name": "Rent Repayment Order",
       "short_description": "Private tenants and former tenants can ask a tribunal to order a landlord to repay up to 2 years of rent for certain offences, such as not having a required licence, illegal eviction or harassment, or ignoring an improvement notice. You must apply within 2 years of the offence and prove it beyond reasonable doubt. For offences before 1 May 2026 the limit is 1 year of rent and you must apply within 1 year. Rent paid by Universal Credit or Housing Benefit cannot be claimed. There is an application fee, and there may be a hearing fee.",
       "admin_body": "tribunal",
@@ -7660,6 +7681,7 @@
 
     {
       "id": "scot_school_transport",
+      "review_by": "2027-08-01",
       "name": "Free home to school transport",
       "short_description": "Councils may provide free travel to your catchment school if it is beyond the statutory walking distance: 2 miles under age 8, 3 miles from age 8. Some use shorter distances or look at whether the walk is safe. Each council sets its own rules, so ask yours.",
       "admin_body": "local_council",
@@ -7713,6 +7735,7 @@
 
     {
       "id": "scot_co_ordinated_support_plan",
+      "review_by": "2028-01-01",
       "name": "Co-ordinated Support Plan for a child needing extra help to learn",
       "short_description": "A legal plan for a child or young person whose additional support needs are expected to last more than a year and need significant support from the education authority and at least one other service. You can ask the council to assess whether your child needs one. It is not available for children home educated, or placed by parents in independent or grant-aided schools.",
       "admin_body": "local_council",
@@ -8080,6 +8103,7 @@
 
     {
       "id": "scot_water_charges_reduction",
+      "review_by": "2027-04-01",
       "name": "Water Charges Reduction Scheme",
       "short_description": "If you get Council Tax Reduction and pay unmetered water or sewerage charges with your council tax, those charges can be reduced too. It is worked out from your Council Tax Reduction, so apply for that.",
       "admin_body": "local_council",
@@ -8669,6 +8693,7 @@
 
     {
       "id": "scot_care_leaver_payment",
+      "review_by": "2027-04-01",
       "verified_on": [
         "https://www.gov.scot/publications/care-leaver-payment-guidance-recipients/pages/2/"
       ],
@@ -8942,6 +8967,7 @@
 
     {
       "id": "wales_maintenance_grant",
+      "review_by": "2027-03-01",
       "name": "Welsh Government Learning Grant for university (not repaid)",
       "short_description": "Part of your living cost support is a grant you do not repay. Every eligible full-time student gets at least {rate:wales.grant_base} a year; with a lower household income it is up to {rate:wales.grant_home} living with parents, {rate:wales.grant_away} away from home and {rate:wales.grant_london} away in London. Part-time students can get a smaller grant, up to {rate:wales.part_grant_max}. On a funded health course with the NHS Wales bursary you get that instead of this grant. If you get certain benefits, ask for the special support payment so it is ignored for them. Apply to Student Finance Wales.",
       "admin_body": "student_finance_wales",
@@ -8968,6 +8994,7 @@
 
     {
       "id": "wales_student_childcare_grant",
+      "review_by": "2027-03-01",
       "name": "Childcare Grant for Welsh students",
       "short_description": "Help with registered childcare while you study: 85% of the cost up to {rate:wales.childcare_one} a week for one child or {rate:wales.childcare_two} a week for two or more. Depends on income. It can affect the childcare help in Universal Credit or from HMRC, so compare before claiming.",
       "admin_body": "student_finance_wales",
@@ -8994,6 +9021,7 @@
 
     {
       "id": "wales_parents_learning",
+      "review_by": "2027-03-01",
       "name": "Parents’ Learning Allowance (Wales)",
       "short_description": "Up to {rate:wales.parents_learning_max} a year, not repaid, for Welsh higher education students with dependent children. The amount depends on household income. Apply to Student Finance Wales.",
       "admin_body": "student_finance_wales",
@@ -9020,6 +9048,7 @@
 
     {
       "id": "wales_adult_dependant",
+      "review_by": "2027-03-01",
       "name": "Adult Dependant’s Grant (Wales)",
       "short_description": "Up to {rate:wales.adult_dependant_max} a year, not repaid, for Welsh higher education students with a partner or another adult who depends on them. The amount depends on income.",
       "admin_body": "student_finance_wales",
@@ -9046,6 +9075,7 @@
 
     {
       "id": "wales_disabled_students",
+      "review_by": "2027-03-01",
       "name": "Disabled Students’ Allowance (Wales)",
       "short_description": "Help with extra study costs caused by a disability, long-term health condition or specific learning difficulty: up to {rate:wales.disabled_students_max} a year, not means tested and not repaid. Apply to Student Finance Wales.",
       "admin_body": "student_finance_wales",
@@ -9072,7 +9102,7 @@
 
     {
       "id": "wales_loan_cancellation",
-      "name": "Up to £1,500 off your first maintenance loan",
+      "name": "Money off your first maintenance loan",
       "short_description": "The Welsh Government can cancel up to {rate:wales.loan_cancellation} of the maintenance loan from a full-time undergraduate course, once, when repayment starts. Check the scheme’s conditions so you know when it applies to you.",
       "admin_body": "student_finance_wales",
       "application_method": [
@@ -9369,6 +9399,7 @@
 
     {
       "id": "wales_carers_breaks",
+      "review_by": "2029-01-01",
       "name": "Short breaks and Carers Support Fund",
       "short_description": "Unpaid carers of any age can get help to take a break, such as an outing, a leisure membership or hobby equipment. On a low income, the Carers Support Fund can also help with essentials such as food or bills. Both are run by local carers’ organisations and funded to 2029.",
       "admin_body": "charity",
@@ -9526,7 +9557,7 @@
     {
       "id": "nir_pension_rate_relief",
       "name": "Help with rates for homeowners over pension age",
-      "short_description": "Housing Benefit and Rate Relief can pay some or all of your rates if you own your home, you (and your partner, if you have one) have reached pension age, you have no more than £50,000 in capital and you do not get Universal Credit. Apply to the Housing Executive.",
+      "short_description": "Housing Benefit and Rate Relief can pay some or all of your rates if you own your home, you (and your partner, if you have one) have reached pension age, you have no more than {rate:nir.pension_rates_capital} in capital and you do not get Universal Credit. Apply to the Housing Executive.",
       "admin_body": "housing_executive",
       "application_method": [
         "paper_form"

@@ -1,3 +1,5 @@
+> **Note:** This document describes version 0.2 (early 2026) and is kept for history. Its entitlement counts, rule counts and data model are out of date. For how the app works now, see [README.md](README.md).
+
 # The Entitlement Engine
 
 ## Citizen-centred policy outcome mapping for the UK

@@ -1,0 +1,47 @@
+name: Checks
+
+# Builds and tests a change before it is merged. Without this the first test run
+# was the deploy, after the change was already on main.
+on:
+  pull_request:
+  # The rates job starts this for its own pull request: GitHub does not run
+  # pull_request workflows for a pull request opened by a workflow
+  workflow_dispatch:
+
+# Reads the repository and nothing else: no AWS, no secrets
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - run: npm ci
+      # Type-checks the app and the upkeep scripts, then builds the site
+      - run: npm run build
+      # The model's instructions, built into the chat function
+      - run: npm run build:chat
+      - run: npm run test
+      # The chat function has its own packages, which the deploy installs. A change
+      # to them that cannot install or load is caught here, not after the merge
+      - name: Check the chat function starts
+        run: |
+          cd lambda/chat
+          npm ci --omit=dev
+          node --input-type=module -e "
+            const { handler } = await import('./index.mjs')
+            const refused = await handler({ headers: { origin: 'https://example.com' }, body: '{}', requestContext: {} })
+            if (refused.statusCode !== 403) { console.error('Expected a refusal, got', refused.statusCode); process.exit(1) }
+            console.log('The chat function loads and refuses other websites')
+          "

@@ -4,6 +4,8 @@ import { viewOf, valueText } from '../../src/engine/result-view.ts'
 import { extractClaimedBenefits } from '../../src/services/claimed-benefits.ts'
 import { followUpFor, readFollowUpAnswer } from '../../src/engine/follow-ups.ts'
 import { createEmptyPerson, type PersonData } from '../../src/types/person.ts'
+import benefitRates from '../../src/data/benefit-rates.json'
+import { formatRate } from '../../src/utils/fill-rate-placeholders.ts'
 
 beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-03T12:00:00Z') }) })
 afterAll(() => { vi.useRealTimers() })
@@ -37,14 +39,16 @@ describe('work, sickness, family pay and pensions', () => {
   it('an employee off sick', async () => {
     const { ids, all } = await offered({ ...worker, has_disability_or_health_condition: true, details: { job_which: 'sick', ni_recent: 'yes' } })
     expect(ids).toEqual(['access_to_work', 'new_style_esa', 'statutory_sick_pay'])
-    expect(valueText(all.find((e) => e.id === 'statutory_sick_pay')!)).toBe('up to £3,451 over up to 28 weeks')
+    expect(valueText(all.find((e) => e.id === 'statutory_sick_pay')!)).toBe(`up to ${formatRate(Math.round(benefitRates.rates.statutory_pay.sick_weekly * 28))} over up to 28 weeks`)
   })
 
   it('a pregnant employee gets maternity pay, not the partner’s', async () => {
     const { ids, all } = await offered({ ...worker, is_pregnant: true, details: { who_birth: 'me' } })
     expect(ids).toEqual(['neonatal_care_pay', 'statutory_maternity_pay'])
-    // 6 weeks at 90% of £500, then 33 at the flat rate
-    expect(all.find((e) => e.id === 'statutory_maternity_pay')!.estimated_annual_value.high).toBe(9113)
+    // 6 weeks at 90% of average weekly pay (26,000 / 52 = £500), then 33 at the flat rate
+    const { weekly } = benefitRates.rates.statutory_pay
+    const expected = Math.round(6 * 0.9 * (worker.gross_annual_income / 52) + 33 * weekly)
+    expect(all.find((e) => e.id === 'statutory_maternity_pay')!.estimated_annual_value.high).toBe(expected)
   })
 
   it('a partner expecting gets paternity pay', async () => {

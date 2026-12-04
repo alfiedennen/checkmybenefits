@@ -1,5 +1,7 @@
 # Real-World Rubric: End-to-End Conversation Testing
 
+> **Note:** This explains why the test layers exist and dates from early 2026. Its scenario tables, counts and description of the fields collected are not kept up to date: read the files it names, and `README.md`, for how things are now.
+
 ## Context
 
 Two bugs hit production (Feb 2026) because nothing tested the full loop: messy user input → extraction → PersonData accumulation → critical fields gate → bundle build. The AI conversation and eligibility engine were tested separately (61 evals + 10 persona tests) but the seam between them — where real users type "None" for income or skip housing questions — was untested.

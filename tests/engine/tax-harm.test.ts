@@ -7,6 +7,8 @@ import { viewOf, valueText } from '../../src/engine/result-view.ts'
 import type { PersonData } from '../../src/types/person.ts'
 import type { EntitlementDefinition } from '../../src/types/entitlements.ts'
 import data from '../../src/data/entitlements.json'
+import benefitRates from '../../src/data/benefit-rates.json'
+import { formatRate } from '../../src/utils/fill-rate-placeholders.ts'
 import { topicQuestion } from '../../src/engine/topics.ts'
 
 const NEW = [...Object.keys(TAX_SAVINGS_RULES), ...Object.keys(HARM_SERVICE_RULES)]
@@ -49,7 +51,7 @@ describe('tax, savings, service and harm entries', () => {
   it('never adds a lump sum into the yearly total', async () => {
     const bundle = await buildBundle({ age: 50, children: [], details: { harm_kind: 'vaccine' } } as unknown as PersonData, [])
     const row = viewOf(bundle).rows.find((r) => r.entitlement.id === 'vaccine_damage_payment')!
-    expect(valueText(row.entitlement)).toBe('up to £120,000 once')
+    expect(valueText(row.entitlement)).toBe(`up to ${formatRate(benefitRates.rates.harm_and_service.vaccine_payment)} once`)
     expect(row.entitlement.value_type).toBe('one_off')
   })
 
@@ -61,8 +63,8 @@ describe('tax, savings, service and harm entries', () => {
     const bundle = await buildBundle({ age: 93, relationship_status: 'couple_married', children: [], gross_annual_income: 20000, topics: ['tax'], details: { sight: 'yes' } } as unknown as PersonData, [])
     const text = JSON.stringify(bundle)
     expect(text).not.toContain('{rate:')
-    expect(text).toContain('£453')
-    expect(text).toContain('£3,250')
+    expect(text).toContain(formatRate(benefitRates.rates.tax_reliefs.married_couples_saving_min))
+    expect(text).toContain(formatRate(benefitRates.rates.tax_reliefs.blind_persons_allowance))
   })
 })
 

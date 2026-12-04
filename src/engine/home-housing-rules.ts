@@ -5,6 +5,7 @@
  * company or an adviser, so they are listed only for someone who gave a reason.
  */
 import type { PersonData, CaredForPerson, DisabilityBenefitLevel } from '../types/person.ts'
+import { SCREEN_LOW_INCOME } from './limits.ts'
 import type { ConfidenceTier } from '../types/entitlements.ts'
 import benefitRates from '../data/benefit-rates.json'
 import { incomeLimits, hasIncomeFigure, isCouple } from './universal-credit.ts'
@@ -33,8 +34,6 @@ const unwell = (p: PersonData) =>
 const surelyOver = (p: PersonData, line: number) => hasIncomeFigure(p) && incomeLimits(p)[0] >= line
 const surelyUnder = (p: PersonData, line: number) => hasIncomeFigure(p) && incomeLimits(p)[1] <= line
 /** Our own screening line, not a rule of any scheme */
-/** Our own line for "low income" where a page gives no figure. Not a published rule */
-const SCREEN_LOW_INCOME = 16000
 const lowIncome = (p: PersonData) => surelyUnder(p, SCREEN_LOW_INCOME)
 
 /** Awards that let a carer or an impaired person be left out of council tax */

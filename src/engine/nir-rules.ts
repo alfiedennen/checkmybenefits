@@ -4,6 +4,7 @@
  * an assessment, so it is listed only for someone whose answers give a reason.
  */
 import type { PersonData } from '../types/person.ts'
+import { NIR_PENSION_RATES_CAPITAL, SCREEN_LOW_INCOME, TAX_FREE_CHILDCARE_INCOME_LIMIT } from './limits.ts'
 import type { ConfidenceTier } from '../types/entitlements.ts'
 import benefitRates from '../data/benefit-rates.json'
 import { answered, has } from './tick-answers.ts'
@@ -16,10 +17,6 @@ const { nir: rates } = benefitRates.rates
 
 type Verdict = ConfidenceTier | null
 
-/** Savings above this rule out help with rates for pensioner homeowners */
-const PENSION_RATES_CAPITAL = 50000
-/** Our own line for "low income" where a page gives no figure. Not a published rule */
-const SCREEN_LOW_INCOME = 16000
 
 const check = (applies: boolean): Verdict => (applies ? 'worth_checking' : null)
 const age = (p: PersonData) => p.age ?? 30
@@ -93,7 +90,7 @@ export const NIR_RULES: Record<string, (p: PersonData) => Verdict> = {
   },
   nir_pension_rate_relief: (p) => {
     if (!owner(p) || !isPensionAge(age(p)) || claims(p, 'universal_credit')) return null
-    if ((p.household_capital ?? 0) > PENSION_RATES_CAPITAL) return null
+    if ((p.household_capital ?? 0) > NIR_PENSION_RATES_CAPITAL) return null
     if (claims(p, 'pension_credit') || lowIncome(p)) return 'possible'
     return surelyOver(p, SCREEN_LOW_INCOME * 2) ? null : 'worth_checking'
   },
@@ -136,7 +133,7 @@ export const NIR_RULES: Record<string, (p: PersonData) => Verdict> = {
   nir_childcare_subsidy: (p) => {
     const working = p.employment_status === 'employed' || p.employment_status === 'self_employed'
     const young = p.children.some((c) => c.age <= 11 || (c.age <= 16 && childNeeds(c)))
-    if (!working || !young || claims(p, 'universal_credit') || surelyOver(p, isCouple(p) ? 200000 : 100000)) return null
+    if (!working || !young || claims(p, 'universal_credit') || surelyOver(p, TAX_FREE_CHILDCARE_INCOME_LIMIT * (isCouple(p) ? 2 : 1))) return null
     return claims(p, 'tax_free_childcare') ? 'likely' : 'possible'
   },
   nir_preschool: (p) => (childAged(p, 3, 3) ? 'possible' : check(childAged(p, 2, 2))),

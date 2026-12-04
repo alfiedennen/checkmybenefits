@@ -1,3 +1,5 @@
+> **Note:** This document describes version 0.2 (early 2026) and is kept for history. The tax year, the list of sources and how rates are updated have all changed. For how the app works now, see [README.md](README.md); for the current sources of rates, see `scripts/rate-sources.json` and `scripts/parse-gov-uk-rates.ts`.
+
 # Where Our Eligibility Criteria Come From
 
 ## Overview

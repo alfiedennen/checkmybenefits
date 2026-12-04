@@ -1,3 +1,5 @@
+> **Note:** The counts, scenario lists, scores and descriptions of the conversation gate below are from version 0.2 (early 2026) and are kept for history. Run `npm test` and the eval commands under "Running Evals" for today's numbers. For how the app works now, see [README.md](README.md), and see [tests/REAL-WORLD-RUBRIC.md](tests/REAL-WORLD-RUBRIC.md) for the test layers.
+
 # Testing & Evaluation
 
 This document covers the testing methodology, eval suite design, and findings for Check My Benefits.
@@ -268,10 +270,10 @@ This layer adds ~14 percentage points to overall accuracy and catches the long t
 # Deterministic tests (no API calls)
 npm test
 
-# AI evals (requires AWS credentials with Bedrock access)
-npm run eval              # 105 single-turn scenarios
-npm run eval:multi-turn   # 23 multi-turn scenarios
-npm run eval:guardrail    # 34 guardrail scenarios
+# AI evals (requires AWS credentials with Bedrock access; each run costs money)
+npm run eval              # single-turn scenarios
+npm run eval:multi-turn   # multi-turn scenarios
+npm run eval:guardrail    # scope and guardrail scenarios
 
 # MissingBenefit comparison (requires MISSING_BENEFIT_API_KEY)
 npm run eval:mb-comparison

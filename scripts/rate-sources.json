@@ -214,7 +214,8 @@
   },
   "education_children.haf_uc_earnings_limit": {
     "url": "https://www.gov.uk/government/publications/holiday-activities-and-food-programme/holiday-activities-and-food-programme-2026-to-2027",
-    "match": "annual household earnings of £\\s?([\\d,]+(?:\\.\\d+)?) or less"
+    "match": "annual household earnings of £\\s?([\\d,]+(?:\\.\\d+)?) or less",
+    "review_by": "2027-03-01"
   },
   "education_children.transport_uc_income_limit": {
     "url": "https://www.gov.uk/free-school-transport",
@@ -222,16 +223,19 @@
   },
   "education_children.lle_tuition_total": {
     "url": "https://www.gov.uk/student-finance-on-or-after-1-january-2027",
-    "match": "Tuition Fee Loans up to a total amount of £\\s?([\\d,]+(?:\\.\\d+)?)"
+    "match": "Tuition Fee Loans up to a total amount of £\\s?([\\d,]+(?:\\.\\d+)?)",
+    "review_by": "2027-04-01"
   },
   "education_children.lle_tuition_per_120_credits": {
     "url": "https://www.gov.uk/student-finance-on-or-after-1-january-2027",
     "match": "maximum of £\\s?([\\d,]+(?:\\.\\d+)?) for every 120 credits",
-    "first": true
+    "first": true,
+    "review_by": "2027-04-01"
   },
   "education_children.lle_repayment_threshold": {
     "url": "https://www.gov.uk/student-finance-on-or-after-1-january-2027",
-    "match": "repaying your loans when you earn over £\\s?([\\d,]+(?:\\.\\d+)?)"
+    "match": "repaying your loans when you earn over £\\s?([\\d,]+(?:\\.\\d+)?)",
+    "review_by": "2027-04-01"
   },
   "education_children.masters_loan_max": {
     "url": "https://www.gov.uk/masters-loan",
@@ -308,11 +312,13 @@
   },
   "education_children.itt_bursary_max_2026": {
     "url": "https://www.gov.uk/government/publications/funding-initial-teacher-training-itt/funding-initial-teacher-training-itt-academic-year-2026-to-2027",
-    "match": "bursaries of:\\s*£\\s?([\\d,]+(?:\\.\\d+)?) in chemistry"
+    "match": "bursaries of:\\s*£\\s?([\\d,]+(?:\\.\\d+)?) in chemistry",
+    "review_by": "2027-08-01"
   },
   "education_children.itt_bursary_max_2027": {
     "url": "https://www.gov.uk/government/publications/funding-initial-teacher-training-itt/funding-initial-teacher-training-itt-2027-to-2028-academic-year",
-    "match": "may be eligible for a £\\s?([\\d,]+(?:\\.\\d+)?) bursary if they hold a degree relevant"
+    "match": "may be eligible for a £\\s?([\\d,]+(?:\\.\\d+)?) bursary if they hold a degree relevant",
+    "review_by": "2027-10-01"
   },
   "education_children.travel_grant_first_costs": {
     "url": "https://www.gov.uk/travel-grants-students-england",
@@ -660,7 +666,8 @@
   },
   "pension_age_winter_heating_payment_under_80": {
     "url": "https://www.gov.scot/publications/social-security-assistance-scotland-up-rating-inflation-2026-27/pages/7/",
-    "match": "Pension Age Winter Heating Payment \\(medium rate\\)\\D{0,10}£\\s?([\\d,]+(?:\\.\\d+)?)"
+    "match": "Pension Age Winter Heating Payment \\(medium rate\\)\\D{0,10}£\\s?([\\d,]+(?:\\.\\d+)?)",
+    "review_by": "2027-02-01"
   },
   "young_carer_grant": {
     "url": "https://www.mygov.scot/young-carer-grant",
@@ -684,11 +691,13 @@
   },
   "wales.bus_single": {
     "url": "https://www.gov.wales/1-bus-fares-young-people-extended-march-2027",
-    "match": "[Ss]ingle:? £\\s?([\\d,]+(?:\\.\\d+)?)"
+    "match": "[Ss]ingle:? £\\s?([\\d,]+(?:\\.\\d+)?)",
+    "review_by": "2027-03-01"
   },
   "wales.bus_day": {
     "url": "https://www.gov.wales/1-bus-fares-young-people-extended-march-2027",
-    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) day tickets?"
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) day tickets?",
+    "review_by": "2027-03-01"
   },
   "wales.nest_single": {
     "url": "https://www.gov.wales/get-free-home-energy-efficiency-improvements-nest/eligibility",
@@ -721,54 +730,66 @@
   },
   "wales.grant_base": {
     "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
-    "match": "non-means-tested base grant of £\\s?([\\d,]+(?:\\.\\d+)?)"
+    "match": "non-means-tested base grant of £\\s?([\\d,]+(?:\\.\\d+)?)",
+    "review_by": "2027-03-01"
   },
   "wales.support_home": {
     "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
     "match": "living at home are entitled to a maximum amount of maintenance support of £\\s?([\\d,]+(?:\\.\\d+)?)",
-    "first": true
+    "first": true,
+    "review_by": "2027-03-01"
   },
   "wales.grant_home": {
     "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
-    "match": "living at home are entitled to a maximum amount of maintenance support of £[\\d,]+\\. The maximum grant is £\\s?([\\d,]+(?:\\.\\d+)?)"
+    "match": "living at home are entitled to a maximum amount of maintenance support of £[\\d,]+\\. The maximum grant is £\\s?([\\d,]+(?:\\.\\d+)?)",
+    "review_by": "2027-03-01"
   },
   "wales.support_london": {
     "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
     "match": "away from home, in London, are entitled to a maximum amount of maintenance support of £\\s?([\\d,]+(?:\\.\\d+)?)",
-    "first": true
+    "first": true,
+    "review_by": "2027-03-01"
   },
   "wales.grant_london": {
     "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
-    "match": "away from home, in London, are entitled to a maximum amount of maintenance support of £[\\d,]+\\. The maximum grant is £\\s?([\\d,]+(?:\\.\\d+)?)"
+    "match": "away from home, in London, are entitled to a maximum amount of maintenance support of £[\\d,]+\\. The maximum grant is £\\s?([\\d,]+(?:\\.\\d+)?)",
+    "review_by": "2027-03-01"
   },
   "wales.support_away": {
     "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
     "match": "away from home, outside London, are entitled to a maximum amount of maintenance support of £\\s?([\\d,]+(?:\\.\\d+)?)",
-    "first": true
+    "first": true,
+    "review_by": "2027-03-01"
   },
   "wales.grant_away": {
     "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
-    "match": "away from home, outside London, are entitled to a maximum amount of maintenance support of £[\\d,]+\\. The maximum grant is £\\s?([\\d,]+(?:\\.\\d+)?)"
+    "match": "away from home, outside London, are entitled to a maximum amount of maintenance support of £[\\d,]+\\. The maximum grant is £\\s?([\\d,]+(?:\\.\\d+)?)",
+    "review_by": "2027-03-01"
   },
   "wales.childcare_one": {
     "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
-    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) per week for 1 child"
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) per week for 1 child",
+    "review_by": "2027-03-01"
   },
   "wales.childcare_two": {
     "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
-    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) per week for 2 or more children"
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) per week for 2 or more children",
+    "review_by": "2027-03-01"
   },
   "wales.parents_learning_max": {
     "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
-    "match": "maximum amount of Parents.\\s?Learning Allowance[^£]{0,120}£\\s?([\\d,]+(?:\\.\\d+)?)"
+    "match": "maximum amount of Parents.\\s?Learning Allowance[^£]{0,120}£\\s?([\\d,]+(?:\\.\\d+)?)",
+    "review_by": "2027-03-01"
   },
   "wales.adult_dependant_max": {
     "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
-    "match": "An Adult Dependant.s Grant may be payable[\\s\\S]{0,300}?£\\s?([\\d,]+(?:\\.\\d+)?)"
+    "match": "An Adult Dependant.s Grant may be payable[\\s\\S]{0,300}?£\\s?([\\d,]+(?:\\.\\d+)?)",
+    "review_by": "2027-03-01"
   },
   "wales.disabled_students_max": {
     "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
-    "match": "direct result of their disability[\\s\\S]{0,300}?£\\s?([\\d,]+(?:\\.\\d+)?)"
+    "match": "direct result of their disability[\\s\\S]{0,300}?£\\s?([\\d,]+(?:\\.\\d+)?)",
+    "review_by": "2027-03-01"
   },
   "wales.loan_cancellation": {
     "url": "https://www.gov.wales/student-finance-partial-cancellation-scheme",
@@ -784,11 +805,13 @@
   },
   "wales.masters_max": {
     "url": "https://www.gov.wales/rates-postgraduate-student-support-academic-year-2026-2027-sfwin-032026-html",
-    "match": "maximum loan of £\\s?([\\d,]+(?:\\.\\d+)?), over the period"
+    "match": "maximum loan of £\\s?([\\d,]+(?:\\.\\d+)?), over the period",
+    "review_by": "2027-04-01"
   },
   "wales.doctoral_max": {
     "url": "https://www.gov.wales/rates-postgraduate-student-support-academic-year-2026-2027-sfwin-032026-html",
-    "match": "maximum loan of £\\s?([\\d,]+(?:\\.\\d+)?), as a contribution"
+    "match": "maximum loan of £\\s?([\\d,]+(?:\\.\\d+)?), as a contribution",
+    "review_by": "2027-04-01"
   },
   "wales.learning_account_salary": {
     "url": "https://workingwales.gov.wales/personal-learning-account",
@@ -816,11 +839,13 @@
   },
   "wales.welsh_teaching_incentive": {
     "url": "https://www.gov.wales/iaith-athrawon-yfory-incentive-scheme-guidance-students-2026-2027",
-    "match": "[Pp]rovides a £\\s?([\\d,]+(?:\\.\\d+)?) incentive"
+    "match": "[Pp]rovides a £\\s?([\\d,]+(?:\\.\\d+)?) incentive",
+    "review_by": "2027-06-01"
   },
   "wales.welsh_retention_bursary": {
     "url": "https://www.gov.wales/welsh-education-teacher-retention-bursary-2026-guidance-html",
-    "match": "offers a £\\s?([\\d,]+(?:\\.\\d+)?) bursary"
+    "match": "offers a £\\s?([\\d,]+(?:\\.\\d+)?) bursary",
+    "review_by": "2027-06-01"
   },
   "wales.child_funeral": {
     "url": "https://www.gov.wales/child-funeral-and-other-related-costs-information-html",
@@ -848,7 +873,8 @@
   },
   "wales_household_energy_payment": {
     "url": "https://www.gov.wales/household-energy-payment-scheme-wales-2026",
-    "match": "payment of £\\s?([\\d,]+(?:\\.\\d+)?) can be made to a household"
+    "match": "payment of £\\s?([\\d,]+(?:\\.\\d+)?) can be made to a household",
+    "review_by": "2027-02-28"
   },
   "wales_heating_oil_lpg_support": {
     "url": "https://www.gov.wales/heating-oil-and-lpg-support-scheme-guidance",
@@ -864,16 +890,19 @@
   },
   "wales.part_grant_max": {
     "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
-    "match": "maximum grant is, therefore, £\\s?([\\d,]+(?:\\.\\d+)?)"
+    "match": "maximum grant is, therefore, £\\s?([\\d,]+(?:\\.\\d+)?)",
+    "review_by": "2027-03-01"
   },
   "wales.welsh_incentive_instalment": {
     "url": "https://www.gov.wales/iaith-athrawon-yfory-incentive-scheme-guidance-students-2026-2027",
-    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) in July or August"
+    "match": "£\\s?([\\d,]+(?:\\.\\d+)?) in July or August",
+    "review_by": "2027-06-01"
   },
   "wales.fee_loan_max": {
     "url": "https://www.gov.wales/rates-undergraduate-student-support-2018-cohort-academic-year-2026-2027-sfwin-022026-html",
     "match": "Maximum fee loan for an ordinary provider, £([\\d,]+)",
-    "first": true
+    "first": true,
+    "review_by": "2027-03-01"
   },
   "nir.discretionary_income_limit": {
     "url": "https://www.nidirect.gov.uk/articles/discretionary-support",
@@ -1426,5 +1455,80 @@
     "url": "https://www.gov.uk/income-tax-rates",
     "match": "£12,\\d{3} to £([\\d,]+(?:\\.\\d\\d)?)",
     "first": true
+  },
+  "winter_fuel_income_limit": {
+    "url": "https://www.gov.uk/winter-fuel-payment",
+    "match": "total income is over £([\\d,]+)"
+  },
+  "tax_free_childcare.max_per_child": {
+    "url": "https://www.gov.uk/tax-free-childcare",
+    "match": "£[\\d,]+ every 3 months \\(up to £([\\d,]+) a year\\)\\. This goes up"
+  },
+  "tax_free_childcare.max_disabled_child": {
+    "url": "https://www.gov.uk/tax-free-childcare",
+    "match": "your child is disabled \\(up to £([\\d,]+) a year\\)"
+  },
+  "tax_free_childcare.income_limit": {
+    "url": "https://www.gov.uk/tax-free-childcare",
+    "match": "adjusted net income[^\\n]*? is over £([\\d,]+)"
+  },
+  "funeral_payment_other_expenses": {
+    "url": "https://www.gov.uk/funeral-payments/what-youll-get",
+    "match": "up to £([\\d,]+) for any other funeral expenses"
+  },
+  "court_fee_savings_limit": {
+    "url": "https://www.gov.uk/get-help-with-court-fees",
+    "match": "up to £([\\d,]+) in savings if your fee is £[\\d,]+ or less"
+  },
+  "housing_benefit_spare_rooms_pct": {
+    "url": "https://www.gov.uk/housing-benefit/what-youll-get",
+    "match": "(\\d+)% of the .eligible rent. for 2 or more spare bedrooms"
+  },
+  "universal_credit.capital_tariff_monthly": {
+    "url": "https://www.gov.uk/universal-credit/what-youll-get",
+    "match": "reduced by £([\\d.]+) for every £[\\d,]+ you have"
+  },
+  "universal_credit.capital_tariff_step": {
+    "url": "https://www.gov.uk/universal-credit/what-youll-get",
+    "match": "reduced by £[\\d.]+ for every £([\\d,]+) you have"
+  },
+  "universal_credit.childcare_costs_pct": {
+    "url": "https://www.gov.uk/universal-credit/what-youll-get",
+    "match": "claim back up to (\\d+)% of your childcare costs"
+  },
+  "universal_credit.student_income_ignored_monthly": {
+    "url": "https://www.gov.uk/guidance/universal-credit-and-students",
+    "match": "we ignore the first £([\\d,]+)"
+  },
+  "universal_credit.postgraduate_loan_counted_pct": {
+    "url": "https://www.gov.uk/guidance/universal-credit-and-students",
+    "match": "(\\d+)% of the loan is taken into account as student income"
+  },
+  "wales.childcare_offer_income_limit": {
+    "url": "https://www.gov.wales/get-30-hours-childcare-3-and-4-year-olds/eligibility",
+    "match": "gross income must be £([\\d,]+) or less"
+  },
+  "wales.help_to_stay_income": {
+    "url": "https://www.gov.wales/help-stay-wales-guidance-applicants-html",
+    "match": "total household income is £([\\d,]+) or less"
+  },
+  "wales.help_to_stay_home_value": {
+    "url": "https://www.gov.wales/help-stay-wales-guidance-applicants-html",
+    "match": "must be valued at £([\\d,]+) or less"
+  },
+  "nir.pension_rates_capital": {
+    "url": "https://www.nidirect.gov.uk/articles/housing-benefit-and-rate-relief-homeowners",
+    "match": "not have capital over £(\\d+)k",
+    "times": 1000
+  },
+  "nhs_optical_voucher_min": {
+    "url": "https://www.gov.uk/government/publications/nhs-optical-voucher-values-and-hospital-eye-service-charges-from-april-2025/letter-setting-out-nhs-optical-voucher-values-and-hospital-eye-service-maximum-charges-from-1-april-2025",
+    "match": "A\\. Glasses with [^£]+£([\\d,]+\\.\\d\\d)",
+    "review_by": "2027-04-30"
+  },
+  "nhs_optical_voucher_max": {
+    "url": "https://www.gov.uk/government/publications/nhs-optical-voucher-values-and-hospital-eye-service-charges-from-april-2025/letter-setting-out-nhs-optical-voucher-values-and-hospital-eye-service-maximum-charges-from-1-april-2025",
+    "match": "H\\. Glasses with [^£]+£([\\d,]+\\.\\d\\d)",
+    "review_by": "2027-04-30"
   }
 }

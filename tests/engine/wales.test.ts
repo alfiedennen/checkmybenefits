@@ -3,6 +3,8 @@ import { buildBundle } from '../../src/engine/bundle-builder.ts'
 import { createEmptyPerson, type PersonData } from '../../src/types/person.ts'
 import { topicQuestion } from '../../src/engine/topics.ts'
 import data from '../../src/data/entitlements.json'
+import benefitRates from '../../src/data/benefit-rates.json'
+import { formatRate } from '../../src/utils/fill-rate-placeholders.ts'
 
 const welsh = (over: Partial<PersonData>): PersonData => ({
   ...createEmptyPerson(), nation: 'wales', postcode: 'CF10 3NQ', age: 34,
@@ -38,7 +40,7 @@ describe('shared entries read as Welsh', () => {
   it('speaks of the Welsh bus age and home care cap', async () => {
     const found = await results(welsh({ age: 62, needs_help_with_daily_living: true, has_disability_or_health_condition: true }))
     expect(found.find((r) => r.id === 'concessionary_bus_travel')?.plain_description).toContain('60 or over')
-    expect(found.find((r) => r.id === 'care_needs_assessment')?.plain_description).toContain('£100')
+    expect(found.find((r) => r.id === 'care_needs_assessment')?.plain_description).toContain(formatRate(benefitRates.rates.wales.home_care_cap))
   })
 
   it('puts no English charge against free NHS care', async () => {
@@ -123,6 +125,6 @@ describe('what the walk-through found', () => {
   it('shows a university student both loans, even if they called themselves out of work', async () => {
     const found = await results(welsh({ employment_status: 'unemployed', study: 'full_time_advanced' }))
     expect(found.map((r) => r.id)).toEqual(expect.arrayContaining(['student_maintenance_loan', 'tuition_fee_loan', 'wales_maintenance_grant']))
-    expect(found.find((r) => r.id === 'tuition_fee_loan')?.plain_description).toContain('£9,790')
+    expect(found.find((r) => r.id === 'tuition_fee_loan')?.plain_description).toContain(formatRate(benefitRates.rates.wales.fee_loan_max))
   })
 })

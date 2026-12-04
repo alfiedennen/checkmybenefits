@@ -9,6 +9,7 @@
  *
  * https://www.gov.uk/guidance/universal-credit-housing-costs
  */
+import benefitRates from '../data/benefit-rates.json'
 import type { PersonData } from '../types/person.ts'
 
 export interface HousingElement {
@@ -17,7 +18,7 @@ export interface HousingElement {
   high: number
 }
 
-const SPARE_ROOM_REDUCTION = 0.25
+const SPARE_ROOM_REDUCTION = benefitRates.rates.housing_benefit_spare_rooms_pct / 100
 const MAX_BEDROOMS = 4
 /** Disability awards that lift the shared room rate, or give a child a room of their own */
 const LIFTS_SHARED_RATE = /^(?:pip_daily_living|dla_middle_care|dla_higher_care|attendance_allowance)/

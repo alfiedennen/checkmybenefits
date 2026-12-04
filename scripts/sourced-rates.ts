@@ -4,6 +4,7 @@
  */
 import * as cheerio from 'cheerio'
 import { createPacer } from './polite.js'
+import { expectedRefusal, onGitHub } from './refused-sites.js'
 
 export interface RateSource {
   /** The page the figure is published on */
@@ -12,6 +13,13 @@ export interface RateSource {
   match: string
   /** The pattern also fits other figures further down, and the first is the one meant */
   first?: boolean
+  /** The page writes the figure in other units: "£50k" is read as 50 and held as 50,000 */
+  times?: number
+  /**
+   * For a page named for a year: the date to look for the page that replaces it.
+   * The weekly page check reports it once the date has come.
+   */
+  review_by?: string
 }
 
 export type RateSources = Record<string, RateSource>
@@ -22,11 +30,15 @@ const GOV_UK = 'https://www.gov.uk/'
 export function textOf(html: string): string {
   const $ = cheerio.load(html)
   $('script,style,noscript,nav,header,footer').remove()
+  // Feedback forms ask a new sum, or name their trap field afresh, on every visit
+  $('form[class*="webform-submission"],[id^="webform-submission-"],fieldset.captcha').remove()
   $('tr,p,li,h1,h2,h3,h4,br').append('\n')
   $('td,th').append(' ')
   // Banners and menus outside the main part change on their own
   const main = $('main')
-  const words = main.length === 1 && main.text().trim() ? main.text() : $.root().text()
+  const all = main.length === 1 && main.text().trim() ? main.text() : $.root().text()
+  // legislation.gov.uk dates its "up to date with all changes" line afresh as days pass
+  const words = all.replace(/(known to be in force on or before) \d{1,2} [A-Z][a-z]+ \d{4}/g, '$1')
   return words.replace(/[ \t ]+/g, ' ').replace(/ ?\n[\s]*/g, '\n').trim()
 }
 
@@ -98,12 +110,27 @@ async function saasPage(url: string, get: typeof fetch): Promise<Page> {
   return { text: '', updated: entry.children('lastmod').first().text().trim() || undefined }
 }
 
+/**
+ * Some sites answer a script with a page that says "checking your browser" or
+ * "access denied", and call it a success. Recorded as the page, it would hide
+ * every later change, so it is treated as a page that could not be read.
+ */
+const BLOCK_WORDS = /just a moment|checking your browser|verify(?:ing)? (?:that )?you are (?:a )?human|access denied|attention required|unusual traffic|are you a robot|enable javascript and cookies/i
+export function looksBlocked(text: string): boolean {
+  // Some real pages are only a heading and a line, so shortness alone is not enough
+  return text.length < 20 || (text.length < 1500 && BLOCK_WORDS.test(text))
+}
+
 export async function fetchPage(url: string, get: typeof fetch = fetch): Promise<Page> {
   if (url.startsWith(SAAS)) return saasPage(url, get)
   const govUk = url.startsWith(GOV_UK)
   const res = await fetchOnce(govUk ? `${GOV_UK}api/content/${url.slice(GOV_UK.length).split('#')[0]}` : url, get)
   if (!res.ok) throw new Error(`${res.status}`)
-  if (!govUk) return { text: textOf(await res.text()) }
+  if (!govUk) {
+    const text = textOf(await res.text())
+    if (looksBlocked(text)) throw new Error('the site sent a block page or no words')
+    return { text }
+  }
   const data = (await res.json()) as GovUkContent
   const details = data.details
   const html = [
@@ -150,22 +177,31 @@ export interface SourcedResult {
   found: Record<string, number>
   /** Keys whose page or pattern no longer gives a figure, with the reason */
   missing: string[]
+  /** For a key that takes the first of several figures: the ones passed over */
+  alsoFits: Record<string, number[]>
+  /** Keys on a site that refuses GitHub, when that is where this is running, with the page */
+  refused: Record<string, string>
 }
 
-export async function readSources(sources: RateSources, load: (url: string) => Promise<Page> = fetchPage): Promise<SourcedResult> {
+export async function readSources(sources: RateSources, load: (url: string) => Promise<Page> = fetchPage, github: boolean = onGitHub()): Promise<SourcedResult> {
   const pages = new Map<string, Promise<Page>>()
-  const result: SourcedResult = { found: {}, missing: [] }
+  const result: SourcedResult = { found: {}, missing: [], alsoFits: {}, refused: {} }
   for (const [key, source] of Object.entries(sources)) {
     if (!pages.has(source.url)) pages.set(source.url, load(source.url))
     try {
       const page = await pages.get(source.url)!
-      const values = figuresFor(page.text, source.match)
+      const values = figuresFor(page.text, source.match).map((v) => v * (source.times ?? 1))
       if (page.withdrawn) result.missing.push(`${key}: ${source.url} has been withdrawn`)
       else if (values.length === 0) result.missing.push(`${key}: not found on ${source.url}`)
       else if (values.length > 1 && !source.first) result.missing.push(`${key}: the pattern fits ${values.join(' and ')} on ${source.url}`)
-      else result.found[key] = values[0]
+      else {
+        result.found[key] = values[0]
+        if (values.length > 1) result.alsoFits[key] = values.slice(1)
+      }
     } catch (err) {
-      result.missing.push(`${key}: could not read ${source.url} (${(err as Error).message})`)
+      const why = (err as Error).message
+      if (expectedRefusal(source.url, why, github)) result.refused[key] = source.url
+      else result.missing.push(`${key}: could not read ${source.url} (${why})`)
     }
   }
   return result

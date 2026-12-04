@@ -196,7 +196,7 @@ function specificEstimate(id: string, personData: PersonData): ValueRange | null
       }
 
     case 'nhs_optical_vouchers':
-      return { low: 39, high: 215 }
+      return { low: rates.nhs_optical_voucher_min, high: rates.nhs_optical_voucher_max }
 
     case 'nhs_low_income_scheme':
       // Aggregate value of all NHS costs it covers

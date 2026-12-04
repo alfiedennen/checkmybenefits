@@ -10,6 +10,7 @@ import { extractClaimedBenefits, mergeClaimedBenefits } from '../services/claime
 import { extractFromMessage } from '../services/message-extractor.ts'
 import { pensionAgeStatus } from './state-pension-age.ts'
 import { incomeLimits, isCouple } from './universal-credit.ts'
+import { BASIC_RATE_LIMIT, SAVINGS_LIMIT } from './limits.ts'
 import { studentClaim, isStudying, isFullTimeStudent } from './students.ts'
 import { readStudy, readPartnerStudy } from '../services/study-text.ts'
 
@@ -45,12 +46,12 @@ function studyMatters(person: PersonData): boolean {
   const age = person.age ?? 30
   return (
     isStudying(person) &&
-    incomeLimits(person)[0] < 50270 &&
+    incomeLimits(person)[0] < BASIC_RATE_LIMIT &&
     (!person.study || person.study === 'full_time') &&
     !getsHousingHelp(person) &&
     age >= 18 &&
     pensionAgeStatus(age) !== 'over' &&
-    (person.household_capital ?? 0) < 16000 &&
+    (person.household_capital ?? 0) < SAVINGS_LIMIT &&
     studentClaim(person) !== 'can_claim'
   )
 }
@@ -71,8 +72,8 @@ function rentMatters(person: PersonData): boolean {
     !getsHousingHelp(person) &&
     age >= 18 &&
     pensionAgeStatus(age) !== 'over' &&
-    (person.household_capital ?? 0) < 16000 &&
-    incomeLimits(person)[0] < 50270 &&
+    (person.household_capital ?? 0) < SAVINGS_LIMIT &&
+    incomeLimits(person)[0] < BASIC_RATE_LIMIT &&
     studentClaim(person) !== 'cannot'
   )
 }

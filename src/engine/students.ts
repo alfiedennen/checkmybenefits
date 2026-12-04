@@ -5,9 +5,13 @@
  *
  * https://www.gov.uk/guidance/universal-credit-and-students
  */
+import benefitRates from '../data/benefit-rates.json'
 import type { PersonData } from '../types/person.ts'
+import { formatRate } from '../utils/fill-rate-placeholders.ts'
 import { pensionAgeStatus } from './state-pension-age.ts'
 import { dependentChildren, isCouple } from './universal-credit.ts'
+
+const UC = benefitRates.rates.universal_credit
 
 export type StudentClaim =
   /** Not a student, already claiming, or over State Pension age */
@@ -110,7 +114,7 @@ export function studentNotes(person: PersonData): string[] {
   // Courses below degree level carry no maintenance loan
   const loan = person.study === 'full_time_further'
     ? []
-    : ['A maintenance loan is taken off Universal Credit pound for pound, apart from £110 a month, including any you could have but did not take. Only 30% of a master\u2019s or doctoral loan counts. This figure does not take a loan off.']
+    : [`A maintenance loan is taken off Universal Credit pound for pound, apart from ${formatRate(UC.student_income_ignored_monthly)} a month, including any you could have but did not take. Only ${UC.postgraduate_loan_counted_pct}% of a master\u2019s or doctoral loan counts. This figure does not take a loan off.`]
   if (claim === 'can_claim') {
     return person.study === 'part_time' ? ['As a part-time student you have to be available for work.', ...loan] : loan
   }
