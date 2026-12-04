@@ -9,9 +9,7 @@ export function PrivacyBanner() {
   return (
     <div className="privacy-banner" role="region" aria-label="Privacy">
       <p>
-        We don't store your conversation, and it goes when you close this page. What you type
-        is sent to an AI model run by Amazon so we can understand it. Your postcode is looked up
-        with postcodes.io, and MissingBenefit works out any help with council tax.{' '}
+        We don't store your conversation. An AI model helps us understand what you type.{' '}
         <a href="/privacy">Privacy notice</a>
       </p>
       <button

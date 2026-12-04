@@ -258,8 +258,17 @@ a:hover { color: var(--color-primary-dark); }
 .welcome-hero-description {
   font-size: 1.05rem;
   color: var(--color-text-light);
-  margin-bottom: 28px;
+  margin-bottom: 14px;
   line-height: 1.6;
+}
+
+.welcome-hero-example {
+  font-size: 0.95rem;
+  color: var(--color-text);
+  border-left: 3px solid var(--color-primary);
+  padding-left: 12px;
+  margin-bottom: 28px;
+  line-height: 1.5;
 }
 
 .welcome-hero-section-heading {
@@ -513,6 +522,8 @@ a:hover { color: var(--color-primary-dark); }
   color: var(--color-text-light);
   line-height: 1.5;
 }
+
+.about-panel-section p + p { margin-top: 8px; }
 
 .about-panel-section ul {
   padding-left: 20px;
