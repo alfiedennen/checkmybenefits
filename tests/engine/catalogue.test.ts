@@ -2,7 +2,7 @@
  * What every catalogue entry must carry, so that a new one cannot be added
  * half-finished and an old one cannot quietly go out of date.
  */
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import handChecks from '../../scripts/hand-checks.json'
@@ -38,6 +38,13 @@ describe('every entry', () => {
     const links = entries.flatMap((e) => [e.application_url, ...(e.verified_on ?? []), ...Object.values(e.nations ?? {}).map((n) => n.application_url)]
       .filter((u): u is string => Boolean(u)).map((u) => [e.id, u]))
     expect(links.filter(([, u]) => !u.startsWith('https://'))).toEqual([])
+  })
+
+  it('keeps every review date when the page check reads the catalogue', () => {
+    // When an entry repeats a key, JSON.parse silently keeps only its last value.
+    const source = readFileSync('src/data/entitlements.json', 'utf8')
+    const dates = source.match(/"review_by"\s*:/g) ?? []
+    expect(dates).toHaveLength(entries.filter((e) => e.review_by).length)
   })
 
   it('writes its dates the way the page check reads them', () => {
