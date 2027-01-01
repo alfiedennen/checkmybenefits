@@ -3,6 +3,25 @@ import { buildBundle } from '../../src/engine/bundle-builder.ts'
 import type { PersonData } from '../../src/types/person.ts'
 
 describe('bundle-builder', () => {
+  it('explains how a higher rate DLA award can be used for Motability', async () => {
+    const bundle = await buildBundle({
+      age: 70,
+      nation: 'england',
+      children: [],
+      has_disability_or_health_condition: true,
+      disability_benefit_received: 'dla_higher_mobility',
+    }, ['disability'])
+
+    const results = [
+      ...bundle.gateway_entitlements,
+      ...bundle.independent_entitlements,
+      ...bundle.cascaded_entitlements.flatMap((group) => group.entitlements),
+    ]
+    const description = results.find((e) => e.id === 'motability_scheme')?.plain_description
+    expect(description).toContain('DLA')
+    expect(description).toContain('12 months')
+  })
+
   it('builds ageing parent bundle with correct cascade', async () => {
     const person: PersonData = {
       age: 45,

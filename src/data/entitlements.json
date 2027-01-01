@@ -1977,7 +1977,7 @@
     {
       "id": "motability_scheme",
       "name": "Motability Scheme",
-      "short_description": "Lease a car, scooter, or powered wheelchair by exchanging your enhanced PIP mobility component.",
+      "short_description": "Lease a car, scooter or powered wheelchair with enhanced PIP mobility or higher rate DLA mobility. To join you need at least 12 months left on your award. Most leases use the full allowance. Some also need a non-refundable upfront payment.",
       "admin_body": "motability",
       "application_method": [
         "phone",
@@ -1988,7 +1988,7 @@
         3000,
         5000
       ],
-      "value_note": "You surrender your enhanced mobility component (£80.00/week) and get a car with insurance, servicing, breakdown cover, and tyres included.",
+      "value_note": "You use all or part of your mobility allowance. Most vehicles cost the full allowance. Insurance, servicing and breakdown cover are included.",
       "claiming_difficulty": "moderate",
       "is_gateway": false,
       "eligibility": {
@@ -2016,7 +2016,9 @@
         }
       },
       "verified_on": [
-        "https://www.mygov.scot/lease-accessible-vehicles"
+        "https://www.mygov.scot/lease-accessible-vehicles",
+        "https://www.motability.co.uk/get-support/faqs/am-i-eligible",
+        "https://www.motability.co.uk/how-it-works/payments"
       ]
     },
     {
@@ -5924,7 +5926,7 @@
       "review_by": "2027-02-22",
       "verified_on": ["https://www.nhsbsa.nhs.uk/social-work-bursary-swb/social-work-bursary-undergraduate-students", "https://www.nhsbsa.nhs.uk/social-work-bursary-swb/social-work-bursary-postgraduate-students"],
       "name": "Social Work Bursary",
-      "short_description": "A grant for students who normally live in England, have lived in the UK, Channel Islands or Isle of Man for at least 3 years, and are on a university course leading to first registration as a social worker. Undergraduates can apply from year 2. Postgraduates get a grant of {rate:education_children.swb_postgrad_grant} a year ({rate:education_children.swb_postgrad_grant_london} in London), with possible help based on income and towards fees. Universities have limited places and choose who gets them; others who qualify can still get a placement travel allowance. Not for registered social workers, employment-based or joint nursing courses, or if an employer or public body funds the course. Applications for courses starting September to December 2026 closed on 31 October 2026. For courses starting 1 January to 28 February 2027 apply by 21 February 2027; from 1 March 2027, by 21 March 2027.",
+      "short_description": "For approved university courses leading to first registration in social work. You must normally live in England when year 1 starts, usually with 3 years in the UK, Channel Islands or Isle of Man before the course. Undergraduates apply from year 2. Full-time postgraduates can get {rate:education_children.swb_postgrad_grant} a year ({rate:education_children.swb_postgrad_grant_london} in London) plus possible help with fees and living costs. Places are limited. Other eligible students can get help with placement travel. Joint nursing and employment-based courses are excluded. You cannot get this if a public body other than Student Finance England funds your course or a social care employer pays fees or pays you to attend. If your academic year starts in January or February 2027, apply by 21 February 2027. From March 2027, apply by 21 March 2027. Applications for September to December 2026 closed on 31 October 2026.",
       "admin_body": "nhsbsa",
       "application_method": [
         "online"
@@ -5944,8 +5946,7 @@
       "conflicts_with": [],
       "available_in": [
         "england"
-      ],
-      "review_by": "2027-03-22"
+      ]
     },
 
     {
